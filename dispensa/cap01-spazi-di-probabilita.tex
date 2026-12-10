@@ -1,0 +1,1177 @@
+% Dispensa del capitolo 1 di P. Baldi, Calcolo delle probabilita' e
+% statistica (pp. 1-20; esercizi pp. 18-20; soluzioni p. 263).
+% Compilazione: latexmk -pdf cap01-spazi-di-probabilita.tex
+\documentclass[11pt,a4paper,oneside,openany]{book}
+\input{preambolo}
+
+\begin{document}
+
+\capitolo{1}{Spazi di probabilità}
+
+% =====================================================================
+\section{Fenomeni deterministici e casuali}\pag{1}
+% =====================================================================
+
+Nei problemi di previsione si incontrano due tipi di situazioni.
+\begin{itemize}
+  \item \emph{Fenomeni deterministici}: se si conoscono le condizioni
+        iniziali, si può prevedere lo stato del sistema a ogni istante
+        (per esempio la posizione di una pallina che cade, risolvendo
+        le equazioni del moto).
+  \item \emph{Fenomeni aleatori} (o \emph{casuali}): non si può
+        prevedere il risultato (su quale faccia cade una moneta). Non
+        significa però che non si possa dire nulla: estraendo da
+        un'urna con 999 palline bianche e una rossa, ci si aspetta una
+        bianca, e la rossa sarebbe un fatto eccezionale.
+\end{itemize}
+
+\begin{esempio}{1.1}[urna con sei palline]
+Un'urna contiene sei palline numerate da 1 a 6, per il resto identiche;
+se ne estrae una a caso. L'insieme dei risultati possibili è
+$\Omega = \{1, 2, 3, 4, 5, 6\}$ e a ogni evento corrisponde un
+sottoinsieme di $\Omega$: ``esce un numero dispari'' è $\{1, 3, 5\}$,
+``esce un numero $\le 4$'' è $\{1, 2, 3, 4\}$.
+\end{esempio}
+
+Identificando gli eventi con sottoinsiemi di $\Omega$, le operazioni
+insiemistiche diventano operazioni sugli eventi:
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Insieme & Evento \\
+\midrule
+$A \cap B$ & si verificano entrambi gli eventi \\
+$A \cup B$ & si verifica almeno uno dei due \\
+$A\cmp$    & l'evento $A$ non si verifica \\
+$\Omega$   & evento certo \\
+$\emptyset$ & evento impossibile \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Una valutazione di probabilità è una funzione $\P$ che associa a ogni
+evento un numero, tanto più grande quanto più l'evento è probabile. È
+ragionevole chiedere che, se $A$ e $B$ sono disgiunti
+($A \cap B = \emptyset$),
+\begin{equation}
+  \P(A \cup B) = \P(A) + \P(B). \tag{1.1}
+\end{equation}
+
+\begin{esempio}{1.2}[guasto di un componente]\pag{2}
+Si considera l'istante in cui un componente elettronico si guasta:
+$\Omega = \R^+$, e al sottoinsieme $[1, 2]$ corrisponde l'evento ``il
+componente si guasta in un istante $t$ fra 1 e 2''. Qui $\Omega$ ha
+un'infinità continua di elementi, e non conviene considerare eventi
+\emph{tutti} i sottoinsiemi di $\Omega$ (la famiglia delle parti di
+$\R^+$ è scomoda da trattare). Bisogna quindi scegliere quali
+sottoinsiemi sono eventi; dato il significato di $\cap$, $\cup$ e
+complementare, la classe $\A$ degli eventi deve essere stabile per
+queste operazioni.
+\end{esempio}
+
+% =====================================================================
+\section{Spazi di probabilità}\pag{2}
+% =====================================================================
+
+Nello studio di un fenomeno casuale si hanno sempre:
+\begin{enumerate}[label=\alph*)]
+  \item un insieme $\Omega$, l'insieme dei risultati possibili;
+  \item una famiglia $\A$ di sottoinsiemi di $\Omega$ tale che
+        \begin{enumerate}[label=b\arabic*)]
+          \item se $A, B \in \A$, allora $A \cup B \in \A$;
+          \item se $A, B \in \A$, allora $A \cap B \in \A$;
+          \item se $A \in \A$, allora $A\cmp \in \A$.
+        \end{enumerate}
+\end{enumerate}
+Per induzione, da b1) e b2) le unioni e le intersezioni \emph{finite}
+di elementi di $\A$ stanno in $\A$.
+
+\begin{definizione}{1.3}[$\sigma$-algebra]\pag{3}
+Una famiglia $\A$ di parti di un insieme $\Omega$ si dice una
+\emph{$\sigma$-algebra} (o \emph{tribù}) se
+\begin{enumerate}[label=\roman*)]
+  \item $\emptyset, \Omega \in \A$;
+  \item se $A \in \A$, allora $A\cmp \in \A$;
+  \item se $A_1, \dots, A_n, \dots \in \A$, allora
+        \[
+          \text{iiia)}\ \bigcup_{n=1}^{\infty} A_n \in \A,
+          \qquad
+          \text{iiib)}\ \bigcap_{n=1}^{\infty} A_n \in \A.
+        \]
+\end{enumerate}
+\end{definizione}
+
+La definizione è ridondante: iiib) segue da ii) e iiia) grazie alla
+formula di De Morgan
+\[
+  \bigcap_{n=1}^{\infty} A_n = \Bigl(\bigcup_{n=1}^{\infty} A_n\cmp\Bigr)\cmp,
+\]
+e allo stesso modo iiia) segue da iiib) e ii).
+
+\begin{definizione}{1.4}[probabilità]
+Sia $\Omega$ un insieme e $\A$ una $\sigma$-algebra di parti di
+$\Omega$. Una \emph{probabilità} $\P$ è un'applicazione
+$\P : \A \to \R^+$ tale che
+\begin{enumerate}[label=\arabic*)]
+  \item $\P(\Omega) = 1$;
+  \item ($\sigma$-additività) se $\{A_n\}_n$ è una successione di
+        elementi di $\A$ a due a due disgiunti, allora
+        \[
+          \P\Bigl(\bigcup_{n=1}^{\infty} A_n\Bigr) = \sum_{n=1}^{\infty} \P(A_n).
+        \]
+\end{enumerate}
+\end{definizione}
+
+\begin{definizione}{1.5}[spazio di probabilità]
+Si chiama \emph{spazio di probabilità} una terna $(\Omega, \A, \P)$ dove
+$\Omega$ è un insieme, $\A$ è una $\sigma$-algebra di parti di $\Omega$
+e $\P$ è una probabilità su $\A$.
+\end{definizione}
+
+\subsection{Modellizzazione}
+
+Gli spazi di probabilità sono \emph{modelli matematici} di fenomeni non
+deterministici. Davanti a un problema concreto, il primo passo è
+costruire\pag{4} uno spazio di probabilità adeguato
+(\emph{modellizzazione}), sulla base di considerazioni empiriche e
+soggettive. In generale non esiste uno spazio ``privilegiato'': persone
+diverse possono studiare lo stesso fenomeno con spazi diversi. Spesso alcuni concetti fondamentali (equiprobabilità, indipendenza,
+\ldots) permettono di costruire uno spazio ``naturale'', ma sempre
+sotto l'ipotesi, soggettiva anche se ragionevole, che il fenomeno abbia
+certe proprietà. Verificare a posteriori la bontà di un modello è uno
+dei compiti della Statistica matematica.
+
+\begin{esempio}{1.1}[continuazione]\pag{4}
+È ragionevole scegliere $\Omega = \{1, \dots, 6\}$ e
+$\A = \parti(\Omega)$ (tutte le parti di $\Omega$). Le palline sono
+indistinguibili, quindi i risultati sono equiprobabili:
+$\P(\{1\}) = \dots = \P(\{6\}) = p$, e
+\[
+  1 = \P(\Omega) = \P(\{1\} \cup \dots \cup \{6\})
+    = \P(\{1\}) + \dots + \P(\{6\}) = 6p,
+\]
+cioè $p = \frac16$. Per esempio, se $A = \{1, 3, 5\} = \{1\} \cup \{3\} \cup \{5\}$
+(unione disgiunta),
+\[
+  \P(A) = \P(\{1\}) + \P(\{3\}) + \P(\{5\}) = \tfrac12,
+\]
+e in generale, per ogni evento $A \subseteq \Omega$,
+\[
+  \P(A) = \frac{\card A}{6} = \frac{\card A}{\card\Omega},
+\]
+dove $\card A$ indica la cardinalità di $A$.
+\end{esempio}
+
+\begin{correzione}[p.~4]
+Il libro scrive $\P(A) = \P(\{1\}) + \P(\{2\}) + \P(\{3\})$ per
+$A = \{1, 3, 5\}$; gli addendi corretti sono
+$\P(\{1\}) + \P(\{3\}) + \P(\{5\})$ (il risultato $\frac12$ non cambia).
+\end{correzione}
+
+\begin{esempio}{1.2}[continuazione]\pag{5}
+La scelta ovvia è $\Omega = \R^+$. Si vedrà che, sotto certe ipotesi, è
+ragionevole imporre
+\begin{equation}
+  \P([a, b]) = e^{-\lambda a} - e^{-\lambda b}, \tag{1.2}
+\end{equation}
+con $\lambda > 0$ parametro. Non è chiaro però quale sia la
+$\sigma$-algebra degli eventi: gli intervalli $[a, b]$ non formano una
+$\sigma$-algebra (non sono stabili per unioni), e su $\parti(\Omega)$
+non è possibile definire una probabilità che valga (1.2) sugli
+intervalli. Esiste una $\sigma$-algebra di parti di $\R^+$ che contiene
+gli intervalli e su cui c'è una probabilità che soddisfa (1.2), ma
+servono tecniche che vanno oltre il libro; se ne riparla nel
+capitolo~3.
+\end{esempio}
+
+\begin{osservazione}
+Le condizioni iii) della Definizione~1.3 e 2) della Definizione~1.4
+sono più forti di quanto suggeriscano gli esempi: si chiede stabilità
+per unioni \emph{numerabili} (non solo finite) e additività su famiglie
+\emph{numerabili} di eventi disgiunti. Esistono modelli in cui la
+probabilità è solo finitamente additiva, utili in certe situazioni, ma
+il libro adotta il punto di vista delle Definizioni~1.3 e 1.4, ormai
+usato quasi universalmente.
+\end{osservazione}
+
+Nello studio di un fenomeno aleatorio si distinguono quindi due fasi,
+concettualmente diverse:
+\begin{itemize}
+  \item la \emph{modellizzazione}, essenzialmente soggettiva: non ha
+        senso \emph{dimostrare} che uno spazio è un buon modello, e ci
+        si accontenta di argomenti euristici (spazi ``ragionevoli'' o
+        ``naturali'');
+  \item il \emph{calcolo} nello spazio scelto $(\Omega, \A, \P)$, che
+        richiede il rigore usuale della matematica: le proprietà dello
+        spazio vanno dimostrate e i calcoli giustificati.
+\end{itemize}
+
+% =====================================================================
+\section{Spazi di probabilità uniformi}\pag{6}
+% =====================================================================
+
+È facile costruire uno spazio ragionevole quando, per la natura del
+problema, si può supporre che tutti i risultati abbiano la stessa
+probabilità (come nell'Esempio~1.1).
+
+Sia $\Omega$ un insieme finito. Una \emph{distribuzione di probabilità
+uniforme} su $\Omega$ è una probabilità $\P$ tale che
+$\P(\{\omega\}) = p$ per ogni $\omega \in \Omega$, con $p$ che non
+dipende da $\omega$. Da
+\[
+  1 = \P(\Omega) = \sum_{\omega \in \Omega} \P(\{\omega\}) = p \cdot \card\Omega
+\]
+si ricava $p = 1/\card\Omega$, e quindi:
+
+\begin{formula}[Probabilità uniforme (casi favorevoli su casi possibili)]
+\begin{equation}
+  \P(A) = p \cdot \card A = \frac{\card A}{\card\Omega},
+  \qquad A \subseteq \Omega. \tag{1.3}
+\end{equation}
+\end{formula}
+
+$\P$ così definita è una probabilità su $\parti(\Omega)$, ed è l'unica
+che assegna a tutti gli eventi $\{\omega\}$ la stessa probabilità. La
+(1.3) è la definizione ``popolare'' di probabilità (casi favorevoli su
+casi possibili), ma vale \emph{solo} quando i risultati si possono
+supporre equiprobabili. In uno spazio finito e uniforme, calcolare una
+probabilità significa calcolare la cardinalità di un insieme
+(\emph{calcolo combinatorio}, \S\ref{sec:combinatorio}).
+
+\begin{esempio}{1.6}[terno al lotto]
+Qual è la probabilità di fare terno giocando $3, 13, 87$ su una ruota?
+
+Al lotto si estraggono senza reimbussolamento 5 palline da un'urna che
+ne contiene 90. Si sceglie come $\Omega$ l'insieme delle cinquine
+$\omega = (\omega_1, \dots, \omega_5)$, con $\omega_i \in \{1, \dots, 90\}$
+tutti diversi; se l'estrazione non è truccata, è naturale la
+distribuzione uniforme su $\Omega$. L'evento che interessa è\pag{7}
+\[
+  A = \{\text{cinquine che contengono } 3, 13 \text{ e } 87\},
+\]
+e per la (1.3) basta calcolare $\card A$ e $\card\Omega$. Servono
+alcuni risultati di calcolo combinatorio: il conto si conclude subito
+dopo l'Esempio~1.24, con la legge ipergeometrica.
+\end{esempio}
+
+% =====================================================================
+\section{Proprietà degli spazi di probabilità}\pag{7}
+% =====================================================================
+
+Sia $(\Omega, \A, \P)$ uno spazio di probabilità. Se $A \in \A$, anche
+$A\cmp \in \A$ e $A \cup A\cmp = \Omega$. Per $B \in \A$,
+$B = B \cap (A \cup A\cmp) = (B \cap A) \cup (B \cap A\cmp)$, unione
+disgiunta, quindi
+\begin{equation}
+  \P(B) = \P(B \cap A) + \P(B \cap A\cmp). \tag{1.4}
+\end{equation}
+Ne seguono le proprietà principali.
+
+\begin{formula}[Proprietà della probabilità]
+\begin{itemize}
+  \item Complementare: $\P(A\cmp) = 1 - \P(A)$ \quad (dalla (1.4) con $B = \Omega$).
+  \item Monotonia: se $A \subseteq B$, allora $\P(A) \le \P(B)$.
+  \item Unione tramite il complementare (De Morgan):
+        \begin{equation}
+          \P\Bigl(\bigcup_n A_n\Bigr) = 1 - \P\Bigl(\bigcap_n A_n\cmp\Bigr). \tag{1.5}
+        \end{equation}
+  \item Unione di due eventi qualsiasi:
+        \begin{equation}
+          \P(A \cup B) = \P(A) + \P(B) - \P(A \cap B). \tag{1.6}
+        \end{equation}
+\end{itemize}
+\end{formula}
+
+\emph{Monotonia}: se $A \subseteq B$, dalla (1.4)
+\[
+  \P(B) = \P(B \cap A) + \P(B \cap A\cmp) = \P(A) + \P(B \cap A\cmp) \ge \P(A).
+\]
+
+\emph{Formula (1.5)}: segue da De Morgan,
+$\bigl(\bigcup_n A_n\bigr)\cmp = \bigcap_n A_n\cmp$; è utile per
+calcolare la probabilità di un'unione di eventi \emph{non} disgiunti.
+
+\begin{esempio}{1.7}[almeno un 6 in due lanci]
+Qual è la probabilità di ottenere almeno una volta 6 lanciando due
+volte un dado?
+
+$\Omega = \{\omega = (\omega_1, \omega_2) : \omega_i = 1, \dots, 6\}$,
+con $\card\Omega = 6 \times 6 = 36$ e distribuzione uniforme. L'evento è
+$A = A_1 \cup A_2$, con $A_i = \{\omega_i = 6\}$.\pag{8}
+Gli $A_i$ non sono disgiunti (entrambi contengono $(6, 6)$), ma
+$A_1\cmp \cap A_2\cmp$ è l'insieme delle coppie con entrambe le
+componenti fra 1 e 5, quindi $\card(A_1\cmp \cap A_2\cmp) = 5 \times 5 = 25$.
+Per la (1.5)
+\[
+  \P(A) = 1 - \P(A_1\cmp \cap A_2\cmp) = 1 - \frac{25}{36} = \frac{11}{36} = 0{,}306.
+\]
+\end{esempio}
+
+\emph{Formula (1.6)}: $A$ e $B \cap A\cmp$ sono disgiunti e la loro
+unione è $A \cup B$, quindi $\P(A \cup B) = \P(A) + \P(B \cap A\cmp)$;
+d'altra parte, per la (1.4), $\P(B \cap A\cmp) = \P(B) - \P(B \cap A)$.
+
+\begin{esempio}{1.8}[l'Esempio 1.7 con la (1.6)]
+Con le stesse notazioni,
+$\P(A_1 \cup A_2) = \P(A_1) + \P(A_2) - \P(A_1 \cap A_2)$, dove
+$\P(A_1) = \P(A_2) = \frac16$ e $A_1 \cap A_2 = \{(6, 6)\}$ ha
+cardinalità 1. Quindi
+\[
+  \P(A) = \frac16 + \frac16 - \frac1{36} = \frac{11}{36}.
+\]
+\end{esempio}
+
+Formule simili valgono per l'unione di un numero finito qualsiasi di
+eventi. Per tre eventi, usando più volte la (1.6),
+\begin{align*}
+  \P(A \cup B \cup C)
+  &= \P(A \cup B) + \P(C) - \P\bigl((A \cup B) \cap C\bigr) \\
+  &= \P(A) + \P(B) - \P(A \cap B) + \P(C) - \P\bigl((A \cap C) \cup (B \cap C)\bigr) \\
+  &= \P(A) + \P(B) + \P(C) - \P(A \cap B) - \P(A \cap C) - \P(B \cap C)
+     + \P(A \cap B \cap C).
+\end{align*}
+Queste formule si complicano rapidamente al crescere del numero $n$ di
+eventi e si usano di rado oltre $n = 3$.
+
+\begin{approfondimento}[formula di inclusione-esclusione]
+La formula generale, che il libro non riporta, si dimostra per induzione
+su $n$ allo stesso modo:
+\[
+  \P\Bigl(\bigcup_{i=1}^{n} A_i\Bigr)
+  = \sum_{k=1}^{n} (-1)^{k+1}
+    \sum_{1 \le i_1 < \dots < i_k \le n} \P(A_{i_1} \cap \dots \cap A_{i_k}).
+\]
+Si sommano le probabilità dei singoli eventi, si sottraggono quelle
+delle intersezioni a due a due, si aggiungono quelle a tre a tre, e così
+via.
+\end{approfondimento}
+
+\subsection{Continuità della probabilità}
+
+\begin{teorema}{1.9}\pag{9}
+\begin{enumerate}[label=\roman*)]
+  \item Sia $\{A_n\}_n$ una successione \emph{crescente} di eventi
+        ($A_1 \subseteq A_2 \subseteq A_3 \subseteq \dots$) e
+        $A = \bigcup_n A_n$. Allora
+        $\displaystyle \P(A) = \lim_{n \to \infty} \P(A_n)$.
+  \item Sia $\{A_n\}_n$ una successione \emph{decrescente} di eventi e
+        $A = \bigcap_n A_n$. Allora
+        $\displaystyle \P(A) = \lim_{n \to \infty} \P(A_n)$.
+\end{enumerate}
+\end{teorema}
+
+\begin{proof}
+i) Si pone $B_1 = A_1$ e $B_n = A_n \setminus A_{n-1}$ per $n \ge 2$.
+
+\emph{I $B_n$ sono a due a due disgiunti.} Se $n > k$, allora
+$B_k \subseteq A_k \subseteq A_{n-1}$, mentre
+$B_n \subseteq A_{n-1}\cmp$: i due insiemi sono contenuti in insiemi
+disgiunti.
+
+\emph{Si ha $A_n = \bigcup_{k=1}^{n} B_k$.} Per $k \le n$,
+$B_k \subseteq A_k \subseteq A_n$, quindi
+$A_n \supseteq \bigcup_{k=1}^{n} B_k$. Viceversa, se $\omega \in A_n$,
+sia $k$ il più piccolo indice con $\omega \in A_k$: allora
+$\omega \in A_k$ ma $\omega \notin A_{k-1}$, cioè
+$\omega \in A_k \setminus A_{k-1} = B_k$. Allo stesso modo
+$A = \bigcup_{k=1}^{\infty} B_k$.
+
+Poiché i $B_k$ sono disgiunti, per la $\sigma$-additività
+\[
+  \P(A_n) = \sum_{k=1}^{n} \P(B_k),
+  \qquad
+  \P(A) = \sum_{k=1}^{\infty} \P(B_k)
+        = \lim_{n \to \infty} \sum_{k=1}^{n} \P(B_k)
+        = \lim_{n \to \infty} \P(A_n).
+\]
+
+ii) Se $A = \bigcap_n A_n$, allora $A\cmp = \bigcup_n A_n\cmp$, e la
+successione $\{A_n\cmp\}_n$ è crescente. Per il punto i)
+\[
+  \P(A) = 1 - \P(A\cmp) = 1 - \lim_{n \to \infty} \P(A_n\cmp)
+        = \lim_{n \to \infty} \bigl(1 - \P(A_n\cmp)\bigr)
+        = \lim_{n \to \infty} \P(A_n). \qedhere
+\]
+\end{proof}
+
+% =====================================================================
+\section{Probabilità condizionale, indipendenza}\pag{10}
+% =====================================================================
+
+Sia $(\Omega, \A, \P)$ uno spazio di probabilità.
+
+\subsection{Probabilità condizionale}
+
+\begin{definizione}{1.10}[probabilità condizionale]
+Siano $A, B \in \A$ con $\P(A) > 0$. Si chiama \emph{probabilità
+condizionale di $B$ rispetto ad $A$} la quantità
+\end{definizione}
+\vspace{-1.2em}
+\begin{formula}[Probabilità condizionale]
+\[
+  \P(B \cond A) = \frac{\P(A \cap B)}{\P(A)}, \qquad \P(A) > 0.
+\]
+\end{formula}
+
+Intuitivamente, $\P(B \cond A)$ è la probabilità che $B$ si verifichi
+\emph{sapendo} che $A$ si è verificato.
+
+\begin{esempio}{1.11}[roulette truccata]
+Si giocano alla roulette i numeri $3, 13, 22$. I risultati possibili
+sono 37 (da 0 a 36) e la distribuzione è uniforme: la probabilità di
+vincere è $3/37$. Se si viene a sapere che il gioco è truccato in modo
+che esca un numero dispari, qual è ora la probabilità di vincere?
+
+Con $B = \{3, 13, 22\}$ e $A = \{1, 3, 5, \dots, 35\}$ (18 numeri),
+$A \cap B = \{3, 13\}$ e
+\[
+  \P(B \cond A) = \frac{\P(A \cap B)}{\P(A)} = \frac{2/37}{18/37} = \frac19.
+\]
+\end{esempio}
+
+La scrittura $\P(B \cond A)$ può trarre in inganno: non è la
+probabilità di un evento ``$B \cond A$'' (che non è definito), ma la
+probabilità dell'evento $B$ secondo la nuova probabilità
+$\P(\,\cdot \cond A)$ (che è davvero una probabilità: Esercizio~1.1).
+
+La probabilità condizionale serve per calcolare probabilità quando si
+sa che certi eventi si sono verificati, ma è importante anche nella
+\emph{modellizzazione}: spesso un problema concreto assegna sia le
+probabilità di certi eventi, sia le probabilità condizionali di altri.
+
+\begin{esempio}{1.12}[fumatori e malattia]
+Una popolazione è composta per il $40\%$ di fumatori ($F$) e per il
+$60\%$ di non fumatori ($N$). Il $25\%$ dei fumatori e il $7\%$ dei non
+fumatori hanno una malattia respiratoria cronica ($M$). Qual è la
+probabilità che un individuo scelto a caso sia malato?
+
+Uno spazio $(\Omega, \A, \P)$ adatto deve contenere gli eventi
+$F$, $N$, $M$ (``l'individuo è fumatore / non fumatore / malato'')\pag{11}
+con
+\[
+  \P(F) = 0{,}4, \quad \P(N) = 0{,}6, \quad
+  \P(M \cond F) = 0{,}25, \quad \P(M \cond N) = 0{,}07.
+\]
+Allora
+\[
+  \P(M) = \P(M \cap F) + \P(M \cap N)
+        = \P(F)\,\P(M \cond F) + \P(N)\,\P(M \cond N)
+        = 0{,}1 + 0{,}042 = 0{,}142.
+\]
+\end{esempio}
+
+\subsection{Formula delle probabilità totali e formula di Bayes}
+
+Gli eventi $A_1, \dots, A_n$ formano una \emph{partizione} di $\Omega$
+se sono disgiunti e $A_1 \cup \dots \cup A_n = \Omega$.
+
+\begin{formula}[Probabilità totali e formula di Bayes]
+Se $A_1, \dots, A_n$ è una partizione di $\Omega$ (con $\P(A_k) > 0$) e
+$\P(B) > 0$:
+\begin{gather}
+  \P(B) = \sum_{k=1}^{n} \P(A_k \cap B) = \sum_{k=1}^{n} \P(A_k)\,\P(B \cond A_k),
+  \tag{1.8} \\[0.4em]
+  \P(A_i \cond B) = \frac{\P(A_i)\,\P(B \cond A_i)}{\P(B)}
+  = \frac{\P(A_i)\,\P(B \cond A_i)}{\sum_{k=1}^{n} \P(A_k)\,\P(B \cond A_k)}.
+  \tag{1.7}
+\end{gather}
+\end{formula}
+
+Verifica: per definizione $\P(A_i \cap B) = \P(A_i)\,\P(B \cond A_i)$;
+inoltre gli eventi $A_1 \cap B, \dots, A_n \cap B$ sono disgiunti e la
+loro unione è $B$, da cui la (1.8). La formula di Bayes (1.7) esprime
+le $\P(A_i \cond B)$ tramite le $\P(B \cond A_i)$: ``inverte'' il
+condizionamento.
+
+\begin{esempio}{1.13}[continuazione dell'Esempio 1.12]
+Qual è la probabilità che una persona malata sia un fumatore? Con la
+formula di Bayes applicata alla partizione $F, N$:
+\[
+  \P(F \cond M) = \frac{\P(M \cond F)\,\P(F)}{\P(M)}
+               = \frac{0{,}25 \cdot 0{,}4}{0{,}142} = 0{,}704.
+\]
+\end{esempio}
+
+\begin{esempio}{1.14}[tre mobili, due cassetti]
+Tre mobili indistinguibili hanno ciascuno due cassetti. Il primo
+contiene una moneta d'oro in ogni cassetto, il secondo una moneta
+d'argento nel primo cassetto e una d'oro nel secondo,\pag{12} il terzo
+una moneta d'argento in ogni cassetto. Si apre un cassetto a caso e si
+trova una moneta d'oro. Qual è la probabilità che anche l'altro
+cassetto dello stesso mobile contenga una moneta d'oro?
+
+Si considerano gli eventi $A_i$: ``il cassetto scelto appartiene al
+mobile $i$'' ($i = 1, 2, 3$) e $B$: ``il cassetto scelto contiene una
+moneta d'oro''. La probabilità cercata è $\P(A_1 \cond B)$, e
+\[
+  \P(B \cond A_1) = 1, \quad \P(B \cond A_2) = \tfrac12, \quad
+  \P(B \cond A_3) = 0, \quad
+  \P(A_i) = \tfrac13, \quad \P(B) = \tfrac12.
+\]
+La formula di Bayes dà
+\[
+  \P(A_1 \cond B) = \frac{\P(A_1)\,\P(B \cond A_1)}{\P(B)}
+  = \frac{1/3}{1/2} = \frac23,
+\]
+un risultato probabilmente diverso da quello suggerito dall'intuizione
+($\frac12$).
+\end{esempio}
+
+\begin{osservazione}
+Negli ultimi esempi lo spazio di probabilità non è descritto per
+intero: ci si limita a dire che deve contenere certi eventi con
+probabilità e probabilità condizionali assegnate. Una descrizione
+completa non sarebbe difficile (nell'Esempio~1.14 si può prendere
+$\Omega = \{\omega_{i,j} : i = 1, 2;\ j = 1, 2, 3\}$, dove
+$\omega_{i,j}$ è ``si sceglie il cassetto $i$ del mobile $j$'', con la
+distribuzione uniforme), ma spesso non serve: basta conoscere una
+parte dello spazio.
+\end{osservazione}
+
+Anche la (1.8) ha una sua utilità: talvolta $\P(B)$ non è immediato,
+mentre si trova una partizione $A_1, \dots, A_n$ di $\Omega$ (una
+\emph{partizione dell'evento certo}) per la quale ogni
+$\P(B \cond A_i)$ è facile; intuitivamente, si scompone $B$ in parti
+più semplici.
+
+\begin{esempio}{1.15}[seconda estrazione da un'urna]\pag{13}
+Da un'urna con $b$ palline bianche e $r$ rosse se ne estrae una, che
+viene messa da parte senza guardarla. Qual è la probabilità che la
+seconda estratta sia bianca?
+
+Siano $R_1$, $B_1$: ``la prima estratta è rossa / bianca'', e $B_2$:
+``la seconda estratta è bianca''. Con $n = b + r$:
+$\P(R_1) = \frac{r}{n}$, $\P(B_1) = \frac{b}{n}$,
+$\P(B_2 \cond B_1) = \frac{b - 1}{n - 1}$ (dopo una bianca restano
+$n - 1$ palline, di cui $b - 1$ bianche) e
+$\P(B_2 \cond R_1) = \frac{b}{n - 1}$. Per la (1.8)
+\[
+  \P(B_2) = \P(B_1)\,\P(B_2 \cond B_1) + \P(R_1)\,\P(B_2 \cond R_1)
+  = \frac{b}{n}\,\frac{b - 1}{n - 1} + \frac{r}{n}\,\frac{b}{n - 1}
+  = \frac{b\,(b - 1 + r)}{n\,(n - 1)} = \frac{b}{n},
+\]
+la stessa probabilità di estrarre una bianca alla prima estrazione.
+\end{esempio}
+
+\subsection{Indipendenza}
+
+\begin{definizione}{1.16}[eventi indipendenti]
+Si dice che $A, B \in \A$ sono \emph{indipendenti} se e solo se
+\end{definizione}
+\vspace{-1.2em}
+\begin{formula}[Indipendenza]
+\[
+  \P(A \cap B) = \P(A)\,\P(B).
+\]
+\end{formula}
+
+\begin{definizione}{1.17}[famiglia di eventi indipendenti]
+Si dice che $A_1, \dots, A_n \in \A$ sono \emph{a due a due
+indipendenti} se e solo se $\P(A_i \cap A_j) = \P(A_i)\,\P(A_j)$ per
+ogni $i, j = 1, \dots, n$, $i \ne j$. Si dice che formano una
+\emph{famiglia di eventi indipendenti} se per ogni $k \le n$ e ogni
+scelta di indici $i_1, \dots, i_k$ distinti fra $1$ e $n$
+\begin{equation}
+  \P(A_{i_1} \cap \dots \cap A_{i_k}) = \P(A_{i_1}) \cdots \P(A_{i_k}). \tag{1.9}
+\end{equation}
+\end{definizione}
+
+L'indipendenza a due a due \emph{non} implica l'indipendenza della
+famiglia.
+
+\begin{esempio}{}[indipendenti a due a due ma non globalmente]
+$\Omega = \{1, 2, 3, 4\}$ con la distribuzione uniforme,
+$A_1 = \{1, 4\}$, $A_2 = \{2, 4\}$, $A_3 = \{3, 4\}$. Ogni $A_i$ ha
+probabilità $\frac12$ e ogni intersezione $A_i \cap A_j = \{4\}$ ha
+probabilità $\frac14 = \frac12 \cdot \frac12$: sono indipendenti a due a
+due. Ma
+\[
+  \P(A_1 \cap A_2 \cap A_3) = \P(\{4\}) = \frac14 \ne \frac18
+  = \P(A_1)\,\P(A_2)\,\P(A_3).
+\]
+\end{esempio}
+
+Se $A, B$ sono indipendenti e $\P(A) > 0$, allora\pag{14}
+\[
+  \P(B \cond A) = \frac{\P(A)\,\P(B)}{\P(A)} = \P(B):
+\]
+sapere che $A$ si è verificato non modifica la previsione su $B$. Come
+la probabilità condizionale, anche l'indipendenza è utile nella
+modellizzazione.
+
+\begin{esempio}{1.18}[lanci di una moneta]
+Una moneta dà testa con probabilità $p$, $0 \le p \le 1$, e croce con
+probabilità $1 - p$; la si lancia $n$ volte. Qual è la probabilità di
+ottenere una prefissata sequenza di teste e croci?
+
+Si prende
+$\Omega = \{\omega = (\omega_1, \dots, \omega_n) : \omega_i = 0 \text{ oppure } 1\}$,
+dove $1$ indica testa e $0$ croce. Se $p = \frac12$ è naturale la
+distribuzione uniforme: $\P(\{\omega\}) = 2^{-n} = 1/\card\Omega$. Se
+$p \ne \frac12$, si cerca $\P(\{\omega\})$ per
+\[
+  \omega = (\underbrace{1, \dots, 1}_{k \text{ volte}},
+            \underbrace{0, \dots, 0}_{n - k \text{ volte}}).
+\]
+Sia $A_i = \{\omega : \omega_i = 1\}$, l'evento ``l'$i$-esimo lancio dà
+testa'', con $\P(A_i) = p$. Allora
+$\{\omega\} = A_1 \cap \dots \cap A_k \cap A_{k+1}\cmp \cap \dots \cap A_n\cmp$.
+Non c'è motivo di pensare che il risultato di alcuni lanci dia
+informazioni sugli altri, quindi gli eventi
+$A_1, \dots, A_k, A_{k+1}\cmp, \dots, A_n\cmp$ devono essere
+indipendenti:
+\[
+  \P(\{\omega\}) = \P(A_1) \cdots \P(A_k)\,\P(A_{k+1}\cmp) \cdots \P(A_n\cmp)
+  = p^k (1 - p)^{n - k}.
+\]
+Il risultato dipende solo dal numero di 1 nella sequenza, non dalla
+loro posizione:
+\end{esempio}
+\vspace{-0.6em}
+\begin{formula}[Probabilità di una sequenza di prove indipendenti]
+\begin{equation}
+  \P(\{\omega\}) = p^k (1 - p)^{n - k},
+  \qquad k = \text{numero di 1 presenti in } \omega. \tag{1.10}
+\end{equation}
+\end{formula}
+
+Lo spazio dell'Esempio~1.18 descrive una situazione molto frequente:
+una successione di esperimenti casuali indipendenti,\pag{15} ognuno dei
+quali può dare due soli risultati, detti convenzionalmente
+\emph{successo} (1) e \emph{insuccesso} (0). Si parla di \emph{schema
+successo-insuccesso} o \emph{schema di Bernoulli}.
+
+% =====================================================================
+\section{Calcolo combinatorio}\label{sec:combinatorio}\pag{15}
+% =====================================================================
+
+Il calcolo combinatorio calcola le cardinalità di insiemi finiti, e
+quindi le probabilità negli spazi uniformi. Il libro non dà le
+dimostrazioni, che si ottengono facilmente per induzione. La regola di
+base è che due insiemi hanno la stessa cardinalità se e solo se si
+possono mettere in corrispondenza biunivoca. Nel seguito $N$ e $K$
+sono insiemi di cardinalità $n$ e $k$.
+
+\begin{proposizione}{1.19}
+$N \times K$ ha cardinalità $nk$. Quindi
+$N^m = N \times N \times \dots \times N$ ($m$ volte) ha cardinalità $n^m$.
+\end{proposizione}
+
+\begin{proposizione}{1.20}
+Sia $k \le n$. L'insieme $D_k^n$ delle applicazioni iniettive
+$f : K \to N$ ha cardinalità $\dfrac{n!}{(n - k)!}$.
+\end{proposizione}
+
+Dare un'applicazione iniettiva da $K$ in $N$ equivale a scegliere una
+$k$-upla \emph{ordinata} $(n_1, \dots, n_k)$ di elementi di $N$ tutti
+distinti, cioè una \emph{disposizione} di $k$ elementi di $N$. Se
+$n = k$ si può supporre $K = N$: un'applicazione iniettiva di $N$ in sé
+è una \emph{permutazione}, e le permutazioni di $N$ sono $n!$.
+
+Sia $C_k^n$ l'insieme dei sottoinsiemi di $N$ di cardinalità $k$
+(\emph{combinazioni}).
+
+\begin{proposizione}{1.21}\pag{16}
+$C_k^n$ ha cardinalità
+$\displaystyle \binom{n}{k} = \frac{n!}{k!\,(n - k)!}$.
+\end{proposizione}
+
+\begin{formula}[Calcolo combinatorio]
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{@{}lll@{}}
+$k$-uple con ripetizione ($N^k$) & ordinate, elementi ripetibili & $n^k$ \\
+disposizioni ($D_k^n$) & ordinate, elementi distinti & $\dfrac{n!}{(n - k)!}$ \\
+permutazioni & $k = n$ & $n!$ \\
+combinazioni ($C_k^n$) & non ordinate, elementi distinti & $\dbinom{n}{k} = \dfrac{n!}{k!\,(n - k)!}$
+\end{tabular}
+\end{formula}
+
+\begin{esempio}{1.22}[cinquina al lotto]
+Si gioca al lotto la cinquina secca $(1, 2, 3, 4, 5)$ su una ruota (si
+vince se i numeri escono \emph{nell'ordine}). Qual è la probabilità di
+vincere?
+
+I numeri estratti non vengono rimessi nell'urna, quindi $\Omega$ è
+l'insieme delle cinquine $\omega = (\omega_1, \dots, \omega_5)$ con gli
+$\omega_i$ distinti in $\{1, \dots, 90\}$: è in corrispondenza
+biunivoca con le applicazioni iniettive di $\{1, \dots, 5\}$ in
+$\{1, \dots, 90\}$ e ha cardinalità $90!/85!$. Con la probabilità
+uniforme, la probabilità cercata è $85!/90!$.
+
+Con la \emph{cinquina semplice} (si vince se escono i 5 numeri in un
+ordine qualunque) si poteva:
+\begin{enumerate}[label=\alph*)]
+  \item calcolare la cardinalità dell'insieme $A$ degli $\omega \in \Omega$
+        con $\{\omega_1, \dots, \omega_5\} = \{1, \dots, 5\}$ (i numeri
+        $1, \dots, 5$ in un ordine qualsiasi) e poi $\card A / \card\Omega$;
+  \item più semplicemente, prendere come spazio $\Omega = C_5^{90}$ e
+        ottenere subito $1/\binom{90}{5}$.
+\end{enumerate}
+La scelta di $\Omega$ non è unica: lo stesso problema si può risolvere
+correttamente, con diversa difficoltà, scegliendo spazi diversi.
+\end{esempio}
+
+\begin{approfondimento}[i due conti della cinquina semplice coincidono]
+Nel caso a), $\card A = 5!$ (le permutazioni di $\{1, \dots, 5\}$),
+quindi
+\[
+  \frac{\card A}{\card\Omega} = \frac{5!\,85!}{90!} = \frac{1}{\binom{90}{5}}
+  = \frac{1}{43\,949\,268}.
+\]
+\end{approfondimento}
+
+\begin{esempio}{1.23}[problema dei compleanni]
+Qual è la probabilità che fra $n$ persone scelte a caso almeno due
+festeggino il compleanno lo stesso giorno?
+
+Si prende $\Omega = S^n$ con $S = \{1, \dots, 365\}$: $\omega = (\omega_1, \dots, \omega_n)$,
+dove $\omega_i$ è il giorno di nascita della persona $i$. Supponendo il
+giorno di nascita uniforme su $S$ (non del tutto corretto: le nascite
+sono più frequenti in certi periodi dell'anno), si usa la probabilità
+uniforme su $\Omega$. Sia $A = \{\omega : \omega \text{ ha almeno due
+componenti uguali}\}$. È più facile contare
+$A\cmp = \{\omega : \text{componenti tutte diverse}\}$, in
+corrispondenza biunivoca con $D_n^{365}$. Quindi
+$\card\Omega = 365^n$, $\card A\cmp = 365!/(365 - n)!$ e
+\[
+  \P(A) = 1 - \frac{365!}{365^n\,(365 - n)!}
+        = 1 - \frac{364}{365} \cdot \frac{363}{365} \cdots \frac{365 - n + 1}{365}.
+\]
+Per $n = 23$ si ha $\P(A) = 0{,}507 > \frac12$; per $n = 50$,
+$\P(A) = 0{,}970$.
+\end{esempio}
+
+\begin{correzione}[Esempio 1.23, p.~16]
+Per $n = 50$ il libro riporta $\P(A) = 0{,}974$; il valore esatto è
+$1 - \frac{364}{365} \cdots \frac{316}{365} = 0{,}970$ (quello per
+$n = 23$, $0{,}507$, è corretto).
+\end{correzione}
+
+\begin{esempio}{1.24}[legge ipergeometrica]\pag{17}
+Da un'urna con $b$ palline bianche e $r$ rosse se ne estraggono $n$
+($n \le b + r$) senza reimbussolamento. Qual è la probabilità che
+esattamente $k$ siano rosse?
+
+Si prende $\Omega = C_n^{b+r}$ con la probabilità uniforme (e
+$\A = \parti(\Omega)$). Le palline sono numerate da 1 a $b + r$ e le
+rosse sono quelle con numero $\le r$: $\Omega$ è l'insieme dei
+sottoinsiemi $\omega = \{\omega_1, \dots, \omega_n\}$ di
+$\{1, \dots, b + r\}$. Sia
+\[
+  A_k = \{\omega : \omega \text{ contiene esattamente } k \text{ elementi con indice} \le r\}.
+\]
+$A_k$ è in corrispondenza biunivoca con $C_k^r \times C_{n-k}^b$ (si
+scelgono le $k$ rosse fra $r$ e le $n - k$ bianche fra $b$), quindi
+\end{esempio}
+\vspace{-0.6em}
+\begin{formula}[Legge ipergeometrica]
+\begin{equation}
+  \P(A_k) = \frac{\dbinom{r}{k}\dbinom{b}{n - k}}{\dbinom{b + r}{n}},
+  \qquad k \le r,\ n - k \le b. \tag{1.11}
+\end{equation}
+\end{formula}
+
+La (1.11) definisce una probabilità su $\{0, \dots, n\}$, detta
+\emph{ipergeometrica}.
+
+\begin{esempio}{1.6}[soluzione]
+La (1.11) risolve subito l'Esempio~1.6. Si dividono le 90 palline in due
+gruppi (come le rosse e le bianche di prima): il primo formato da
+$3, 13, 87$, il secondo da tutte le altre. Fare terno significa avere,
+in cinque estrazioni, 3 palline del primo gruppo e 2 del secondo:
+\[
+  \frac{\dbinom{3}{3}\dbinom{87}{2}}{\dbinom{90}{5}} = \frac{1}{11\,748} = 0{,}000085.
+\]
+\end{esempio}
+
+\begin{esempio}{1.25}[$k$-esima estrazione]
+Un'urna contiene $b$ palline bianche e $r$ rosse; $k - 1$ palline
+($k \le b + r$) vengono estratte e messe da parte senza guardarle.
+Qual è la probabilità che la $k$-esima estratta sia bianca (o rossa)?
+
+Si prende $\Omega = D_k^{b+r}$ (con le palline numerate e la probabilità
+uniforme) e, posto $\omega = (\omega_1, \dots, \omega_k)$,
+$A_i = \{\omega_i \text{ è bianca}\}$, l'evento ``l'$i$-esima pallina
+estratta è bianca''. Chiaramente $\P(A_1) = \frac{b}{b + r}$, mentre la
+probabilità cercata è $\P(A_k)$. L'applicazione
+\[
+  \phi(\omega_1, \omega_2, \dots, \omega_k) = (\omega_k, \omega_2, \dots, \omega_1),
+\]
+che scambia la prima e la $k$-esima coordinata, è una biiezione
+$\Omega \to \Omega$ (infatti $\phi(\phi(\omega)) = \omega$).\pag{18}
+Poiché $\phi$ trasforma $A_k$ in $A_1$, i due eventi hanno la stessa
+cardinalità e quindi la stessa probabilità:
+\[
+  \P(A_k) = \P(A_1) = \frac{b}{b + r},
+  \qquad
+  \P(\text{$k$-esima rossa}) = 1 - \P(A_k) = \frac{r}{b + r}.
+\]
+È la generalizzazione dell'Esempio~1.15: senza informazioni sulle
+palline già estratte, la $k$-esima ha la stessa legge della prima.
+\end{esempio}
+
+\begin{correzione}[Esempio 1.25, pp.~17--18]
+Il libro chiede la probabilità che la $k$-esima sia \emph{rossa}, ma
+poi calcola quella che sia \emph{bianca}, $\frac{b}{b + r}$: la
+probabilità che sia rossa è $\frac{r}{b + r}$. Inoltre $\phi$ scambia la
+prima e la $k$-esima coordinata (il libro scrive ``$n$-esima'').
+\end{correzione}
+
+\subsection{Partizioni e coefficienti multinomiali}
+
+Dato un insieme $N$, una collezione $\{A_1, \dots, A_m\}$ di suoi
+sottoinsiemi è una \emph{partizione} se sono a due a due disgiunti e
+la loro unione è $N$. Sia $\card N = n$ e siano $k_1, \dots, k_m$ con
+$k_1 + \dots + k_m = n$; sia $C(k_1, \dots, k_m)$ l'insieme delle
+partizioni $\{A_1, \dots, A_m\}$ di $N$ con
+$\card A_1 = k_1, \dots, \card A_m = k_m$. Qual è la sua cardinalità?
+
+Per $m = 2$: $k_2 = n - k_1$, e una partizione $\{A_1, A_2\}$ è
+determinata non appena si sceglie $A_1$ di cardinalità $k_1$ (poi
+necessariamente $A_2 = A_1\cmp$). Quindi $C(k_1, k_2)$ è in
+corrispondenza biunivoca con $C_{k_1}^n$:
+\[
+  \card C(k_1, k_2) = \binom{n}{k_1} = \frac{n!}{k_1!\,k_2!}.
+\]
+Per induzione si dimostra:
+
+\begin{proposizione}{1.26}
+\[
+  \card C(k_1, \dots, k_m) = \frac{n!}{k_1! \cdots k_m!}.
+\]
+\end{proposizione}
+
+\begin{approfondimento}[perché la formula è questa]
+Si sceglie $A_1$ fra $\binom{n}{k_1}$ possibilità, poi $A_2$ fra i
+$n - k_1$ elementi rimasti in $\binom{n - k_1}{k_2}$ modi, e così via.
+Il prodotto si semplifica:
+\[
+  \binom{n}{k_1}\binom{n - k_1}{k_2} \cdots \binom{k_m}{k_m}
+  = \frac{n!}{k_1!\,(n - k_1)!} \cdot \frac{(n - k_1)!}{k_2!\,(n - k_1 - k_2)!} \cdots
+  = \frac{n!}{k_1! \cdots k_m!}.
+\]
+Qui gli insiemi $A_1, \dots, A_m$ sono considerati nell'ordine (è
+l'$i$-esimo a dover avere $k_i$ elementi).
+\end{approfondimento}
+
+% =====================================================================
+\sezionesn{Esercizi}\pag{18}
+% =====================================================================
+
+\begin{esercizio}{1.1}
+Dimostrare che la funzione d'insieme $B \mapsto \P(B \cond A)$ è ancora
+una probabilità e che dà probabilità 0 agli eventi disgiunti da $A$.
+Inoltre, se $\Omega$ ha cardinalità finita e $\P$ è la distribuzione
+uniforme, $\P(\,\cdot \cond A)$ è la probabilità uniforme su $A$.
+\end{esercizio}
+
+\begin{esercizio}{1.2}
+Un dado viene lanciato 3 volte. Qual è la probabilità $p$ di ottenere 6
+almeno una volta? Quante volte deve essere lanciato il dado perché la
+probabilità di ottenere 6 almeno una volta sia almeno $90\%$?
+\end{esercizio}
+
+\begin{esercizio}{1.3}\pag{19}
+Volendo impedire telefonate interurbane ai suoi dipendenti, un
+capoufficio decide di mettere un lucchetto sui dischi dei telefoni, sul
+9, in modo che si possa formare solo lo 0. Così si possono fare
+telefonate urbane, ma se un numero urbano contiene uno 0 non si può
+comporlo. Considerando dei numeri di otto cifre (di cui la prima diversa
+da 0), qual è la probabilità che un numero possa effettivamente essere
+chiamato?
+\end{esercizio}
+
+\begin{esercizio}{1.4}
+Due numeri vengono estratti, senza reimbussolamento, da un'urna con
+dieci palline numerate da 1 a 10. Qual è la probabilità che i due numeri
+siano consecutivi?
+\end{esercizio}
+
+\begin{esercizio}{1.5}
+Un'urna contiene 2 palline rosse e 4 nere. Due giocatori, $A$ e $B$,
+estraggono le palline una a una mettendole da parte. $A$ vince se
+l'ultima pallina è rossa, altrimenti vince $B$. Calcolare:
+\begin{enumerate}[label=\alph*)]
+  \item la probabilità che $A$ vinca;
+  \item la probabilità che $A$ vinca sapendo che la prima pallina
+        estratta è rossa;
+  \item la probabilità che $A$ vinca e contemporaneamente la prima
+        pallina estratta sia rossa.
+\end{enumerate}
+\end{esercizio}
+
+\begin{esercizio}{1.6}
+Un'urna contiene 100 palline numerate da 1 a 100. Ne vengono estratte 5
+con rimpiazzo. Qual è la probabilità che fra le palline estratte ve ne
+siano almeno due uguali?
+\end{esercizio}
+
+\begin{esercizio}{1.7}
+Un giocatore gioca al lotto i numeri $1, 2, 3$. Per aiutare la fortuna fa
+in modo di aggiungere all'urna tre palline supplementari con i numeri
+$1, 2, 3$ (quindi nell'urna ci sono 93 palline).
+\begin{enumerate}[label=\alph*)]
+  \item Qual è la probabilità che il trucco venga scoperto (cioè che
+        vengano estratte almeno due palline con numeri uguali)?
+  \item Di quanto è aumentata la sua probabilità di fare terno?
+\end{enumerate}
+\end{esercizio}
+
+\begin{esercizio}{1.8}
+Le chiavi di un mazzo che ne contiene $n$ vengono provate una dopo
+l'altra fino a trovare quella giusta; le chiavi già provate vengono
+messe da parte. Qual è la probabilità che la chiave giusta sia trovata
+al $k$-esimo tentativo?
+\end{esercizio}
+
+\begin{esercizio}{1.9}
+\begin{enumerate}[label=\alph*)]
+  \item Due amici, senza saperlo, si trovano entrambi in coda a uno
+        sportello insieme ad altre $n - 2$ persone. Qual è la probabilità
+        che siano separati da $k$ persone ($n \ge k + 2$)?
+  \item Due palline vengono estratte da un'urna che ne contiene $n$,
+        numerate da 1 a $n$. Qual è la probabilità che i due numeri
+        differiscano di $k$ ($n \ge k + 1$)?
+\end{enumerate}
+\end{esercizio}
+
+\begin{esercizio}{1.10}\pag{20}
+Dieci urne contengono tutte 4 palline rosse ($R$) e un numero variabile
+di palline bianche ($B$): l'urna $i$-esima contiene 4 palline $R$ e $i$
+palline $B$. Si sceglie un'urna a caso e se ne estraggono due palline.
+\begin{enumerate}[label=\alph*)]
+  \item Qual è la probabilità che le due palline siano una $B$ e una $R$?
+  \item Supponiamo che l'estrazione abbia dato una pallina $B$ e una $R$.
+        Qual è la probabilità $p_i$ che l'urna scelta sia la $i$-esima?
+        Qual è l'urna più probabile?
+  \item Rispondere alle stesse domande supponendo che vi siano ora 2 urne
+        contenenti 4 palline $B$ e 10 $R$ (le urne sono quindi 11).
+\end{enumerate}
+\end{esercizio}
+
+\begin{esercizio}{1.11}
+Un'urna contiene due carte: una ha entrambi i lati neri, l'altra un lato
+nero e uno bianco. Si estrae una carta e se ne guarda uno dei lati: è
+nero. Qual è la probabilità che anche l'altro lato sia nero?
+\end{esercizio}
+
+% =====================================================================
+\sezionesn{Soluzioni}\pag{263}
+% =====================================================================
+
+\begin{soluzione}{1.1}{dispensa}
+Sia $\P(A) > 0$ e $Q(B) = \P(B \cond A) = \P(A \cap B)/\P(A)$.
+\begin{itemize}
+  \item $Q(B) \ge 0$ e $Q(\Omega) = \P(A)/\P(A) = 1$.
+  \item Se i $B_n$ sono a due a due disgiunti, lo sono anche gli
+        $A \cap B_n$, e $A \cap \bigcup_n B_n = \bigcup_n (A \cap B_n)$;
+        per la $\sigma$-additività di $\P$
+        \[
+          Q\Bigl(\bigcup_n B_n\Bigr)
+          = \frac{1}{\P(A)} \sum_n \P(A \cap B_n) = \sum_n Q(B_n).
+        \]
+\end{itemize}
+Quindi $Q$ è una probabilità. Se $B \cap A = \emptyset$,
+$Q(B) = \P(\emptyset)/\P(A) = 0$. Se $\P$ è uniforme su $\Omega$ finito,
+\[
+  Q(B) = \frac{\card(A \cap B)/\card\Omega}{\card A/\card\Omega}
+       = \frac{\card(A \cap B)}{\card A}:
+\]
+ogni $\omega \in A$ ha probabilità $1/\card A$, quelli fuori da $A$
+probabilità 0; è la probabilità uniforme su $A$.
+\end{soluzione}
+
+\begin{soluzione}{1.2}{libro}
+Per la (1.5), ``almeno un 6'' è il complementare di ``nessun 6''; i
+lanci sono indipendenti, quindi
+\[
+  p = 1 - \Bigl(\frac56\Bigr)^3 = 0{,}42.
+\]
+Con $n$ lanci la probabilità è $1 - (5/6)^n$, e deve essere
+$1 - (5/6)^n \ge 0{,}9$, cioè $(5/6)^n \le 0{,}1$,
+$n \ge \log 0{,}1 / \log(5/6) = 12{,}6$: servono almeno $n = 13$ lanci.
+\end{soluzione}
+
+\begin{soluzione}{1.3}{dispensa}
+I numeri possibili sono $9 \cdot 10^7$ (prima cifra fra 1 e 9, le altre
+sette qualsiasi), e si suppongono equiprobabili. Si possono chiamare
+quelli senza nessuno 0, cioè $9^8$ (tutte le otto cifre fra 1 e 9).
+La probabilità è
+\[
+  \frac{9^8}{9 \cdot 10^7} = \Bigl(\frac{9}{10}\Bigr)^7 = 0{,}478.
+\]
+\end{soluzione}
+
+\begin{soluzione}{1.4}{libro}
+Si usa $\Omega = C_2^{10}$ con la probabilità uniforme:
+$\card\Omega = \binom{10}{2} = 45$. Le coppie di numeri consecutivi sono
+$\{1, 2\}, \{2, 3\}, \dots, \{9, 10\}$, cioè 9. Quindi
+$p = 9/45 = \frac15$.
+\end{soluzione}
+
+\begin{soluzione}{1.5}{dispensa}
+\begin{enumerate}[label=\alph*)]
+  \item L'ultima pallina è la sesta estratta. Per l'Esempio~1.25 (con
+        $b = 4$ nere, $r = 2$ rosse, $k = 6$) la probabilità che la sesta
+        sia rossa è la stessa della prima: $\frac{2}{6} = \frac13$.
+        Che le palline precedenti vengano guardate o no non cambia
+        nulla, finché non si condiziona al loro colore.
+  \item Se la prima è rossa, restano 1 rossa e 4 nere, e per lo stesso
+        argomento l'ultima è rossa con probabilità $\frac15$.
+  \item $\P(\text{prima rossa} \cap A \text{ vince})
+        = \P(\text{prima rossa})\,\P(A \text{ vince} \cond \text{prima rossa})
+        = \frac13 \cdot \frac15 = \frac{1}{15}$.
+\end{enumerate}
+In particolare i due eventi non sono indipendenti: sapere che la prima
+è rossa riduce la probabilità che vinca $A$ da $\frac13$ a $\frac15$.
+\end{soluzione}
+
+\begin{soluzione}{1.6}{dispensa}
+Con $\Omega = \{1, \dots, 100\}^5$ e la probabilità uniforme, come
+nell'Esempio~1.23 (compleanni) si passa al complementare, ``tutte
+diverse'', che ha cardinalità $100 \cdot 99 \cdot 98 \cdot 97 \cdot 96$:
+\[
+  p = 1 - \frac{100 \cdot 99 \cdot 98 \cdot 97 \cdot 96}{100^5} = 0{,}097.
+\]
+\end{soluzione}
+
+\begin{soluzione}{1.7}{libro}
+Si prende $\Omega = C_5^{93}$ con la probabilità uniforme:
+$\card\Omega = \binom{93}{5}$.
+\begin{enumerate}[label=\alph*)]
+  \item Sia $A_i$, $i = 1, 2, 3$, l'evento ``le due palline con il numero
+        $i$ sono estratte entrambe''. Con la legge ipergeometrica (le
+        due palline $i$ contro le altre 91)
+        \[
+          \P(A_i) = \frac{\binom{2}{2}\binom{91}{3}}{\binom{93}{5}}, \qquad
+          \P(A_i \cap A_j) = \frac{\binom{89}{1}}{\binom{93}{5}}, \qquad
+          \P(A_1 \cap A_2 \cap A_3) = 0
+        \]
+        (sei palline non entrano in una cinquina). Per la formula della
+        riunione di 3 eventi non disgiunti
+        \[
+          \P(A_1 \cup A_2 \cup A_3) = 3\,\P(A_1) - 3\,\P(A_1 \cap A_2)
+          = \frac{3\binom{91}{3} - 3 \cdot 89}{\binom{93}{5}}
+          = \frac{44}{6279} = 0{,}0070.
+        \]
+  \item Il terno esce se fra le 5 palline c'è almeno una copia di
+        ciascuno dei numeri $1, 2, 3$. Si contano le cinquine con $a$
+        copie di 1, $b$ di 2 e $c$ di 3 ($a, b, c \in \{1, 2\}$,
+        $a + b + c \le 5$), che sono
+        $\binom{2}{a}\binom{2}{b}\binom{2}{c}\binom{87}{5 - a - b - c}$:
+        \begin{itemize}
+          \item $a = b = c = 1$: $2^3 \binom{87}{2} = 8 \cdot 3741 = 29\,928$;
+          \item una copia doppia (3 modi), le altre singole:
+                $3 \cdot 1 \cdot 2 \cdot 2 \cdot 87 = 1044$;
+          \item due copie doppie (3 modi) e una singola:
+                $3 \cdot 1 \cdot 1 \cdot 2 = 6$.
+        \end{itemize}
+        In totale $30\,978$ cinquine, e
+        \[
+          \P(\text{terno}) = \frac{30\,978}{\binom{93}{5}} = 0{,}000596,
+        \]
+        contro $1/11\,748 = 0{,}0000851$ senza trucco (Esempio~1.6): la
+        probabilità diventa circa $7$ volte più grande.
+\end{enumerate}
+Il libro indica solo il metodo per a); i conti e il punto b) sono
+svolti per la dispensa.
+\end{soluzione}
+
+\begin{soluzione}{1.8}{libro}
+Si tratta di contare le permutazioni di $1, \dots, n$ che mettono un
+numero assegnato (per esempio 1, la chiave giusta) al $k$-esimo posto.
+Questo insieme è in corrispondenza biunivoca con le permutazioni degli
+altri $n - 1$ elementi, quindi ha cardinalità $(n - 1)!$ qualunque sia
+$k$. La probabilità è
+\[
+  \frac{(n - 1)!}{n!} = \frac1n,
+\]
+e tutti i valori di $k$ sono equiprobabili.
+\end{soluzione}
+
+\begin{soluzione}{1.9}{dispensa}
+\begin{enumerate}[label=\alph*)]
+  \item Le posizioni dei due amici nella coda di $n$ persone formano
+        una coppia non ordinata $\{i, j\}$ di posti, uniforme su
+        $C_2^n$, con $\binom{n}{2}$ elementi. Sono separati da $k$
+        persone se $|i - j| = k + 1$: le coppie sono
+        $\{1, k + 2\}, \dots, \{n - k - 1, n\}$, cioè $n - k - 1$. Quindi
+        \[
+          p = \frac{n - k - 1}{\binom{n}{2}} = \frac{2\,(n - k - 1)}{n\,(n - 1)}.
+        \]
+  \item Allo stesso modo, i numeri estratti sono una coppia uniforme
+        su $C_2^n$, e le coppie con $|i - j| = k$ sono
+        $\{1, k + 1\}, \dots, \{n - k, n\}$, cioè $n - k$:
+        \[
+          p = \frac{n - k}{\binom{n}{2}} = \frac{2\,(n - k)}{n\,(n - 1)}.
+        \]
+        Per $k = 1$ e $n = 10$ si ritrova l'Esercizio~1.4: $\frac{18}{90} = \frac15$.
+\end{enumerate}
+\end{soluzione}
+
+\begin{soluzione}{1.10}{libro}
+\begin{enumerate}[label=\alph*)]
+  \item Siano $A_i$ l'evento ``viene scelta l'urna $i$-esima'' e $B$
+        l'evento ``vengono estratte due palline di colori diversi''.
+        La distribuzione ipergeometrica dà
+        \[
+          q_i := \P(B \cond A_i) = \frac{\binom{i}{1}\binom{4}{1}}{\binom{4 + i}{2}}
+          = \frac{8i}{(4 + i)(3 + i)},
+          \qquad \P(A_i) = \frac{1}{10},
+        \]
+        quindi, per la (1.8),
+        \[
+          \P(B) = \frac{1}{10} \sum_{i=1}^{10} \frac{8i}{(4 + i)(3 + i)} = 0{,}506.
+        \]
+  \item Per la formula di Bayes
+        \[
+          p_i = \P(A_i \cond B) = \P(B \cond A_i)\,\frac{\P(A_i)}{\P(B)}
+              = \frac{q_i}{10\,\P(B)}.
+        \]
+        L'urna più probabile è quella con $q_i$ massimo, cioè $i = 3$
+        oppure $i = 4$ ($q_3 = q_4 = \frac47$); per questi valori
+        $\P(A_i \cond B) = 0{,}113$ (il libro arrotonda a $0{,}112$).
+  \item Ora le urne sono le nove $i = 1, \dots, 9$ di prima e due urne
+        con 4 $B$ e 10 $R$. Per ciascuna delle due urne nuove la
+        probabilità di estrarre una $B$ e una $R$ è
+        $\frac{4 \cdot 10}{\binom{14}{2}} = \frac{40}{91} = q_{10}$, la
+        stessa dell'urna 10 di prima (4 $R$ e 10 $B$): conta solo il
+        prodotto dei due numeri, quindi è come se l'urna 10 fosse
+        presente due volte. Per la (1.8)
+        \[
+          \P(B) = \frac{1}{11} \sum_{i=1}^{9} q_i + \frac{2}{11}\,q_{10} = 0{,}500.
+        \]
+        Vale ancora $\P(A_i \cond B) = \P(B \cond A_i)\,\P(A_i)/\P(B)$,
+        ora con $\P(A_i) = \frac{1}{11}$: per $i = 1, \dots, 9$ è
+        $\frac{q_i}{11\,\P(B)}$, con massimo
+        ancora per $i = 3, 4$: $\P(A_3 \cond B) = 0{,}104$. Per ciascuna
+        delle due urne nuove è $\frac{q_{10}}{11\,\P(B)} = 0{,}080$;
+        la probabilità che l'urna scelta sia \emph{una delle due} è
+        $\frac{2\,q_{10}}{11\,\P(B)} = 0{,}160$.
+\end{enumerate}
+\end{soluzione}
+
+\begin{correzione}[Soluzione 1.10 c), p.~264]
+Il libro conclude che ``è l'urna 10 la più probabile'', con
+$\P(A_{10} \cond B) = 0{,}158$. Quel valore (più precisamente
+$0{,}160$) è la probabilità che l'urna sia \emph{una delle due} urne
+con 4 $B$ e 10 $R$: ciascuna di esse ha probabilità $0{,}080$. Come
+singola urna, la più probabile resta la 3 (o la 4), con $0{,}104$; la
+\emph{composizione} più probabile è invece quella delle due urne nuove.
+\end{correzione}
+
+\begin{soluzione}{1.11}{dispensa}
+È lo stesso problema dell'Esempio~1.14 (con due ``mobili''). Siano $A_1$:
+``si estrae la carta nera-nera'', $A_2$: ``si estrae la carta
+nera-bianca'', $B$: ``il lato visto è nero''.
+$\P(A_1) = \P(A_2) = \frac12$, $\P(B \cond A_1) = 1$,
+$\P(B \cond A_2) = \frac12$, quindi $\P(B) = \frac34$ e, per Bayes,
+\[
+  \P(A_1 \cond B) = \frac{\frac12 \cdot 1}{\frac34} = \frac23.
+\]
+Non $\frac12$: dei tre lati neri possibili, due appartengono alla carta
+nera-nera.
+\end{soluzione}
+
+\end{document}

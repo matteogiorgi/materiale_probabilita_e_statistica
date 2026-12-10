@@ -1,0 +1,11 @@
+# PDF compilati delle dispense: si rigenerano con make in dispensa/
+dispensa/*.pdf
+
+# LaTeX: file intermedi di latexmk
+*.aux
+*.log
+*.fls
+*.fdb_latexmk
+*.out
+*.toc
+*.synctex.gz

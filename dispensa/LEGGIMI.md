@@ -1,0 +1,37 @@
+# Dispense di Calcolo delle probabilità e statistica
+
+Una dispensa per ogni capitolo di P. Baldi, *Calcolo delle probabilità
+e statistica*, McGraw-Hill, 2ª ed. 1993 (il PDF è nella cartella
+superiore). Ogni dispensa è una versione ristretta ma completa del
+capitolo: definizioni, teoremi con dimostrazioni, tutti gli esempi,
+esercizi di fine capitolo con soluzione.
+
+- `introduzione.tex`: documento comune a tutti i capitoli (rimandi al
+  libro, legenda dei riquadri, notazioni, contenuto di ogni capitolo).
+- `capNN-*.tex`: un documento autonomo per capitolo; `capNN-*.pdf` il
+  risultato compilato (A4).
+- `preambolo.tex`: stili e riquadri comuni (gli stessi della dispensa di
+  Matematica finanziaria).
+
+Rimandi al libro: i numeri di definizioni, teoremi, esempi, formule ed
+esercizi sono quelli del libro; nel margine c'è la pagina del libro
+(numerazione stampata: nel PDF del libro è la pagina + 6).
+
+Riquadri: blu formule fondamentali, grigio esempi del libro, verde
+approfondimenti (non nel libro), arancio correzioni di errori del libro,
+viola parti facoltative (paragrafi con asterisco o in corpo piccolo).
+Le soluzioni degli esercizi sono marcate come "del libro" (sviluppate)
+o "non presente nel libro".
+
+Per compilare: `make` (tutti i capitoli) oppure
+`latexmk -pdf cap01-spazi-di-probabilita.tex`. Quando un capitolo è
+fatto, aggiornarne la scheda in `introduzione.tex`.
+
+| Capitolo | File | Stato |
+|---|---|---|
+| 1 Spazi di probabilità (pp. 1-20) | `cap01-spazi-di-probabilita.tex` | fatto |
+| 2 Variabili aleatorie discrete (pp. 21-72) | | da fare |
+| 3 Variabili aleatorie continue (pp. 73-130) | | da fare |
+| 4 Convergenza e approssimazione (pp. 131-146) | | da fare |
+| 5 Catene di Markov (pp. 147-188) | | da fare |
+| 6 Statistica matematica (pp. 189-262) | | da fare |

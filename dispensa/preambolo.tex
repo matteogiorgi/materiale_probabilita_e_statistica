@@ -1,0 +1,347 @@
+% Preambolo comune a tutte le dispense dei capitoli
+% (P. Baldi, Calcolo delle probabilita' e statistica, McGraw-Hill, 1993).
+% Ogni capitolo e' un documento autonomo: \documentclass, poi
+% \input{preambolo}, poi \capitolo{n}{titolo}{pagina iniziale}.
+% Stili e riquadri ripresi dalla dispensa di Matematica finanziaria.
+
+% ---------------------------------------------------------------------
+% Lingua, caratteri, impaginazione
+% ---------------------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[italian]{babel}
+\usepackage{lmodern}
+\usepackage[scale=MatchLowercase]{cascadia-code}  % font monospazio
+\usepackage[final]{microtype}
+\usepackage[a4paper,top=2.6cm,bottom=2.8cm,inner=2.7cm,outer=2.7cm,
+  headheight=14pt,marginparwidth=1.9cm,marginparsep=0.35cm]{geometry}
+\usepackage{setspace}
+\setstretch{1.08}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em plus 0.15em}
+% niente righe orfane o vedove, niente pagina che finisce con una riga
+% sillabata, niente interruzione subito prima di una formula in display
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\brokenpenalty=10000
+\predisplaypenalty=10000
+
+% ---------------------------------------------------------------------
+% Matematica
+% ---------------------------------------------------------------------
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{cancel}
+% le formule numerate usano il numero del libro: \tag{1.7}
+\allowdisplaybreaks[2]
+
+% ---------------------------------------------------------------------
+% Grafica, colori, tabelle
+% ---------------------------------------------------------------------
+\usepackage{graphicx}
+\graphicspath{{figure/}}
+\usepackage[dvipsnames,table]{xcolor}
+\usepackage{booktabs,array,tabularx}
+\usepackage{caption}
+\DeclareCaptionFont{grigio}{\color{grigio}}
+\captionsetup{font={footnotesize,grigio},labelformat=empty,labelsep=none,
+  format=plain,margin=1.5cm}
+\usepackage{float}
+\usepackage{flafter}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathreplacing,patterns}
+\usepackage{enumitem}
+% un elenco non si separa dalla frase che lo introduce
+\setlist{itemsep=0.15em,topsep=0.3em,beginpenalty=10000}
+\usepackage{needspace}
+\usepackage{xparse}
+\usepackage{marginnote}
+
+\definecolor{blu}{HTML}{2A78D6}
+\definecolor{arancio}{HTML}{EB6834}
+\definecolor{acqua}{HTML}{1BAF7A}
+\definecolor{rosso}{HTML}{E34948}
+\definecolor{viola}{HTML}{6250D6}
+\definecolor{inchiostro}{HTML}{0B0B0B}
+\definecolor{grigio}{HTML}{52514E}
+\definecolor{grigiochiaro}{HTML}{E4E3DF}
+
+% ---------------------------------------------------------------------
+% Rimandi al libro
+% ---------------------------------------------------------------------
+% \pag{12}: nel margine, la pagina del libro dove si trova il contenuto
+% che segue (numerazione stampata nel libro, non quella del PDF).
+\newcommand{\pag}[1]{\marginnote{\footnotesize\color{grigio}%
+  \raggedright\textsf{p.\,#1}}}
+% \libro{p. 12}: rimando esplicito nel testo
+\newcommand{\libro}[1]{{\color{grigio}[#1]}}
+
+% ---------------------------------------------------------------------
+% Riquadri
+% ---------------------------------------------------------------------
+\usepackage[most]{tcolorbox}
+\tcbuselibrary{breakable}
+
+% Formula fondamentale: \begin{formula}[Titolo] ... \end{formula}
+\newtcolorbox{formula}[1][]{
+  enhanced,
+  colback=blu!6, colframe=blu!75!black,
+  boxrule=0.9pt, arc=2pt,
+  left=6pt, right=6pt, top=4pt, bottom=4pt,
+  before skip=0.9em, after skip=0.9em,
+  fonttitle=\bfseries\small, coltitle=white,
+  attach boxed title to top left={xshift=8pt,yshift=-2mm},
+  boxed title style={colback=blu!75!black, arc=1pt, boxrule=0pt},
+  title={\ifstrempty{#1}{Formula fondamentale}{#1}}
+}
+
+% Approfondimento (contenuto non presente nel libro)
+\newtcolorbox{approfondimentoBox}[1][]{
+  enhanced, breakable,
+  colback=acqua!6, colframe=acqua!65!black,
+  boxrule=0.6pt, arc=2pt, leftrule=3pt,
+  left=6pt, right=6pt, top=4pt, bottom=4pt,
+  before skip=0.9em, after skip=0.9em,
+  fonttitle=\bfseries\small, coltitle=acqua!40!black,
+  colbacktitle=acqua!18,
+  title={Approfondimento\ifstrempty{#1}{}{: #1}}
+}
+
+% Correzione di un errore o di un'imprecisione del libro
+\newtcolorbox{correzioneBox}[1][]{
+  enhanced, breakable,
+  colback=arancio!6, colframe=arancio!80!black,
+  boxrule=0.6pt, arc=2pt, leftrule=3pt,
+  left=6pt, right=6pt, top=4pt, bottom=4pt,
+  before skip=0.9em, after skip=0.9em,
+  fonttitle=\bfseries\small, coltitle=arancio!35!black,
+  colbacktitle=arancio!18,
+  title={Correzione rispetto al libro\ifstrempty{#1}{}{: #1}}
+}
+
+% Esempio del libro: \begin{esempio}{1.6}[titolo] ... \end{esempio}
+% (il numero e' quello del libro; senza numero: \begin{esempio}{}[...])
+\NewTColorBox{esempioBox}{m O{}}{
+  enhanced, breakable,
+  colback=grigio!5, colframe=grigio!80,
+  boxrule=0.6pt, arc=2pt, leftrule=3pt,
+  left=6pt, right=6pt, top=4pt, bottom=4pt,
+  before skip=0.9em, after skip=0.9em,
+  fonttitle=\bfseries\small, coltitle=inchiostro,
+  colbacktitle=grigio!15,
+  title={Esempio\ifstrempty{#1}{}{ #1}\ifstrempty{#2}{}{: #2}}
+}
+
+% Parte facoltativa (paragrafi con asterisco o in corpo piccolo nel libro)
+\newtcolorbox{facoltativoBox}[1][]{
+  enhanced, breakable,
+  colback=viola!4, colframe=viola!60!black,
+  boxrule=0.6pt, arc=2pt, leftrule=3pt,
+  left=6pt, right=6pt, top=4pt, bottom=4pt,
+  before skip=0.9em, after skip=0.9em,
+  fonttitle=\bfseries\small, coltitle=viola!40!black,
+  colbacktitle=viola!12,
+  title={Facoltativo\ifstrempty{#1}{}{: #1}}
+}
+
+% ---------------------------------------------------------------------
+% Titoli
+% ---------------------------------------------------------------------
+\makeatletter
+\newcommand{\etichettacap}{\@chapapp}
+\makeatother
+\usepackage{titlesec}
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries\color{inchiostro}}
+  {\large\color{blu}\MakeUppercase{\etichettacap}~\thechapter}
+  {0.4em}{\Huge}[\vspace{0.3em}{\color{blu}\titlerule[1.2pt]}]
+\titlespacing*{\chapter}{0pt}{-20pt}{18pt}
+\titleformat{\section}{\normalfont\Large\bfseries\color{inchiostro}}{\color{blu}\thesection}{0.8em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries\color{inchiostro}}{\color{blu}\thesubsection}{0.8em}{}
+\titleformat{\subsubsection}{\normalfont\normalsize\bfseries\color{grigio}}{\thesubsubsection}{0.8em}{}
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{1}
+
+% Sezioni con etichetta sopra il titolo (solo nel testo, non nell'indice):
+% \sezioneetichettata{APPROFONDIMENTO}{Titolo}, \sezionefacoltativa{Titolo}
+\newcommand{\etichettasezione}[1]{%
+  {\footnotesize\bfseries\MakeUppercase{#1}}\par\nobreak\vskip0.2em\nobreak}
+\newcommand{\sezioneetichettata}[2]{%
+  \begingroup
+  \titleformat{\section}{\normalfont\color{inchiostro}\etichettasezione{#1}\Large\bfseries}%
+    {\color{blu}\thesection}{0.8em}{}%
+  \section{#2}%
+  \endgroup}
+\newcommand{\sezioneapprofondimento}[1]{\sezioneetichettata{Approfondimento}{#1}}
+\newcommand{\sezionefacoltativa}[1]{\sezioneetichettata{Facoltativo}{#1}}
+% sezione senza numero, ma in indice (Esercizi, Soluzioni, ...)
+\newcommand{\sezionesn}[1]{\section*{#1}\addcontentsline{toc}{section}{#1}%
+  \markright{#1}}
+
+% ---------------------------------------------------------------------
+% Niente titoli, riquadri, enunciati o esercizi tagliati a fine pagina
+% ---------------------------------------------------------------------
+% Titoli: devono restare con almeno qualche riga di contenuto. Il controllo
+% non si fa subito dopo un altro titolo (\if@nobreak): li' creerebbe
+% un'interruzione fra i due titoli.
+\usepackage{etoolbox}
+\makeatletter
+\newcommand{\spaziominimo}[1]{\if@nobreak\else\Needspace{#1\baselineskip}\fi}
+\makeatother
+\pretocmd{\section}{\spaziominimo{15}}{}{}
+\pretocmd{\subsection}{\spaziominimo{11}}{}{}
+\pretocmd{\subsubsection}{\spaziominimo{7}}{}{}
+% il riquadro di una formula resta sulla stessa pagina della frase che lo introduce
+\BeforeBeginEnvironment{formula}{\nopagebreak}
+
+% \blocco{contenuto}: compone il contenuto una prima volta "di prova" per
+% misurarne l'altezza. Se il blocco e' alto al massimo meta' pagina e non
+% entra nello spazio rimasto, passa intero alla pagina successiva; se e'
+% piu' alto, si spezza, ma solo se in fondo alla pagina restano almeno 10
+% righe. Non agisce dentro un altro riquadro (\ifinner) ne' subito dopo un
+% titolo (\if@nobreak: ci pensa lo spazio riservato dal titolo).
+\makeatletter
+\newsavebox{\bloccomisura}
+\newlength{\altezzablocco}
+\newcommand{\blocco}[1]{%
+  \par
+  \ifinner\else\if@nobreak\else
+    \sbox{\bloccomisura}{\begin{NoHyper}\begin{minipage}{\linewidth}%
+      \setlength{\parskip}{0.55em plus 0.15em}#1\end{minipage}\end{NoHyper}}%
+    \setlength{\altezzablocco}{\dimexpr\ht\bloccomisura+\dp\bloccomisura+\baselineskip\relax}%
+    \ifdim\altezzablocco<0.5\textheight
+      \Needspace{\altezzablocco}%
+    \else
+      \Needspace{10\baselineskip}%
+    \fi
+  \fi\fi
+  #1}
+\makeatother
+
+% Riquadri (stessa sintassi di prima, ora passano per \blocco)
+\NewDocumentEnvironment{esempio}{m O{} +b}
+  {\blocco{\begin{esempioBox}{#1}[#2]#3\end{esempioBox}}}{}
+\NewDocumentEnvironment{approfondimento}{O{} +b}
+  {\blocco{\begin{approfondimentoBox}[#1]#2\end{approfondimentoBox}}}{}
+\NewDocumentEnvironment{correzione}{O{} +b}
+  {\blocco{\begin{correzioneBox}[#1]#2\end{correzioneBox}}}{}
+\NewDocumentEnvironment{facoltativo}{O{} +b}
+  {\blocco{\begin{facoltativoBox}[#1]#2\end{facoltativoBox}}}{}
+
+% ---------------------------------------------------------------------
+% Enunciati con il numero del libro:
+%   \begin{definizione}{1.3}[sigma-algebra] ... \end{definizione}
+% ---------------------------------------------------------------------
+\newtheoremstyle{dispensa}{0.8em}{0.8em}{\itshape}{}{\bfseries}{.}{0.5em}{}
+\theoremstyle{dispensa}
+\newcommand{\nomeenunciato}{}
+\newtheorem*{enunciatolibro}{\nomeenunciato}
+\newcommand{\definisciEnunciato}[2]{%
+  \NewDocumentEnvironment{#1}{m o +b}{%
+    \renewcommand{\nomeenunciato}{#2\ifstrempty{##1}{}{ ##1}}%
+    \IfNoValueTF{##2}%
+      {\blocco{\begin{enunciatolibro}##3\end{enunciatolibro}}}%
+      {\blocco{\begin{enunciatolibro}[##2]##3\end{enunciatolibro}}}}{}}
+\definisciEnunciato{definizione}{Definizione}
+\definisciEnunciato{teorema}{Teorema}
+\definisciEnunciato{proposizione}{Proposizione}
+\definisciEnunciato{lemma}{Lemma}
+\definisciEnunciato{corollario}{Corollario}
+\newtheoremstyle{nota}{0.6em}{0.6em}{}{}{\bfseries}{.}{0.5em}{}
+\theoremstyle{nota}
+\newtheorem*{osservazioneBase}{Osservazione}
+\NewDocumentEnvironment{osservazione}{+b}
+  {\blocco{\begin{osservazioneBase}#1\end{osservazioneBase}}}{}
+\renewcommand{\qedsymbol}{$\blacksquare$}
+\renewcommand{\proofname}{Dimostrazione}
+\let\inizioproof\proof
+\let\fineproof\endproof
+\RenewDocumentEnvironment{proof}{O{\proofname} +b}
+  {\blocco{\inizioproof[#1]#2\fineproof}}{}
+
+% ---------------------------------------------------------------------
+% Esercizi e soluzioni (in fondo a ogni capitolo)
+%   \begin{esercizio}{1.2} testo \end{esercizio}
+%   \begin{soluzione}{1.2}{libro} testo \end{soluzione}
+% Provenienza della soluzione: libro (dalle Soluzioni del libro, sviluppata),
+% dispensa (non presente nel libro, scritta per la dispensa)
+% ---------------------------------------------------------------------
+\newcommand{\etichettasol}[1]{%
+  \ifstrequal{#1}{libro}%
+    {{\footnotesize\color{grigio}\textsf{[soluzione del libro, sviluppata]}}}%
+    {{\footnotesize\color{acqua!50!black}\textsf{[soluzione non presente nel libro]}}}}
+\NewDocumentEnvironment{esercizio}{m +b}
+  {\par\medskip\blocco{\textbf{\color{blu}Esercizio #1.}\enspace #2\par}}{}
+\NewDocumentEnvironment{soluzione}{m m +b}
+  {\par\medskip\blocco{\textbf{\color{blu}Soluzione #1.}\enspace
+    \etichettasol{#2}\par\nobreak #3\par}}{}
+
+% ---------------------------------------------------------------------
+% Macro matematiche (notazione del libro: P, E, Var, Cov)
+% ---------------------------------------------------------------------
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\renewcommand{\P}{\mathrm{P}}
+\newcommand{\E}{\mathrm{E}}
+\newcommand{\A}{\mathcal{A}}
+\newcommand{\B}{\mathcal{B}}
+\newcommand{\parti}{\mathcal{P}}
+\newcommand{\card}{\#}
+\newcommand{\cmp}{^{C}}  % complementare: A\cmp
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\cond}{\mathrel{|}}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+
+% ---------------------------------------------------------------------
+% Testatine, collegamenti
+% ---------------------------------------------------------------------
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\chaptermark}[1]{\markboth{#1}{}}
+\renewcommand{\sectionmark}[1]{\markright{\thesection\ #1}}
+\fancyhead[L]{\small\color{grigio}Baldi, capitolo~\thechapter}
+\fancyhead[R]{\small\color{grigio}\nouppercase{\rightmark}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{{\color{grigiochiaro}\hrule height\headrulewidth}}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+\usepackage[hidelinks,bookmarksnumbered]{hyperref}
+% con \tag amsmath non fa avanzare il contatore delle equazioni: senza la
+% riga del sorgente tutte le formule di un paragrafo avrebbero la stessa
+% ancora PDF
+\renewcommand{\theHequation}{\thesection.\arabic{equation}.\the\inputlineno}
+\hypersetup{pdfauthor={Dal libro di P. Baldi, Calcolo delle probabilita' e statistica}}
+
+% ---------------------------------------------------------------------
+% Intestazione grande (titolo del capitolo o dell'introduzione)
+%   \intestazione{CAPITOLO 1}{Spazi di probabilita'}
+% ---------------------------------------------------------------------
+\newcommand{\intestazione}[2]{%
+  \thispagestyle{plain}%
+  \vspace*{-20pt}%
+  {\normalfont\bfseries\color{inchiostro}%
+   {\large\color{blu}#1}\par\vspace{0.4em}%
+   {\Huge #2}\par\vspace{0.3em}%
+   {\color{blu}\rule{\linewidth}{1.2pt}}\par}%
+  \vspace{8pt}}
+
+% ---------------------------------------------------------------------
+% Apertura del capitolo: \capitolo{1}{Spazi di probabilita'}
+% Titolo e indice del capitolo. Legenda, rimandi al libro e descrizione
+% dei capitoli sono in introduzione.tex.
+% ---------------------------------------------------------------------
+\makeatletter
+\newcommand{\indicecapitolo}{\@starttoc{toc}}
+\makeatother
+\newcommand{\capitolo}[2]{%
+  \hypersetup{pdftitle={Baldi, capitolo #1 - #2}}%
+  \setcounter{chapter}{#1}%
+  \markboth{#2}{#2}%
+  \intestazione{CAPITOLO~#1}{#2}%
+  \pdfbookmark[0]{Capitolo #1. #2}{capitolo}%
+  {\small\indicecapitolo}}

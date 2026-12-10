@@ -1,0 +1,186 @@
+% Introduzione comune alle dispense dei capitoli: come sono fatte,
+% legenda dei riquadri, contenuto di ogni capitolo.
+% Compilazione: latexmk -pdf introduzione.tex
+\documentclass[11pt,a4paper,oneside,openany]{book}
+\input{preambolo}
+\hypersetup{pdftitle={Baldi - Introduzione alle dispense}}
+\fancyhead[L]{\small\color{grigio}Baldi, introduzione alle dispense}
+\fancyhead[R]{\small\color{grigio}\nouppercase{\leftmark}}
+\setcounter{secnumdepth}{-1}
+
+\begin{document}
+
+\intestazione{DISPENSE DEI CAPITOLI}{Introduzione}
+\markboth{Introduzione}{}
+
+Le dispense riassumono, un capitolo per volta, il libro
+\begin{center}
+P.~Baldi, \emph{Calcolo delle probabilità e statistica},
+McGraw-Hill Libri Italia, 2ª ed.\ 1993.
+\end{center}
+Ogni dispensa è una versione più breve del capitolo, ma completa:
+contiene tutte le definizioni, i teoremi con le dimostrazioni, tutti
+gli esempi e gli esercizi di fine capitolo con le soluzioni. Ogni
+capitolo è un PDF a sé, che si apre con il proprio indice; questo
+documento raccoglie ciò che vale per tutti.
+
+% =====================================================================
+\section{Rimandi al libro}
+% =====================================================================
+
+\begin{itemize}
+  \item Definizioni, teoremi, proposizioni, esempi, formule ed esercizi
+        hanno \emph{lo stesso numero del libro} (Definizione~1.3,
+        Esempio~1.24, formula (1.11), Esercizio~1.7), anche quando la
+        dispensa li riformula.
+  \item I paragrafi hanno lo stesso numero e lo stesso titolo dei
+        paragrafi del libro.
+  \item Nel margine è indicata la pagina del libro in cui si trova il
+        contenuto accanto,\pag{12} come qui a destra. È la
+        numerazione stampata nel libro: nel PDF scansionato la pagina è
+        quella del libro più~6 (p.~12 del libro = pagina~18 del PDF).
+  \item Gli esempi senza numero, nel riquadro grigio, sono esempi del
+        libro privi di numero (``ad esempio\ldots'' nel testo) o
+        continuazioni di esempi numerati.
+\end{itemize}
+
+% =====================================================================
+\section{Convenzioni grafiche}
+% =====================================================================
+
+\begin{formula}
+Le formule più importanti, da ricordare, sono racchiuse in un riquadro
+come questo.
+\end{formula}
+
+\begin{esempio}{1.6}[titolo]
+Gli esempi del libro sono in un riquadro grigio, con il numero del libro.
+\end{esempio}
+
+\begin{approfondimento}
+I riquadri di questo tipo contengono contenuti che \emph{non} sono nel
+libro: passaggi omessi, formule generali, osservazioni che aiutano a
+capire. Si possono saltare in prima lettura.
+\end{approfondimento}
+
+\begin{correzione}
+I riquadri di questo tipo segnalano un errore o un'imprecisione del
+libro (o della sua scansione), con la versione corretta.
+\end{correzione}
+
+\begin{facoltativo}
+I riquadri di questo tipo contengono le parti che il libro segnala come
+non indispensabili: i paragrafi con asterisco nell'indice e le parti in
+corpo piccolo.
+\end{facoltativo}
+
+Quando un'intera sezione è un approfondimento o è facoltativa, il suo
+titolo è preceduto dall'etichetta \textbf{\footnotesize APPROFONDIMENTO}
+o \textbf{\footnotesize FACOLTATIVO}.
+
+% =====================================================================
+\section{Esercizi e soluzioni}
+% =====================================================================
+
+Ogni dispensa si chiude con gli esercizi di fine capitolo, nell'ordine e
+con il numero del libro, seguiti dalle soluzioni in una sezione a parte
+(per provare prima da soli). Il libro dà la soluzione solo di alcuni
+esercizi (pp.~263--274); ogni soluzione dichiara la sua provenienza:
+\begin{itemize}
+  \item \etichettasol{libro}: la soluzione è nel libro, spesso solo
+        accennata, e nella dispensa è svolta per intero;
+  \item \etichettasol{dispensa}: il libro non la dà; è scritta per la
+        dispensa, con i risultati numerici verificati, ma va letta con
+        più attenzione.
+\end{itemize}
+
+% =====================================================================
+\section{Notazioni}
+% =====================================================================
+
+Si segue la notazione del libro.
+\begin{itemize}
+  \item $(\Omega, \A, \P)$: spazio di probabilità; $\A$ è la
+        $\sigma$-algebra degli eventi, $\parti(\Omega)$ l'insieme di
+        tutte le parti di $\Omega$.
+  \item $A\cmp$: complementare di $A$; $\card A$: cardinalità di $A$.
+  \item $\P(B \cond A)$: probabilità condizionale di $B$ dato $A$.
+  \item $\E$, $\Var$, $\Cov$: speranza matematica, varianza, covarianza.
+  \item I numeri decimali usano la virgola: $0{,}306$ (il libro usa il
+        punto).
+\end{itemize}
+
+% =====================================================================
+\section{Come usare il libro}
+% =====================================================================
+
+Dall'introduzione del libro:
+\begin{itemize}
+  \item i primi 5 capitoli, tranne forse i paragrafi 3.11, 5.7 e 5.8,
+        bastano per un corso di 40 ore;
+  \item il paragrafo~3.11 (leggi normali multivariate) e le parti in
+        corpo piccolo servono solo per il teorema di Cochran
+        (paragrafo~6.10);
+  \item i paragrafi con asterisco (2.7, 2.8, 6.2, 6.3, 6.4) non servono
+        per capire il seguito;
+  \item il capitolo~5 (catene di Markov) si può studiare subito dopo il
+        capitolo~2.
+\end{itemize}
+
+% =====================================================================
+\section{I capitoli}
+% =====================================================================
+
+\newcommand{\schedacap}[4]{%
+  \subsection{Capitolo #1. #2}%
+  {\color{grigio}\small Libro, pp.~#3.\ifstrempty{#4}{}{ File: \texttt{#4}}}\par}
+\newcommand{\dafare}{{\color{arancio!80!black}\small\textsf{[dispensa da fare]}}}
+
+\schedacap{1}{Spazi di probabilità}{1--20}{cap01-spazi-di-probabilita.pdf}
+Fenomeni deterministici e casuali; $\sigma$-algebre, probabilità e
+spazi di probabilità; modellizzazione. Spazi uniformi (casi favorevoli
+su casi possibili). Proprietà della probabilità: complementare,
+monotonia, unione di eventi non disgiunti, continuità sulle successioni
+monotone (Teorema~1.9). Probabilità condizionale, formula delle
+probabilità totali e formula di Bayes; eventi indipendenti, schema di
+Bernoulli. Calcolo combinatorio: disposizioni, permutazioni,
+combinazioni, legge ipergeometrica, coefficienti multinomiali. Esempi
+classici: lotto, compleanni, tre mobili, estrazioni da un'urna.
+Esercizi 1.1--1.11 con soluzione. Quattro correzioni rispetto al libro
+(p.~4, Esempi~1.23 e 1.25, Soluzione~1.10~c).
+
+\schedacap{2}{Variabili aleatorie discrete}{21--72}{}
+\dafare\ Variabili aleatorie e loro distribuzioni; variabili discrete;
+leggi congiunte e indipendenza; calcoli con densità; speranza
+matematica; momenti, varianza, covarianza; funzioni generatrici*; somme
+aleatorie*.
+
+\schedacap{3}{Variabili aleatorie continue}{73--130}{}
+\dafare\ Definizioni; variabili assolutamente continue; densità
+congiunte e indipendenza; calcolo di leggi; leggi normali; leggi gamma;
+speranza matematica e momenti; speranza condizionale; funzioni
+caratteristiche; generatori aleatori e simulazione; leggi normali
+multivariate.
+
+\schedacap{4}{Convergenza e approssimazione}{131--146}{}
+\dafare\ Legge dei grandi numeri; convergenza in legge; teorema limite
+centrale; approssimazione normale.
+
+\schedacap{5}{Catene di Markov}{147--188}{}
+\dafare\ Definizione e generalità; calcolo delle leggi congiunte;
+classificazione degli stati; problemi di assorbimento; probabilità
+invarianti; algoritmo di Metropolis e simulated annealing; stati
+numerabili, ricorrenza e transitorietà; file d'attesa.
+
+\schedacap{6}{Statistica matematica}{189--262}{}
+\dafare\ Modelli statistici; stimatori di varianza minima*, di massima
+verosimiglianza*, di Bayes*; test; stima e test per campioni gaussiani;
+test del $\chi^2$; un esempio di analisi statistica; regressione
+lineare; teorema di Cochran; regressione multipla; predizione e analisi
+del modello.
+
+\medskip
+{\small\color{grigio}L'asterisco indica i paragrafi segnati con
+asterisco nell'indice del libro.}
+
+\end{document}
