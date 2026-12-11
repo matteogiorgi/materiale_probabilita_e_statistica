@@ -269,6 +269,7 @@
 \definisciEnunciato{proposizione}{Proposizione}
 \definisciEnunciato{lemma}{Lemma}
 \definisciEnunciato{corollario}{Corollario}
+\definisciEnunciato{defprop}{Definizione e Proposizione}
 \newtheoremstyle{nota}{0.6em}{0.6em}{}{}{\bfseries}{.}{0.5em}{}
 \theoremstyle{nota}
 % \begin{osservazione}[2.10] ... : numero del libro facoltativo
@@ -277,6 +278,10 @@
 \NewDocumentEnvironment{osservazione}{o +b}
   {\IfValueT{#1}{\renewcommand{\nomeosservazione}{Osservazione #1}}%
    \blocco{\begin{osservazioneBase}#2\end{osservazioneBase}}}{}
+% \begin{richiamo}{3.7}[titolo] ... : richiami di analisi numerati dal libro
+\NewDocumentEnvironment{richiamo}{m o +b}
+  {\renewcommand{\nomeosservazione}{Richiamo #1\IfValueT{#2}{ (#2)}}%
+   \blocco{\begin{osservazioneBase}#3\end{osservazioneBase}}}{}
 \renewcommand{\qedsymbol}{$\blacksquare$}
 \renewcommand{\proofname}{Dimostrazione}
 \let\inizioproof\proof

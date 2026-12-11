@@ -1,0 +1,3558 @@
+% Dispensa del capitolo 3 di P. Baldi, Calcolo delle probabilita' e
+% statistica (pp. 73-130; esercizi pp. 126-130; soluzioni pp. 267-271).
+% Compilazione: latexmk -pdf cap03-variabili-aleatorie-continue.tex
+% Le figure sono in figure/cap3-*.tex (generate da figure/figure3.py).
+\documentclass[11pt,a4paper,oneside,openany]{book}
+\input{preambolo}
+
+\begin{document}
+
+\capitolo{3}{Variabili aleatorie continue}
+
+% =====================================================================
+\section{Definizioni}
+% =====================================================================
+
+Nei\pag{73} capitoli precedenti le v.a.\ prendevano al più
+un'infinità numerabile di valori. È facile però immaginare quantità
+casuali che possono prendere qualunque valore in $\R$, o in un
+intervallo di $\R$: se, come nell'Esempio~1.2, si studia il primo
+istante in cui un componente elettronico smette di funzionare (il
+\emph{tempo di vita} del componente), si ha una quantità casuale che
+può valere qualunque reale $\ge 0$.
+
+Le idee fondamentali sviluppate per le v.a.\ discrete restano valide.
+A parte alcune differenze tecniche (le somme diventano integrali),
+anche formule e dimostrazioni sono simili a quelle del caso discreto:
+si avrà la sensazione di ripercorrere le stesse nozioni. Sarebbe
+possibile trattare insieme i due casi, ma servirebbero strumenti
+matematici più complessi.
+
+Sia dunque $X$ una v.a.\ nel senso della Definizione~2.2. Poiché
+$\{X \le t\}$ è un evento, ha senso la \emph{funzione di ripartizione}
+(f.r.)
+\[
+  F(t) = \P\{X \le t\}.
+\]
+Se si conosce $F$ si conosce anche
+\[
+  \P\{a < X \le b\} = \P\{X \le b\} - \P\{X \le a\} = F(b) - F(a).
+\]
+
+\begin{formula}[Proprietà della funzione di ripartizione]
+Per ogni v.a.\ $X$ (anche discreta):
+\begin{enumerate}[label=\arabic*.]
+  \item $0 \le F(t) \le 1$ per ogni $t \in \R$;
+  \item $F$\pag{74} è non decrescente;
+  \item $\lim_{t \to -\infty} F(t) = 0$, \quad
+        $\lim_{t \to +\infty} F(t) = 1$;
+  \item $F$ è continua a destra.
+\end{enumerate}
+\end{formula}
+
+Le proprietà 1 e 2 sono praticamente ovvie dalla definizione di $F$.
+Le dimostrazioni di 3 e 4 sono molto simili.
+
+\begin{proof}[Dimostrazione della 4]
+Si deve mostrare che
+\begin{equation}
+  \lim_{t \to x^+} F(t) = F(x). \tag{3.1}
+\end{equation}
+Poiché $F$ è non decrescente, basta che $F(t_n) \to F(x)$ per una
+successione $\{t_n\}_n$ decrescente a $x$. Gli eventi
+$A_n = \{X \le t_n\}$ formano una successione decrescente; posto
+\[
+  A = \bigcap_{n=1}^{\infty} A_n = \bigcap_{n=1}^{\infty} \{X \le t_n\},
+\]
+per il Teorema~1.9 si ha
+$\lim_{n \to \infty} F(t_n) = \lim_{n \to \infty} \P\{X \le t_n\} = \P(A)$.
+Resta da vedere che $A = \{X \le x\}$, con la doppia inclusione (come
+nella dimostrazione del Teorema~1.9).
+\begin{itemize}
+  \item $\{X \le x\} \subseteq A$: infatti
+        $\{X \le x\} \subseteq \{X \le t_n\} = A_n$ per ogni $n$, e
+        l'intersezione è formata dagli elementi comuni a tutti gli
+        $A_n$.
+  \item $A \subseteq \{X \le x\}$: se $\omega \in A$, allora
+        $X(\omega) \le t_n$ per ogni $n$, quindi
+        $X(\omega) \le \lim_{n \to \infty} t_n = x$. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{proof}[Dimostrazione della 3]
+Per la prima uguaglianza basta vedere che $F(t_n) \to 0$ per ogni
+successione $\{t_n\}_n$ decrescente a $-\infty$. Gli eventi
+$A_n = \{X \le t_n\}$ formano una successione decrescente e, posto
+$A = \bigcap_{n=1}^{\infty} \{X \le t_n\}$, per il Teorema~1.9~ii)
+$F(t_n) \to \P(A)$. Ma $A = \emptyset$: se esistesse $\omega \in A$
+dovrebbe essere
+\begin{equation}
+  \omega \in \{X \le t_n\} \tag{3.2}
+\end{equation}
+per ogni $n$, cioè $X(\omega) \le t_n$ per ogni $n$, e quindi
+$X(\omega) = -\infty$,\pag{75} mentre $X(\omega)$ è un numero reale.
+Dunque $F(t_n) \to \P(\emptyset) = 0$. La seconda uguaglianza si
+dimostra in modo analogo.
+\end{proof}
+
+Queste quattro proprietà \emph{caratterizzano} le f.r.: data una
+funzione $G$ che le soddisfa, si può sempre costruire uno spazio di
+probabilità $(\Omega, \A, \P)$ e una v.a.\ $X$ su di esso la cui f.r.\ è
+proprio $G$.
+
+Una funzione monotona ha limite destro e sinistro in ogni punto: esiste
+quindi sempre il limite sinistro
+\[
+  F(x-) = \lim_{t \to x^-} F(t),
+\]
+anche se può essere $F(x-) \ne F(x)$, perché una f.r.\ non è
+necessariamente continua (si sono già visti esempi di f.r.\ con punti
+di discontinuità). Certamente $F(x-) \le F(x)$, e il salto
+$F(x) - F(x-)$ ha un significato probabilistico.
+
+\begin{proposizione}{3.1}
+$F(x) - F(x-) = \P\{X = x\}$.
+\end{proposizione}
+
+\begin{proof}
+Se $\{t_n\}_n$ è una successione crescente a $x$, allora
+$F(x-) = \lim_{n \to \infty} F(t_n)$, quindi
+\[
+  F(x) - F(x-) = \lim_{n \to \infty} \bigl(F(x) - F(t_n)\bigr)
+  = \lim_{n \to \infty} \P\{t_n < X \le x\}.
+\]
+Gli eventi $\{t_n < X \le x\}$ formano una famiglia decrescente: per il
+Teorema~1.9 basta mostrare che
+\begin{equation}
+  A = \bigcap_{n=1}^{\infty} \{t_n < X \le x\} = \{X = x\}. \tag{3.3}
+\end{equation}
+$\{X = x\}$ è contenuto in ogni $\{t_n < X \le x\}$, quindi in $A$.
+Viceversa, se $\omega \in A$ allora $X(\omega) \le x$ e
+$X(\omega) > t_n$ per ogni $n$, quindi
+$x \ge X(\omega) \ge \lim_{n \to \infty} t_n = x$, cioè
+$X(\omega) = x$. Per la doppia inclusione la (3.3) è provata.
+\end{proof}
+
+In\pag{76} particolare, diversamente da quanto accade per le v.a.\
+discrete, se $F$ è continua può succedere che sia
+\begin{equation}
+  \P\{X = x\} = 0 \quad \text{qualunque sia } x \in \R. \tag{3.4}
+\end{equation}
+Una v.a.\ $X$ si dice \emph{continua} se la sua f.r.\ è una funzione
+continua, o, che è lo stesso, se vale la (3.4). Per una v.a.\ continua
+le quantità
+\[
+  \P\{a < X < b\}, \quad \P\{a \le X < b\}, \quad
+  \P\{a < X \le b\}, \quad \P\{a \le X \le b\}
+\]
+sono uguali: per esempio
+$\P\{a \le X < b\} - \P\{a < X < b\} = \P\{X = a\} = 0$.
+
+\begin{esempio}{3.2}
+Se $\lambda > 0$, la funzione (Figura~3.1)
+\[
+  F(t) =
+  \begin{cases}
+    1 - e^{-\lambda t} & \text{se } t > 0 \\
+    0 & \text{altrimenti}
+  \end{cases}
+\]
+soddisfa le quattro proprietà ed è quindi una f.r., anzi una f.r.\
+continua. Se $X$ ha f.r.\ $F$, poiché $\P\{X \le 0\} = F(0) = 0$, $X$ è
+una v.a.\ a valori positivi.
+\end{esempio}
+
+\begin{esempio}{3.3}
+Anche\pag{77} la funzione (Figura~3.2)
+\[
+  F(t) =
+  \begin{cases}
+    0 & \text{se } t < 0 \\
+    t & \text{se } 0 \le t \le 1 \\
+    1 & \text{se } t > 1
+  \end{cases}
+\]
+è una f.r.\ continua. È la f.r.\ di una v.a.\ a valori in $[0, 1]$,
+perché $\P\{0 \le X \le 1\} = F(1) - F(0) = 1$.
+\end{esempio}
+
+\begin{figure}[H]
+\centering
+\begin{tabular}{c@{\qquad\qquad}c}
+\input{figure/cap3-fr-esponenziale} & \input{figure/cap3-fr-uniforme} \\[0.2em]
+{\footnotesize\color{grigio}Figura 3.1: la f.r.\ dell'Esempio~3.2} &
+{\footnotesize\color{grigio}Figura 3.2: la f.r.\ dell'Esempio~3.3}
+\end{tabular}
+\end{figure}
+
+% =====================================================================
+\section{Variabili aleatorie assolutamente continue}
+% =====================================================================
+
+\begin{definizione}{3.4}[densità]
+Una funzione $f : \R \to \R$ si dice una \emph{densità} se e solo se
+$f \ge 0$, $f$ è integrabile su $\R$ e
+\[
+  \int_{-\infty}^{+\infty} f(x) \,\dd x = 1.
+\]
+\end{definizione}
+
+\begin{formula}[V.a.\ con densità]
+Sia $X$ una v.a.\ con f.r.\ $F$ e sia $f$ una densità: $X$ \emph{ha
+densità} $f$ se
+\begin{equation}
+  F(x) = \int_{-\infty}^{x} f(t) \,\dd t, \tag{3.5}
+\end{equation}
+o, in modo equivalente, se
+\begin{equation}
+  \P\{a \le X \le b\} = F(b) - F(a) = \int_a^b f(t) \,\dd t. \tag{3.6}
+\end{equation}
+\end{formula}
+
+Se una funzione $f \ge 0$ soddisfa la (3.6) per ogni $a, b \in \R$,
+$a \le b$,\pag{78} allora è automaticamente una densità: per
+$a \to -\infty$ e $b \to +\infty$ nella (3.6)
+\[
+  1 = \lim_{b \to +\infty} F(b) - \lim_{a \to -\infty} F(a)
+  = \int_{-\infty}^{+\infty} f(t) \,\dd t.
+\]
+Per le proprietà dell'integrale, se vale la (3.5) allora $F$ è continua;
+ma esistono v.a.\ continue che non hanno densità. Si chiamano
+\emph{assolutamente continue} le v.a.\ che hanno densità.
+
+La densità di una v.a.\ \emph{non è unica}: se $g$ differisce da $f$
+solo in un punto (o, più in generale, in un insieme di misura nulla),
+gli integrali in (3.5) e (3.6) non cambiano sostituendo $g$ a $f$, e
+anche $g$ è una densità per $X$.
+
+Per la (3.6) la probabilità di $\{a \le X \le b\}$ è un integrale, cioè
+un'area (Figura~3.3): le regioni in cui $f$ è grande sono quelle in cui
+$X$ prende valori con probabilità elevata.
+
+\begin{figure}[H]
+\centering
+\input{figure/cap3-area-densita}\par
+{\footnotesize\color{grigio}Figura 3.3: $\P\{a \le X \le b\}$ è l'area
+sotto la densità fra $a$ e $b$}
+\end{figure}
+
+La (3.5) permette, almeno in teoria, di calcolare $F$ conoscendo $f$.
+Viceversa, nota $F$, per trovare una densità basta osservare che la
+(3.5) dice che $F$ è la funzione integrale di $f$. Per il teorema
+fondamentale del calcolo integrale, se $F$ è derivabile con derivata
+continua su tutto $\R$, tranne al più in un numero finito di punti,
+allora $F$ è la funzione integrale della sua derivata:
+\[
+  f = F' \quad \text{è una densità di } F.
+\]
+
+\begin{esempio}{3.5}[densità esponenziale e uniforme]
+\begin{enumerate}[label=\alph*)]
+  \item La f.r.\ dell'Esempio~3.2 è derivabile con derivata continua
+        tranne che per $t = 0$.\pag{79} La sua derivata è
+        \begin{equation}
+          f(t) =
+          \begin{cases}
+            \lambda e^{-\lambda t} & \text{se } t > 0 \\
+            0 & \text{altrimenti}
+          \end{cases} \tag{3.7}
+        \end{equation}
+        È una densità importante (\emph{densità esponenziale} di
+        parametro $\lambda$), che si ritroverà più avanti.
+  \item Anche la f.r.\ dell'Esempio~3.3 è derivabile con derivata
+        continua, tranne che in 0 e in 1. La sua derivata è
+        \[
+          f(t) =
+          \begin{cases}
+            1 & \text{se } 0 < t < 1 \\
+            0 & \text{altrimenti}
+          \end{cases}
+        \]
+        e se $X$ ha questa densità, per ogni $a \le b$ in $[0, 1]$
+        \[
+          \P\{a \le X \le b\} = \int_a^b \dd t = b - a.
+        \]
+        La probabilità che $X$ cada in un sottointervallo di $[0, 1]$
+        dipende solo dalla sua ampiezza, non da dove si trova: $X$
+        prende, in un certo senso, ogni valore di $[0, 1]$ con la
+        stessa probabilità. Per analogia con il \S1.3, si dice che $X$
+        è \emph{uniforme} su $[0, 1]$.
+\end{enumerate}
+\end{esempio}
+
+% =====================================================================
+\section{Densità congiunte, indipendenza}
+% =====================================================================
+
+\subsection{Densità congiunta e densità marginali}
+
+Sia $(\Omega, \A, \P)$ uno spazio di probabilità e
+$X : \Omega \to \R^m$ un'applicazione. $X$ si dice una \emph{v.a.\
+$m$-dimensionale} se le sue componenti $X_1, \dots, X_m$ sono v.a.\
+(reali). Per semplicità sia $m = 2$, e siano $X$, $Y$ le componenti di
+$Z = (X, Y)$.
+
+Poiché $\{X \le x\}$ e $\{Y \le y\}$ sono eventi, lo è anche la loro
+intersezione $\{X \le x, Y \le y\}$. Essa si scrive anche
+$\{Z \in A_{x,y}\}$, dove (Figura~3.4)
+\begin{equation}
+  A_{x,y} = \{(u, v) : u \le x,\ v \le y\}. \tag{3.8}
+\end{equation}
+La \emph{funzione di ripartizione congiunta} di $X$ e $Y$ è
+\[
+  F(x, y) = \P\{X \le x, Y \le y\} = \P\{Z \in A_{x,y}\}.
+\]
+
+\begin{figure}[H]
+\centering
+\begin{tabular}{c@{\qquad\qquad}c}
+\input{figure/cap3-quadrante} & \input{figure/cap3-regione-cx} \\[0.2em]
+{\footnotesize\color{grigio}Figura 3.4: l'insieme $A_{x,y}$} &
+{\footnotesize\color{grigio}Figura 3.5: l'insieme $A$ dell'Esempio~3.8}
+\end{tabular}
+\end{figure}
+
+La\pag{80} f.r.\ congiunta dà la probabilità degli eventi
+$\{Z \in A_{x,y}\}$. Si dice che $X$ e $Y$ hanno \emph{densità
+congiunta} $f$ se esiste una funzione $f \ge 0$ integrabile tale che
+\[
+  F(x, y) = \int_{-\infty}^{x} \dd u \int_{-\infty}^{y} f(u, v) \,\dd v
+  = \int_{A_{x,y}} f(u, v) \,\dd u \,\dd v,
+\]
+cioè tale che $\P\{(X, Y) \in A_{x,y}\} = \int_{A_{x,y}} f(u, v) \,\dd u \,\dd v$.
+Si può dimostrare che, se esiste una densità congiunta, la relazione
+\begin{equation}
+  \P\{(X, Y) \in A\} = \P\{Z \in A\} = \int_A f(u, v) \,\dd u \,\dd v \tag{3.9}
+\end{equation}
+vale anche per sottoinsiemi $A \subseteq \R^2$ più generali di
+$A_{x,y}$.
+
+\begin{osservazione}[3.6]
+Se $X$ e $Y$ sono discrete, $\{(X, Y) \in A\}$ è un evento per ogni
+$A \subseteq \R^2$ (capitolo~2). Se non sono discrete non è più così:
+esistono sottoinsiemi $A \subseteq \R^2$ per cui $\{(X, Y) \in A\}$ non
+è un evento. Stabilire quali sono gli $A$ per cui lo è va oltre gli
+scopi del corso; basta però che $A$ sia abbastanza regolare, e in
+particolare $\{(X, Y) \in A\}$ è un evento per gli insiemi che si
+incontrano nei corsi sugli integrali multipli.
+
+Una questione simile si pone per una funzione $\phi : \R^2 \to \R$ e
+l'applicazione $\phi \circ Z$. Nel caso discreto $\phi \circ Z$ è sempre
+una v.a.; in generale invece servono ipotesi di regolarità su $\phi$,
+che nei casi concreti sono\pag{81} quasi sempre soddisfatte (lo sono,
+ad esempio, per le funzioni che si incontrano nei corsi sugli integrali
+multipli).
+
+In conclusione, stabilire quali $A$ rendono $\{(X, Y) \in A\}$ un
+evento e quali $\phi$ rendono $\phi \circ Z$ una v.a.\ è un problema
+delicato, ma ci sono condizioni sufficienti su $A$ e $\phi$ verificate
+in praticamente tutti i casi che si incontrano.
+\end{osservazione}
+
+\begin{richiamo}{3.7}[calcolo di integrali multipli]
+La (3.9) riconduce il calcolo della probabilità di alcuni eventi a un
+integrale multiplo, per di più in senso improprio, perché l'insieme di
+integrazione può essere illimitato e l'integrando non limitato. Ecco
+le regole di calcolo (uno strumento, non un argomento di probabilità).
+Sia $A \subseteq \R^2$ misurabile secondo Peano-Jordan e $f$
+integrabile su $A$.
+
+\emph{$f$ e $A$ limitati, $A$ normale rispetto all'asse $x$}, cioè
+$A = \{(x, y) : a \le x \le b,\ \psi(x) \le y \le \phi(x)\}$ con
+$\phi$, $\psi$ abbastanza regolari. Allora
+\begin{equation}
+  \iint_A f(x, y) \,\dd x \,\dd y
+  = \int_a^b \dd x \int_{\psi(x)}^{\phi(x)} f(x, y) \,\dd y. \tag{3.10}
+\end{equation}
+L'integrale interno, nella sola variabile $y$ ($x$ è fissato), esiste
+tranne che per $x$ in un insieme di misura nulla; il risultato è una
+funzione di $x$ che, integrata da $a$ a $b$, dà l'integrale doppio. Il
+calcolo si riduce così a due integrali su $\R$.
+
+\emph{$A$ normale rispetto all'asse $y$}, cioè
+$A = \{(x, y) : c \le y \le d,\ \tilde\psi(y) \le x \le \tilde\phi(y)\}$:
+\begin{equation}
+  \iint_A f(x, y) \,\dd x \,\dd y
+  = \int_c^d \dd y \int_{\tilde\psi(y)}^{\tilde\phi(y)} f(x, y) \,\dd x. \tag{3.11}
+\end{equation}
+
+Se\pag{82} $A$ è normale rispetto a entrambi gli assi, si possono usare
+sia la (3.10) che la (3.11), con lo stesso risultato. Se $A$ non è
+normale, lo si decompone in sottoinsiemi misurabili disgiunti
+$A_1, \dots, A_k$ normali rispetto a uno degli assi: l'integrale su $A$
+è la somma degli integrali sugli $A_i$, calcolati con la (3.10) o la
+(3.11).
+
+\emph{$f$ o $A$ (o entrambi) non limitati}: le (3.10) e (3.11) restano
+valide purché l'integrale converga assolutamente, cioè
+\[
+  \int_a^b \dd x \int_{\psi(x)}^{\phi(x)} |f(x, y)| \,\dd y < +\infty
+  \quad \text{oppure} \quad
+  \int_c^d \dd y \int_{\tilde\psi(y)}^{\tilde\phi(y)} |f(x, y)| \,\dd x < +\infty.
+\]
+In questo caso $a$, $b$, $c$, $d$, $\phi(x)$, $\psi(x)$,
+$\tilde\phi(y)$, $\tilde\psi(y)$ possono valere $\pm\infty$ e gli
+integrali su $\R$ a destra delle (3.10) e (3.11) sono integrali
+generalizzati. Se $f \ge 0$ la convergenza assoluta non va verificata.
+\end{richiamo}
+
+\begin{esempio}{3.8}[un integrale doppio generalizzato]
+Fissato $c > 0$, sia $A = \{(x, y) : 0 < x,\ cx < y\}$ (Figura~3.5) e
+si calcoli l'integrale su $A$ di
+$f(x, y) = x^{-1/2} y^{-1/2} e^{-(x+y)/2}$. Sia $A$ che $f$ sono
+illimitati, ma $f$ è positiva, quindi non serve verificare la
+convergenza assoluta. Per la (3.10) l'integrale\pag{83} doppio è
+\[
+  \int_0^{+\infty} \dd x \int_{cx}^{+\infty} x^{-1/2} y^{-1/2} e^{-(x+y)/2} \,\dd y
+  = \int_0^{+\infty} x^{-1/2} e^{-x/2} \,\dd x \int_{cx}^{+\infty} y^{-1/2} e^{-y/2} \,\dd y.
+\]
+Con il cambio di variabile $v = y/x$
+\[
+  \int_{cx}^{+\infty} y^{-1/2} e^{-y/2} \,\dd y
+  = x^{1/2} \int_c^{+\infty} v^{-1/2} e^{-vx/2} \,\dd v,
+\]
+e scambiando l'ordine d'integrazione
+\begin{align*}
+  \iint_A f \,\dd x \,\dd y
+  &= \int_0^{+\infty} e^{-x/2} \,\dd x \int_c^{+\infty} v^{-1/2} e^{-xv/2} \,\dd v
+   = \int_c^{+\infty} v^{-1/2} \,\dd v \int_0^{+\infty} e^{-x(v+1)/2} \,\dd x \\
+  &= \int_c^{+\infty} \frac{2}{v^{1/2}(v + 1)} \,\dd v.
+\end{align*}
+Ponendo $t = v^{1/2}$ l'ultimo integrale diventa
+\[
+  \int_{\sqrt{c}}^{+\infty} \frac{4}{1 + t^2} \,\dd t
+  = 4 \Bigl(\frac{\pi}{2} - \arctan \sqrt{c}\Bigr)
+  = 2\pi - 4 \arctan \sqrt{c}.
+\]
+\end{esempio}
+
+Come nel caso reale, se esiste una densità congiunta $f$ (cioè una
+funzione per cui vale la (3.9)), essa è $\ge 0$, integrabile e
+\[
+  \int_{\R^2} f(x, y) \,\dd x \,\dd y = 1.
+\]
+Come per le v.a.\ discrete, dalle quantità congiunte (f.r., densità) si
+ricavano quelle marginali. Per la f.r.\ marginale $F_X$ di $X$,
+$F_X(x) = \P\{X \le x\}$; gli\pag{84} eventi $\{X \le x, Y \le n\}$
+formano una successione crescente in $n$ e, con la doppia inclusione,
+\[
+  \bigcup_{n=1}^{\infty} \{X \le x, Y \le n\} = \{X \le x\}.
+\]
+Per il Teorema~1.9
+\[
+  F_X(x) = \P\{X \le x\} = \lim_{n \to \infty} \P\{X \le x, Y \le n\}
+  = \lim_{n \to \infty} F(x, n) = \lim_{y \to \infty} F(x, y),
+\]
+e allo stesso modo $F_Y(y) = \lim_{x \to \infty} F(x, y)$.
+
+Per le densità marginali: $\{a \le X \le b\} = \{(X, Y) \in A\}$ con
+$A = \{(u, v) : a \le u \le b,\ v \in \R\}$, e per la (3.9)
+\[
+  \P\{a \le X \le b\} = \P\{(X, Y) \in A\} = \int_A f(u, v) \,\dd u \,\dd v
+  = \int_a^b \dd u \int_{-\infty}^{+\infty} f(u, v) \,\dd v.
+\]
+Quindi $\P\{a \le X \le b\} = \int_a^b f_X(u) \,\dd u$ con $f_X$ data
+dalla (3.12) qui sotto, che è la (o meglio \emph{una}) densità di $X$.
+
+\begin{formula}[Densità marginali]
+\begin{align}
+  f_X(u) &= \int_{-\infty}^{+\infty} f(u, v) \,\dd v, \tag{3.12} \\
+  f_Y(v) &= \int_{-\infty}^{+\infty} f(u, v) \,\dd u. \tag{3.13}
+\end{align}
+\end{formula}
+
+Se esiste una densità congiunta, esistono quindi le densità marginali.
+Il viceversa è falso: si vedrà che $X$ e $Y$ possono avere ciascuna una
+densità senza che esista una densità congiunta.
+
+\begin{esempio}{3.9}[distribuzione uniforme sul cerchio]
+Sia\pag{85} $Z = (X, Y)$ una v.a.\ di densità
+\[
+  f(x, y) =
+  \begin{cases}
+    \frac{1}{\pi} & \text{se } x^2 + y^2 \le 1 \\
+    0 & \text{altrimenti.}
+  \end{cases}
+\]
+Per le marginali, si fissa $u$ con $-1 \le u \le 1$ nell'integrale
+(3.12): come funzione di $v$, $f(u, v) = \frac{1}{\pi}$ se
+$u^2 + v^2 \le 1$, cioè se $-\sqrt{1 - u^2} \le v \le \sqrt{1 - u^2}$,
+e $f(u, v) = 0$ altrimenti. Quindi
+\[
+  f_X(u) = \int_{-\sqrt{1 - u^2}}^{\sqrt{1 - u^2}} \frac{1}{\pi} \,\dd v
+  = \frac{2}{\pi} \sqrt{1 - u^2}.
+\]
+Se $|u| > 1$, $f(u, v) = 0$ per ogni $v$. In conclusione, e allo stesso
+modo per $Y$,
+\[
+  f_X(u) =
+  \begin{cases}
+    \frac{2}{\pi} \sqrt{1 - u^2} & \text{se } -1 \le u \le 1 \\
+    0 & \text{altrimenti,}
+  \end{cases}
+  \qquad
+  f_Y(v) =
+  \begin{cases}
+    \frac{2}{\pi} \sqrt{1 - v^2} & \text{se } -1 \le v \le 1 \\
+    0 & \text{altrimenti.}
+  \end{cases}
+\]
+\end{esempio}
+
+\subsection{Indipendenza}
+
+\begin{definizione}{3.10}[v.a.\ indipendenti]
+Le v.a.\ $X_1, \dots, X_m$ si dicono \emph{indipendenti} se e solo se
+per ogni scelta di $a_1 \le b_1, \dots, a_m \le b_m$
+\[
+  \P\{a_1 \le X_1 \le b_1, \dots, a_m \le X_m \le b_m\}
+  = \P\{a_1 \le X_1 \le b_1\} \cdots \P\{a_m \le X_m \le b_m\}.
+\]
+Le v.a.\ $X_1, \dots, X_n, \dots$ (in numero infinito) sono
+indipendenti se e solo se per ogni $m > 0$ sono indipendenti
+$X_1, \dots, X_m$.
+\end{definizione}
+
+Per due v.a.\ $X$, $Y$ la definizione chiede che
+\begin{equation}
+  \P\{a \le X \le b, c \le Y \le d\} = \P\{a \le X \le b\}\, \P\{c \le Y \le d\} \tag{3.14}
+\end{equation}
+per ogni $a \le b$, $c \le d$, cioè che gli eventi $\{a \le X \le b\}$ e
+$\{c \le Y \le d\}$ siano indipendenti \emph{per ogni} scelta di
+$a, b, c, d$.
+
+Se\pag{86} $X$ e $Y$ hanno densità congiunta $f$ e marginali $f_X$,
+$f_Y$, la (3.14) diventa
+\begin{equation}
+  \int_c^d \int_a^b f(x, y) \,\dd x \,\dd y
+  = \int_c^d f_Y(y) \,\dd y \int_a^b f_X(x) \,\dd x. \tag{3.15}
+\end{equation}
+Questa uguaglianza vale certamente se $f(x, y) = f_X(x) f_Y(y)$ per ogni
+$x$, $y$. Viceversa si può dimostrare che, se vale la (3.15) per ogni
+$a \le b$, $c \le d$, allora quella fattorizzazione vale tranne al più
+su un insieme di punti $(x, y)$ di misura di Riemann nulla.
+
+\begin{formula}[Indipendenza con le densità]
+$X$ e $Y$ sono indipendenti se e solo se
+\begin{equation}
+  f(x, y) = f_X(x) f_Y(y) \tag{3.16}
+\end{equation}
+per ogni $(x, y) \in \R^2$, tranne al più su un insieme di misura nulla.
+\end{formula}
+
+Come per le v.a.\ discrete, per stabilire se $X$ e $Y$ sono indipendenti
+basta conoscere la densità congiunta $f$: da essa si calcolano $f_X$ e
+$f_Y$ con le (3.12) e (3.13) e si verifica la (3.16). In particolare,
+se $X$, $Y$ sono indipendenti e $U$, $V$ hanno la stessa densità
+congiunta, anche $U$ e $V$ sono indipendenti.
+
+\begin{osservazione}[3.11]
+Un criterio semplice d'indipendenza: se la densità congiunta di $X$,
+$Y$ è della forma
+\[
+  f(x, y) = f_1(x) f_2(y),
+\]
+allora $X$ e $Y$ sono indipendenti. Infatti, poiché $f$ è una densità
+congiunta,
+\[
+  \int_{-\infty}^{+\infty} f_1(x) \,\dd x \int_{-\infty}^{+\infty} f_2(y) \,\dd y = 1;
+\]
+posto $c = \int f_2(y) \,\dd y$, le marginali sono
+\begin{align*}
+  f_X(x) &= \int_{-\infty}^{+\infty} f(x, y) \,\dd y
+  = f_1(x) \int_{-\infty}^{+\infty} f_2(y) \,\dd y = c\, f_1(x), \\
+  f_Y(y) &= \int_{-\infty}^{+\infty} f(x, y) \,\dd x
+  = f_2(y) \int_{-\infty}^{+\infty} f_1(x) \,\dd x = \frac{1}{c} f_2(y),
+\end{align*}
+e quindi $f(x, y) = f_X(x) f_Y(y)$.
+\end{osservazione}
+
+\begin{esempio}{3.12}[le coordinate di un punto uniforme sul cerchio]
+Le\pag{87} v.a.\ $X$, $Y$ dell'Esempio~3.9 sono indipendenti?
+
+Le marginali $f_X$, $f_Y$ sono strettamente positive su $[-1, 1]$, quindi
+$(x, y) \mapsto f_X(x) f_Y(y)$ è strettamente positiva sul quadrato
+$Q = [-1, 1] \times [-1, 1]$. La densità congiunta $f$ invece è nulla
+fuori dal cerchio $C = \{x^2 + y^2 < 1\}$. Quindi $A = Q \setminus C$
+(la parte del quadrato fuori dal cerchio) è un insieme di misura
+positiva su cui $f(x, y)$ e $f_X(x) f_Y(y)$ differiscono: $X$ e $Y$
+\emph{non} sono indipendenti.
+\end{esempio}
+
+\begin{osservazione}[3.13]
+Per dimostrare che due v.a.\ \emph{non} sono indipendenti non basta
+trovare un punto $(x, y)$ in cui la (3.16) non vale: un punto ha misura
+0, e occorre che la (3.16) non valga su un insieme di misura $> 0$.
+
+Se però $f$, $f_X$, $f_Y$ sono continue in un punto $(x, y)$ in cui
+$f(x, y) \ne f_X(x) f_Y(y)$, allora $X$ e $Y$ non sono indipendenti.
+Se per esempio $f(x, y) > f_X(x) f_Y(y)$, per continuità
+$f(u, v) > f_X(u) f_Y(v)$ su tutto un intorno $U$ di $(x, y)$, e le due
+funzioni differiscono su $U$, che ha misura $> 0$.
+\end{osservazione}
+
+\begin{facoltativo}[v.a.\ indipendenti a valori in $\R^{d}$]
+La definizione seguente estende le Definizioni~3.10 e 2.17.
+
+\begin{definizione}{3.14}
+Date $m$ v.a.\ $X_1, \dots, X_m$ a valori in
+$\R^{d_1}, \dots, \R^{d_m}$, esse si dicono indipendenti se e solo se
+per ogni scelta di sottoinsiemi $A_1 \subseteq \R^{d_1}, \dots,
+A_m \subseteq \R^{d_m}$ che soddisfano le condizioni
+dell'Osservazione~3.6 si ha
+\[
+  \P\{X_1 \in A_1, \dots, X_m \in A_m\} = \P\{X_1 \in A_1\} \cdots \P\{X_m \in A_m\}.
+\]
+\end{definizione}
+
+\emph{Notazione}: se $x_1 \in \R^{d_1}, \dots, x_m \in \R^{d_m}$, si
+indica con $(x_1, \dots, x_m)$ il vettore di dimensione
+$d = d_1 + \dots + d_m$ le cui prime $d_1$ coordinate sono quelle di
+$x_1$, le successive $d_2$ quelle di $x_2$, e così via.
+
+Se $X_1, \dots, X_m$ sono come nella Definizione~3.14, si può
+considerare la v.a.\ $X = (X_1, \dots, X_m)$ a valori in $\R^d$. Con gli
+argomenti usati per la (3.16) e la (2.18) si vede che, se
+$X_1, \dots, X_m$ hanno densità continue $f_1, \dots, f_m$, la
+condizione della Definizione~3.14 equivale a dire che $X$ ha densità
+\begin{equation}
+  f(x_1, \dots, x_m) = f_1(x_1) \cdots f_m(x_m). \tag{3.17}
+\end{equation}
+
+Il significato intuitivo è quello di sempre: conoscere il valore di
+alcune delle $X_1, \dots, X_m$ non dà informazioni sul valore delle
+altre. Per esempio, se $X$, $Y$ hanno valori in $\R^{d_1}$ e
+$\R^{d_2}$, con componenti $X_1, \dots, X_{d_1}$ e
+$Y_1, \dots, Y_{d_2}$, dire che sono indipendenti significa che il
+valore\pag{88} delle $X_1, \dots, X_{d_1}$ non dà informazioni sul
+valore delle $Y_1, \dots, Y_{d_2}$.
+
+Se $X_1, \dots, X_{d_1}, Y_1, \dots, Y_{d_2}$ sono indipendenti nel
+senso della Definizione~3.10, allora $X$ e $Y$ sono indipendenti nel
+senso della Definizione~3.14 (basta verificare la (3.17)). Si vedranno
+però esempi in cui le $X_1, \dots, X_{d_1}$ non sono indipendenti fra
+loro, e nemmeno le $Y_1, \dots, Y_{d_2}$, mentre $X$ e $Y$ lo sono nel
+senso della Definizione~3.14.
+
+La Definizione~3.14 vale anche per v.a.\ discrete, intendendo la (3.17)
+come relazione fra densità discrete.
+\end{facoltativo}
+
+\begin{correzione}[Definizione 3.14, p.~87]
+Il libro dice che la Definizione~3.14 estende ``le Definizioni~3.10 e
+3.37'', ma il numero 3.37 è la Proposizione~3.37 sulla speranza
+condizionale. La definizione estesa è quella di indipendenza per v.a.\
+discrete, la Definizione~2.17.
+\end{correzione}
+
+Siano $X$, $Y$ indipendenti a valori in $\R^{d_1}$ e $\R^{d_2}$, e
+$\phi : \R^{d_1} \to \R$, $\psi : \R^{d_2} \to \R$ due funzioni. Le v.a.\
+$\phi(X)$ e $\psi(Y)$ sono indipendenti? Come nel caso discreto
+l'intuizione dice di sì; la verifica è un po' più complicata. Con
+$d_1 = d_2 = 1$:
+\begin{align*}
+  \P\{\phi(X) \in [a, b], \psi(Y) \in [c, d]\}
+  &= \P\{X \in \phi^{-1}([a, b]), Y \in \psi^{-1}([c, d])\} \\
+  &= \iint_{\phi^{-1}([a, b]) \times \psi^{-1}([c, d])} f_X(x) f_Y(y) \,\dd x \,\dd y \\
+  &= \int_{\phi^{-1}([a, b])} f_X(x) \,\dd x \int_{\psi^{-1}([c, d])} f_Y(y) \,\dd y \\
+  &= \P\{\phi(X) \in [a, b]\}\, \P\{\psi(Y) \in [c, d]\}.
+\end{align*}
+Più precisamente vale la proposizione seguente, che estende la
+Proposizione~2.20.
+
+\begin{proposizione}{3.15}
+Siano $X_1, \dots, X_m$ v.a.\ indipendenti come nella
+Definizione~3.14 e $\phi_1 : \R^{d_1} \to \R, \dots,
+\phi_m : \R^{d_m} \to \R$ applicazioni che soddisfano le condizioni
+dell'Osservazione~3.6. Allora le v.a.\
+$\phi_1(X_1), \dots, \phi_m(X_m)$ sono indipendenti.
+\end{proposizione}
+
+In particolare, se $X_1, \dots, X_k, Y_1, \dots, Y_r$ sono
+indipendenti, applicando la Proposizione~3.15 a
+$\phi_1(x_1, \dots, x_k) = x_1 + \dots + x_k$ e
+$\phi_2(y_1, \dots, y_r) = y_1 + \dots + y_r$, anche
+$X_1 + \dots + X_k$ e $Y_1 + \dots + Y_r$ sono indipendenti.
+
+\subsection{Densità condizionali}
+
+Siano $X$, $Y$ v.a.\ con densità congiunta $f$ e marginali $f_X$,
+$f_Y$.
+
+\begin{formula}[Densità condizionale]
+La \emph{densità condizionale} di $X$ dato $Y = y$ è
+\begin{equation}
+  \bar f_{X|Y}(x \cond y) = \frac{f(x, y)}{f_Y(y)} \tag{3.18}
+\end{equation}
+se\pag{89} $f_Y(y) > 0$, ed è definita arbitrariamente (per esempio
+$= 0$) se $f_Y(y) = 0$. Scambiando $X$ e $Y$ si definisce la densità
+condizionale di $Y$ dato $X = x$.
+\end{formula}
+
+Per la (3.12), se $f_Y(y) > 0$
+\[
+  \int_{-\infty}^{+\infty} \bar f_{X|Y}(x \cond y) \,\dd x = 1,
+\]
+quindi, come funzione di $x$, $\bar f_{X|Y}(\cdot \cond y)$ è una
+densità: intuitivamente, la densità di $X$ quando si sa che $Y$ ha
+preso il valore $y$. Se $X$ e $Y$ sono indipendenti, per la (3.16)
+$\bar f_{X|Y}(x \cond y) = f_X(x)$: conoscere il valore di $Y$ non
+cambia la previsione su $X$, in accordo con il significato intuitivo
+dell'indipendenza.
+
+\begin{esempio}{3.16}[densità condizionale nel cerchio]
+Se $X$ e $Y$ sono uniformi sul cerchio come nell'Esempio~3.9, per
+$-1 < y < 1$
+\[
+  \bar f_{X|Y}(x \cond y) =
+  \begin{cases}
+    \dfrac{1}{2 \sqrt{1 - y^2}} & \text{se } -\sqrt{1 - y^2} \le x \le \sqrt{1 - y^2} \\[1ex]
+    0 & \text{altrimenti,}
+  \end{cases}
+\]
+cioè la legge condizionale di $X$ dato $Y = y$ è la distribuzione
+uniforme sull'intervallo $[-\sqrt{1 - y^2}, \sqrt{1 - y^2}]$.
+\end{esempio}
+
+La (3.18) dà la densità condizionale a partire da quella congiunta, ma
+serve anche al contrario: se i dati del problema danno la densità di
+$Y$ e la densità condizionale di $X$ dato $Y$, la densità congiunta è
+\[
+  f(x, y) = \bar f_{X|Y}(x \cond y)\, f_Y(y).
+\]
+
+\begin{esempio}{3.17}[tempo di vita con concentrazione casuale]
+Il tempo di vita di un componente elettronico dipende dalla
+concentrazione di silicio nel materiale: ha legge esponenziale di
+parametro $\lambda$, dove $\lambda$ è proprio la concentrazione. Nel
+processo produttivo la concentrazione non si può controllare: è una
+v.a.\ $\Lambda$ uniforme su $[0, 1]$. Sia $Y$ il tempo di vita del
+componente prodotto: qual è la legge di $Y$?
+
+I dati del problema dicono che
+\[
+  \bar f_{Y|\Lambda}(y \cond \lambda) =
+  \begin{cases}
+    \lambda e^{-\lambda y} & \text{se } y \ge 0 \\
+    0 & \text{altrimenti.}
+  \end{cases}
+\]
+Poiché\pag{90} $\Lambda$ è uniforme su $[0, 1]$, la densità congiunta
+di $\Lambda$ e $Y$ è
+\[
+  f(\lambda, y) =
+  \begin{cases}
+    \lambda e^{-\lambda y} & \text{se } y \ge 0,\ 0 \le \lambda \le 1 \\
+    0 & \text{altrimenti,}
+  \end{cases}
+\]
+e la densità di $Y$ è una sua marginale, che si calcola con la (3.13)
+integrando per parti:
+\[
+  f_Y(y) = \int_0^1 \lambda e^{-\lambda y} \,\dd \lambda
+  = \frac{1}{y^2} \bigl(1 - y e^{-y} - e^{-y}\bigr)
+\]
+per $y > 0$, mentre $f_Y(y) = 0$ per $y \le 0$.
+\end{esempio}
+
+\subsection{Densità congiunte miste}
+
+La densità condizionale è stata definita per v.a.\ discrete e per v.a.\
+assolutamente continue con densità congiunta. Il suo significato
+intuitivo resta valido anche per coppie \emph{miste} $X$, $Y$, in cui
+$X$ è assolutamente continua e $Y$ discreta.
+
+Siano $y_1, y_2, \dots$ i valori di $Y$. Una \emph{densità congiunta
+mista} di $X$ e $Y$ è una funzione $g(x, y) \ge 0$ tale che, per ogni
+$y_k$, $x \mapsto g(x, y_k)$ è integrabile e per ogni intervallo
+$A \subseteq \R$
+\[
+  \P\{X \in A, Y = y_k\} = \int_A g(x, y_k) \,\dd x.
+\]
+È facile verificare che
+\begin{equation}
+  p_Y(y_k) = \P\{Y = y_k\} = \int_{-\infty}^{+\infty} g(x, y_k) \,\dd x \tag{3.19}
+\end{equation}
+e quindi $\sum_{k=1}^{\infty} \int_{-\infty}^{+\infty} g(x, y_k) \,\dd x = 1$.
+Anche qui dalla densità congiunta si ricavano le marginali: la (3.19)
+dà la densità (discreta) di $Y$, mentre si può dimostrare che la
+densità di $X$ è
+\begin{equation}
+  f_X(x) = \sum_{k=1}^{\infty} g(x, y_k). \tag{3.20}
+\end{equation}
+Le\pag{91} densità condizionali di $X$ rispetto a $Y$ e di $Y$ rispetto
+a $X$ si definiscono con le formule
+\begin{equation}
+  \bar f_{X|Y}(x \cond y_k) = \frac{g(x, y_k)}{p_Y(y_k)}, \qquad
+  \bar p_{Y|X}(y_k \cond x) = \frac{g(x, y_k)}{f_X(x)}. \tag{3.21}
+\end{equation}
+$x \mapsto \bar f_{X|Y}(x \cond y_k)$ è una densità continua, grazie
+alla (3.19):
+\[
+  \int_{-\infty}^{+\infty} \bar f_{X|Y}(x \cond y_k) \,\dd x
+  = \frac{1}{p_Y(y_k)} \int_{-\infty}^{+\infty} g(x, y_k) \,\dd x = 1,
+\]
+e in modo simile (con la (3.20)) $y_k \mapsto \bar p_{Y|X}(y_k \cond x)$
+è una densità discreta. Valgono le formule
+\[
+  g(x, y_k) = \bar f_{X|Y}(x \cond y_k)\, p_Y(y_k) = \bar p_{Y|X}(y_k \cond x)\, f_X(x):
+\]
+anche per v.a.\ miste la densità congiunta si ottiene dalla densità di
+una delle due e dalla densità condizionale dell'altra rispetto alla
+prima.
+
+% =====================================================================
+\section{Calcolo di leggi}
+% =====================================================================
+
+Molti problemi consistono nel determinare una densità, o una densità
+congiunta, per poi calcolare probabilità di eventi con integrali come
+in (3.6) o (3.9). Spesso si tratta di calcolare la densità di una v.a.\
+$\phi(X)$, dove $X$ è una v.a.\ $m$-dimensionale ($m = 1$ incluso) di
+densità nota $f$ e $\phi : \R^m \to \R$ (oppure $\R^m \to \R^k$) è
+abbastanza regolare perché $\phi(X)$ sia una v.a.\
+(Osservazione~3.6). Ecco vari modi per farlo.
+
+\subsection{Il metodo della funzione di ripartizione}
+
+Si calcola prima la f.r.\ di $\phi(X)$, sempre possibile in teoria:
+\begin{equation}
+  G(t) = \P\{\phi(X) \le t\} = \P\{\phi(X) \in \,]-\infty, t]\}
+  = \P\{X \in \phi^{-1}(]-\infty, t])\}
+  = \int_{\phi^{-1}(]-\infty, t])} f(x) \,\dd x. \tag{3.22}
+\end{equation}
+Il\pag{92} calcolo è praticabile se si riesce a determinare l'insieme
+$\phi^{-1}(]-\infty, t])$ degli $x$ con $\phi(x) \le t$ e poi a
+calcolare l'integrale. Trovata la f.r.\ $G$, la densità $g$ si ottiene
+derivando.
+
+\begin{esempio}{3.18}[legge di $X^2$]
+Sia $X$ una v.a.\ reale di densità $f$: qual è la legge di $X^2$?
+
+Qui $\phi(x) = x^2$ e, se $t > 0$,
+$\phi^{-1}(]-\infty, t]) = [-\sqrt{t}, \sqrt{t}]$; il calcolo in (3.22)
+è facile: per $t > 0$
+\[
+  G(t) = \P\{X^2 \le t\} = \P\{-\sqrt{t} \le X \le \sqrt{t}\}
+  = F_X(\sqrt{t}) - F_X(-\sqrt{t}),
+\]
+e derivando
+\begin{equation}
+  g(t) = G'(t) = \frac{1}{2\sqrt{t}} \bigl(f(\sqrt{t}) + f(-\sqrt{t})\bigr), \tag{3.23}
+\end{equation}
+mentre $g(t) = 0$ per $t \le 0$. Non è però garantito che la (3.23)
+sia la densità di $X^2$, perché non si sa se valgono le condizioni che
+permettono di ottenere la densità derivando la f.r. Basta però
+verificare direttamente che $g$ ha $G$ come funzione integrale:
+\[
+  \int_{-\infty}^{t} g(s) \,\dd s
+  = \int_0^t \frac{1}{2\sqrt{s}} \bigl(f(\sqrt{s}) + f(-\sqrt{s})\bigr) \dd s
+\]
+e con il cambio di variabile $u = \sqrt{s}$
+\[
+  \int_{-\infty}^{t} g(s) \,\dd s
+  = \int_0^{\sqrt{t}} \bigl(f(u) + f(-u)\bigr) \dd u
+  = \int_{-\sqrt{t}}^{\sqrt{t}} f(u) \,\dd u
+  = F_X(\sqrt{t}) - F_X(-\sqrt{t}) = G(t).
+\]
+\end{esempio}
+
+D'ora in avanti la densità si ricava dalla f.r.\ per derivazione,
+tralasciando la giustificazione, che si può sempre ottenere con
+opportuni cambi di variabile come qui sopra.
+
+\begin{esempio}{3.19}[legge di $aX + b$]
+Sia $X$ una v.a.\ reale di densità $f$ e siano $a, b$ reali con
+$a \ne 0$. Qual è la legge di $aX + b$?
+
+Se $a > 0$
+\[
+  G(t) = \P\{aX + b \le t\} = \P\Bigl\{X \le \frac{t - b}{a}\Bigr\}
+  = F_X\Bigl(\frac{t - b}{a}\Bigr)
+\]
+e\pag{93} derivando $g(t) = G'(t) = \frac{1}{a} f\bigl(\frac{t - b}{a}\bigr)$.
+Se invece $a < 0$ la disuguaglianza cambia verso:
+\[
+  G(t) = \P\{aX + b \le t\} = \P\Bigl\{X \ge \frac{t - b}{a}\Bigr\}
+  = 1 - F_X\Bigl(\frac{t - b}{a}\Bigr)
+\]
+e derivando $g(t) = G'(t) = -\frac{1}{a} f\bigl(\frac{t - b}{a}\bigr)$.
+Mettendo insieme i due casi, qualunque sia il segno di $a$,
+\begin{equation}
+  g(t) = \frac{1}{|a|} f\Bigl(\frac{t - b}{a}\Bigr). \tag{3.24}
+\end{equation}
+\end{esempio}
+
+La (3.22) resta valida anche quando $X$ è multidimensionale (ma $\phi$
+è sempre a valori reali).
+
+\subsection{La densità di una somma}
+
+\begin{proposizione}{3.20}
+Siano $X$ e $Y$ v.a.\ di densità congiunta $f$. Allora $X + Y$ ha
+densità
+\[
+  g(z) = \int_{-\infty}^{+\infty} f(x, z - x) \,\dd x.
+\]
+\end{proposizione}
+
+\begin{proof}
+Sia $Z = (X, Y)$ e $\phi(x, y) = x + y$. I punti $(x, y)$ con
+$\phi(x, y) = x + y \le t$ formano il semipiano $A$ a sinistra della
+retta $x + y = t$ (Figura~3.6). Quindi
+\[
+  G(t) = \P\{X + Y \le t\} = \int_A f(x, y) \,\dd x \,\dd y
+  = \int_{-\infty}^{+\infty} \dd x \int_{-\infty}^{t - x} f(x, y) \,\dd y,
+\]
+e con il cambio di variabile $z = y + x$ nell'integrale interno (dove
+la variabile è $y$ e $x$ è una costante)
+\[
+  \int_{-\infty}^{t - x} f(x, y) \,\dd y = \int_{-\infty}^{t} f(x, z - x) \,\dd z.
+\]
+Scambiando\pag{94} l'ordine d'integrazione
+\[
+  G(t) = \int_{-\infty}^{+\infty} \dd x \int_{-\infty}^{t} f(x, z - x) \,\dd z
+  = \int_{-\infty}^{t} \dd z \int_{-\infty}^{+\infty} f(x, z - x) \,\dd x
+  = \int_{-\infty}^{t} g(z) \,\dd z,
+\]
+cioè $g$ è la densità cercata.
+\end{proof}
+
+\begin{figure}[H]
+\centering
+\input{figure/cap3-semipiano}\par
+{\footnotesize\color{grigio}Figura 3.6: il semipiano $A = \{x + y \le t\}$}
+\end{figure}
+
+\begin{formula}[Densità di $aX + b$ e di $X + Y$]
+\[
+  g_{aX+b}(t) = \frac{1}{|a|} f_X\Bigl(\frac{t - b}{a}\Bigr), \qquad
+  g_{X+Y}(z) = \int_{-\infty}^{+\infty} f(x, z - x) \,\dd x,
+\]
+e se $X$ e $Y$ sono indipendenti
+$g_{X+Y}(z) = \int_{-\infty}^{+\infty} f_X(x) f_Y(z - x) \,\dd x$.
+\end{formula}
+
+\subsection{Il metodo del cambio di variabile}
+
+Se $X$ è $m$-dimensionale e $\phi : \R^m \to \R^k$ con $k > 1$, il
+metodo della f.r.\ non si applica, ma si può ripetere un ragionamento
+simile a quello che ha portato alla (3.22). Se $g$ fosse la densità di
+$\phi(X)$ dovrebbe essere
+\[
+  \int_A g(y) \,\dd y = \P\{\phi(X) \in A\} = \P\{X \in \phi^{-1}(A)\}
+  = \int_{\phi^{-1}(A)} f(x) \,\dd x.
+\]
+Quindi, se si trova una funzione $g$ tale che
+\begin{equation}
+  \int_A g(y) \,\dd y = \int_{\phi^{-1}(A)} f(x) \,\dd x \tag{3.25}
+\end{equation}
+\emph{qualunque} sia $A \subseteq \R^k$ (abbastanza regolare nel senso
+dell'Osservazione~3.6), allora
+$\P\{\phi(X) \in A\} = \int_A g(y) \,\dd y$,\pag{95} e $g$ è la densità
+di $\phi(X)$.
+
+Per trovare $g$ conviene riscrivere la (3.25). Sia $\ind_A$ la funzione
+indicatrice di $A$: $\ind_A(x) = 1$ se $x \in A$, $\ind_A(x) = 0$ se
+$x \notin A$. L'indicatrice $\ind_{\phi^{-1}(A)}(x)$ vale 1 se
+$\phi(x) \in A$ e 0 altrimenti, cioè
+$\ind_{\phi^{-1}(A)}(x) = \ind_A(\phi(x))$, e la (3.25) diventa
+\begin{equation}
+  \int \ind_A(y)\, g(y) \,\dd y = \int \ind_A(\phi(x))\, f(x) \,\dd x. \tag{3.26}
+\end{equation}
+In questa forma il problema è un cambio di variabile: se $\phi$ ha
+buone proprietà, $g$ si trova con il teorema di cambio di variabile
+negli integrali multipli.
+
+Dati due aperti $D, V \subseteq \R^m$ (eventualmente tutto $\R^m$),
+un'applicazione $\phi : D \to V$ si dice un \emph{diffeomorfismo} se è
+biunivoca e derivabile con continuità insieme alla sua inversa. Si
+indica con $D\phi$ il differenziale di $\phi$.
+
+\begin{teorema}{3.21}[cambio di variabile]
+Siano $D, V$ aperti di $\R^m$ e $\phi : D \to V$ un diffeomorfismo.
+Per ogni funzione $h$ integrabile positiva su $D$
+\begin{equation}
+  \int_D h(x) \,\dd x = \int_V h(\phi^{-1}(y))\, |\det D\phi^{-1}(y)| \,\dd y. \tag{3.27}
+\end{equation}
+\end{teorema}
+
+Sia ora $X$ una v.a.\ a valori in $D$ di densità $f$ (quindi $\phi(X)$
+è a valori in $V$). Se $A \subseteq V$, ponendo
+$h(x) = \ind_A(\phi(x)) f(x)$ la (3.27) diventa
+\begin{equation}
+  \int \ind_A(\phi(x))\, f(x) \,\dd x
+  = \int \ind_A(y)\, f(\phi^{-1}(y))\, |\det D\phi^{-1}(y)| \,\dd y, \tag{3.28}
+\end{equation}
+e confrontando con la (3.26) si ottiene la densità cercata.
+
+\begin{formula}[Densità di $\phi(X)$, $\phi$ diffeomorfismo]
+\begin{equation}
+  g(y) = f(\phi^{-1}(y))\, |\det D\phi^{-1}(y)|. \tag{3.29}
+\end{equation}
+\end{formula}
+
+Il Teorema~3.21 incute sempre un certo timore, ma la sua applicazione,
+anche se non immediata, non è difficile. La prima tappa, di solito la
+più difficile, è calcolare l'inversa $\phi^{-1}$; poi si calcolano la
+composta $f \circ \phi^{-1}$ e il determinante $\det D\phi^{-1}$ del
+differenziale di $\phi^{-1}$ (lo jacobiano di $\phi^{-1}$): operazioni
+elementari, ma che possono essere laboriose, soprattutto se $m > 2$.
+
+\begin{esempio}{3.22}[trasformazioni affini]
+Si\pag{96} calcoli la densità di $AX + b$, dove $X$ è una v.a.\
+$m$-dimensionale di densità $f$, $A$ una matrice $m \times m$
+invertibile e $b \in \R^m$.
+
+Qui $\phi(x) = Ax + b$ è invertibile $\R^m \to \R^m$, con inversa
+$\phi^{-1}(y) = A^{-1}(y - b)$. Poiché $\phi^{-1}$ è lineare (a meno
+della traslazione), $D\phi^{-1} \equiv A^{-1}$. Quindi la densità di
+$AX + b$ è
+\[
+  g(y) = f\bigl(A^{-1}(y - b)\bigr)\, |\det A|^{-1},
+\]
+evidente generalizzazione della (3.24).
+\end{esempio}
+
+Altri metodi possono risolvere la (3.26), quasi sempre basati su cambi
+di variabile.
+
+\begin{esempio}{3.23}[dal cerchio al piano]
+Sia $X$ una v.a.\ uniforme sul cerchio $C = \{|x|^2 \le 1\}$, cioè la
+v.a.\ bidimensionale di densità
+\[
+  f(x) =
+  \begin{cases}
+    \frac{1}{\pi} & \text{se } x \in C \\
+    0 & \text{altrimenti.}
+  \end{cases}
+\]
+Si calcoli la legge della v.a., anch'essa bidimensionale,
+\[
+  Z = X \sqrt{\frac{-2 \log |X|^2}{|X|^2}}.
+\]
+È $Z = \phi(X)$ con $\phi(x) = x \sqrt{-2 \log |x|^2 / |x|^2}$. Non è
+difficile vedere che $\phi$ è invertibile e calcolarne l'inversa, ma il
+differenziale di $\phi^{-1}$ e soprattutto il suo determinante
+richiedono lunghi calcoli. È più semplice affrontare direttamente la
+(3.26) passando in coordinate polari:
+\begin{align*}
+  \frac{1}{\pi} \int_C \ind_A\Bigl(x \sqrt{\tfrac{-2 \log |x|^2}{|x|^2}}\Bigr) \dd x
+  &= \frac{1}{\pi} \int_0^{2\pi} \dd\theta \int_0^1
+     \ind_A\Bigl(\rho \cos\theta \sqrt{\tfrac{-2 \log \rho^2}{\rho^2}},\
+     \rho \sin\theta \sqrt{\tfrac{-2 \log \rho^2}{\rho^2}}\Bigr) \rho \,\dd\rho \\
+  &= \frac{1}{\pi} \int_0^{2\pi} \dd\theta \int_0^1
+     \ind_A\bigl(\cos\theta \sqrt{-2 \log \rho^2},\ \sin\theta \sqrt{-2 \log \rho^2}\bigr)
+     \rho \,\dd\rho.
+\end{align*}
+\end{esempio}
+
+\begin{esempio}{3.23}[continuazione]
+Sostituendo\pag{97} $r = \sqrt{-2 \log \rho^2}$ nell'integrale interno
+si ha $\rho^2 = \exp(-\frac{r^2}{2})$ e
+$\rho \,\dd\rho = -\frac{r}{2} \exp(-\frac{r^2}{2}) \,\dd r$ (quando
+$\rho$ va da 0 a 1, $r$ va da $+\infty$ a 0). Tornando poi in
+coordinate cartesiane
+\begin{align*}
+  \frac{1}{\pi} \int_C \ind_A\Bigl(x \sqrt{\tfrac{-2 \log |x|^2}{|x|^2}}\Bigr) \dd x
+  &= \frac{1}{2\pi} \int_0^{2\pi} \dd\theta \int_0^{+\infty}
+     \ind_A(r \cos\theta, r \sin\theta)\, e^{-r^2/2}\, r \,\dd r \\
+  &= \frac{1}{2\pi} \int_{\R^2} \ind_A(z)\, e^{-|z|^2/2} \,\dd z,
+\end{align*}
+e per la (3.26) $Z$ ha densità
+\[
+  g(z) = \frac{1}{2\pi} e^{-|z|^2/2}.
+\]
+Da questo esempio si ricaveranno applicazioni alla generazione di
+numeri casuali (Esempio~3.51). Intanto: $g$ è una densità, quindi il
+suo integrale su $\R^2$ vale 1, cioè
+\begin{align*}
+  2\pi &= \int_{-\infty}^{+\infty} \int_{-\infty}^{+\infty} e^{-(x^2 + y^2)/2} \,\dd x \,\dd y
+  = \int_{-\infty}^{+\infty} e^{-x^2/2} \,\dd x \int_{-\infty}^{+\infty} e^{-y^2/2} \,\dd y \\
+  &= \Bigl(\int_{-\infty}^{+\infty} e^{-x^2/2} \,\dd x\Bigr)^2,
+\end{align*}
+da cui l'integrale notevole
+\begin{equation}
+  \int_{-\infty}^{+\infty} e^{-x^2/2} \,\dd x = \sqrt{2\pi}. \tag{3.30}
+\end{equation}
+\end{esempio}
+
+% =====================================================================
+\section{Leggi normali}
+% =====================================================================
+
+Per la (3.30) la funzione
+\begin{equation}
+  f(x) = \frac{1}{\sqrt{2\pi}} \exp\Bigl(-\frac{x^2}{2}\Bigr) \tag{3.31}
+\end{equation}
+è una densità di probabilità: è il prototipo di una classe importante
+di distribuzioni. Se $X$ ha densità $f$ e $\sigma$, $\mu$ sono reali con
+$\sigma > 0$, per l'Esempio~3.19 la v.a.\ $Y = \sigma X + \mu$
+ha\pag{98} densità
+\begin{equation}
+  g(y) = \frac{1}{|\sigma|} f\Bigl(\frac{y - \mu}{\sigma}\Bigr)
+  = \frac{1}{\sqrt{2\pi}\,\sigma} \exp\Bigl(-\frac{(y - \mu)^2}{2\sigma^2}\Bigr). \tag{3.32}
+\end{equation}
+
+\begin{formula}[Legge normale $N(\mu, \sigma^2)$]
+Una densità su $\R$ si dice \emph{normale} (o \emph{gaussiana}) di
+parametri $\mu$ e $\sigma^2$, e si scrive $N(\mu, \sigma^2)$, se è la
+funzione $g$ della (3.32):
+\[
+  g(y) = \frac{1}{\sqrt{2\pi}\,\sigma} \exp\Bigl(-\frac{(y - \mu)^2}{2\sigma^2}\Bigr).
+\]
+La (3.31) è la densità $N(0, 1)$, e $N(\mu, \sigma^2)$ è la legge di
+$\sigma X + \mu$ con $X \sim N(0, 1)$.
+\end{formula}
+
+Quest'ultimo fatto è molto utile: il modo più semplice di fare calcoli
+con le leggi normali è farli prima per $N(0, 1)$ e poi passare a
+$N(\mu, \sigma^2)$ con la trasformazione $Y = \sigma X + \mu$.
+
+Il grafico di una densità $N(\mu, \sigma^2)$ ha la forma a campana
+delle Figure~3.7 e 3.8: $\mu$ è il punto di massimo della densità; a
+valori di $\sigma^2$ piccoli corrispondono campane strette e alte, a
+valori grandi campane aperte e appiattite.
+
+\begin{figure}[H]
+\centering
+\begin{tabular}{c@{\qquad}c}
+\input{figure/cap3-normale} & \input{figure/cap3-normali-sigma} \\[0.2em]
+{\footnotesize\color{grigio}Figura 3.7: densità $N(0, 1)$} &
+{\footnotesize\color{grigio}Figura 3.8: densità normali con $\mu = 0$}
+\end{tabular}
+\end{figure}
+
+La\pag{99} f.r.\ di una v.a.\ $N(0, 1)$ si indica di solito con
+$\Phi$:
+\[
+  \Phi(x) = \frac{1}{\sqrt{2\pi}} \int_{-\infty}^{x} e^{-t^2/2} \,\dd t.
+\]
+Non si può calcolarla analiticamente, perché l'integrando non ha una
+primitiva elementare; data la sua importanza, è calcolata
+numericamente su tavole. Il suo grafico è nella Figura~3.9. Dalle
+Figure~3.7 e 3.9 si vede in particolare che una v.a.\ $N(0, 1)$ prende
+valori fuori dall'intervallo $[-3, 3]$ con probabilità piccolissima.
+
+\begin{figure}[H]
+\centering
+\input{figure/cap3-Phi}\par
+{\footnotesize\color{grigio}Figura 3.9: la f.r.\ $\Phi$ di una v.a.\ $N(0, 1)$}
+\end{figure}
+
+\begin{formula}[La f.r.\ delle leggi normali]
+Poiché $t \mapsto e^{-t^2/2}$ è una funzione pari,
+\begin{equation}
+  \Phi(x) = \frac{1}{\sqrt{2\pi}} \int_{-\infty}^{x} e^{-t^2/2} \,\dd t
+  = \frac{1}{\sqrt{2\pi}} \int_{-x}^{+\infty} e^{-t^2/2} \,\dd t
+  = 1 - \Phi(-x), \tag{3.33}
+\end{equation}
+e la f.r.\ di una $N(\mu, \sigma^2)$ si ricava da quella di una
+$N(0, 1)$:
+\[
+  F_{\mu,\sigma^2}(y) = \P\{\sigma X + \mu \le y\}
+  = \P\Bigl\{X \le \frac{y - \mu}{\sigma}\Bigr\}
+  = \Phi\Bigl(\frac{y - \mu}{\sigma}\Bigr).
+\]
+\end{formula}
+
+% =====================================================================
+\section{Leggi gamma}
+% =====================================================================
+
+Si chiama \emph{funzione gamma} la funzione $\Gamma : \R^+ \to \R^+$
+definita da
+\begin{equation}
+  \Gamma(\alpha) = \int_0^{+\infty} x^{\alpha - 1} e^{-x} \,\dd x. \tag{3.34}
+\end{equation}
+Tranne\pag{100} che in alcuni casi speciali l'integrale non si calcola
+analiticamente; anche qui esistono tavole numeriche. Però
+\begin{equation}
+  \Gamma(1) = \int_0^{+\infty} e^{-x} \,\dd x = 1 \tag{3.35}
+\end{equation}
+e, integrando per parti, se $\alpha > 0$
+\begin{equation}
+  \Gamma(\alpha + 1) = \int_0^{+\infty} x^{\alpha} e^{-x} \,\dd x
+  = \underbrace{-x^{\alpha} e^{-x} \Big|_0^{+\infty}}_{= 0}
+    + \alpha \int_0^{+\infty} x^{\alpha - 1} e^{-x} \,\dd x
+  = \alpha \Gamma(\alpha). \tag{3.36}
+\end{equation}
+Dalle (3.35) e (3.36), per ogni intero positivo $n$,
+\[
+  \Gamma(n) = (n - 1)!.
+\]
+
+\begin{formula}[Legge gamma $\Gamma(\alpha, \lambda)$]
+Se $\alpha > 0$, $\lambda > 0$, una legge su $\R$ si dice \emph{gamma}
+di parametri $\alpha$ e $\lambda$, e si scrive $\Gamma(\alpha, \lambda)$,
+se ha densità
+\[
+  f(x) =
+  \begin{cases}
+    \dfrac{\lambda^{\alpha}}{\Gamma(\alpha)} x^{\alpha - 1} e^{-\lambda x} & x > 0 \\[1ex]
+    0 & \text{altrimenti.}
+  \end{cases}
+\]
+\end{formula}
+
+\begin{osservazione}[3.24]
+Se una densità di probabilità $g$ è della forma
+\[
+  g(x) =
+  \begin{cases}
+    c\, x^{\alpha - 1} e^{-\lambda x} & \text{se } x > 0 \\
+    0 & \text{altrimenti,}
+  \end{cases}
+\]
+con $c$ costante positiva, allora $g$ è necessariamente una densità
+$\Gamma(\alpha, \lambda)$ e $c = \lambda^{\alpha} / \Gamma(\alpha)$.
+Infatti, con il cambio di variabile $\lambda x = y$,
+\[
+  1 = \int_0^{+\infty} g(x) \,\dd x = c \int_0^{+\infty} x^{\alpha - 1} e^{-\lambda x} \,\dd x
+  = \frac{c}{\lambda^{\alpha}} \int_0^{+\infty} y^{\alpha - 1} e^{-y} \,\dd y
+  = c\, \frac{\Gamma(\alpha)}{\lambda^{\alpha}},
+\]
+e quindi $c = \lambda^{\alpha} / \Gamma(\alpha)$. In pratica: per
+riconoscere una legge gamma basta guardare la \emph{forma} della
+densità, senza calcolare la costante.
+\end{osservazione}
+
+\begin{esempio}{3.25}[il quadrato di una normale]
+Sia\pag{101} $X$ una v.a.\ $N(0, \sigma^2)$. Per l'Esempio~3.18, $X^2$
+ha densità
+\[
+  g(y) = \frac{1}{2\sqrt{y}} \frac{1}{\sqrt{2\pi}\,\sigma}
+  \Bigl\{\exp\Bigl(-\frac{y}{2\sigma^2}\Bigr) + \exp\Bigl(-\frac{y}{2\sigma^2}\Bigr)\Bigr\}
+  = \frac{1}{\sqrt{2\pi}\,\sigma}\, y^{\frac12 - 1} \exp\Bigl(-\frac{y}{2\sigma^2}\Bigr)
+\]
+per $y > 0$, e $g(y) = 0$ per $y \le 0$. Poiché $g$ è una densità di
+probabilità (la densità di $X^2$), per l'Osservazione~3.24 $g$ è una
+densità $\Gamma(\frac12, \frac{1}{2\sigma^2})$, e inoltre
+$\Gamma(\frac12) = \sqrt{\pi}$ (confrontando le costanti:
+$\frac{1}{\sqrt{2\pi}\,\sigma} = (2\sigma^2)^{-1/2} / \Gamma(\frac12)$).
+\end{esempio}
+
+\begin{figure}[H]
+\centering
+\input{figure/cap3-gamma}\par
+{\footnotesize\color{grigio}Figura 3.10: densità gamma con $\lambda = 2$ e
+diversi valori di $\alpha$}
+\end{figure}
+
+Ecco alcune proprietà delle leggi gamma e alcune situazioni tipiche in
+cui compaiono.
+
+\begin{esempio}{3.26}[arresti per manutenzione]
+Il numero di arresti per manutenzione di un tipo di apparecchiatura in
+un anno è una v.a.\ di Poisson di parametro $\lambda$, dove $\lambda$
+dipende dalla singola macchina. Si suppone anzi che $\lambda$ sia a sua
+volta casuale, di legge $\Gamma(\alpha, \beta)$. Qual è la probabilità
+che una singola macchina debba essere fermata $k$ volte in un anno?
+
+Ogni macchina ha una ``propensione alla difettosità'' $X$ di legge
+$\Gamma(\alpha, \beta)$, mentre il numero $Y$ di arresti in un anno ha
+densità condizionale $\bar p_{Y|X}(\cdot \cond x)$ di Poisson di
+parametro $x$. Si chiede la densità $p_Y(k)$ di $Y$: si calcola la
+densità congiunta (mista) di $X$ e $Y$ e poi la sua marginale $Y$.
+\end{esempio}
+
+\begin{esempio}{3.26}[continuazione]
+La\pag{102} densità congiunta di $X$ e $Y$ è
+\[
+  g(x, k) = f_X(x)\, \bar p_{Y|X}(k \cond x)
+  = \frac{\beta^{\alpha}}{\Gamma(\alpha)} x^{\alpha - 1} e^{-\beta x} e^{-x} \frac{x^k}{k!}
+  = \frac{\beta^{\alpha}}{\Gamma(\alpha)\, k!} x^{\alpha + k - 1} e^{-(\beta + 1)x}
+\]
+se $x > 0$ e $k = 0, 1, \dots$, mentre $g(x, k) = 0$ altrimenti. Per la
+(3.19)
+\[
+  p_Y(k) = \frac{\beta^{\alpha}}{\Gamma(\alpha)\, k!}
+  \int_0^{+\infty} x^{\alpha + k - 1} e^{-(\beta + 1)x} \,\dd x
+  = \frac{\beta^{\alpha}}{\Gamma(\alpha)\, k!}\, \frac{\Gamma(\alpha + k)}{(\beta + 1)^{\alpha + k}},
+\]
+perché
+$\frac{(\beta + 1)^{\alpha + k}}{\Gamma(\alpha + k)} x^{\alpha + k - 1} e^{-(\beta + 1)x}$
+è una densità (la $\Gamma(\alpha + k, \beta + 1)$) e il suo integrale
+vale 1. Poiché
+$\Gamma(\alpha + k) = (\alpha + k - 1) \cdots \alpha\, \Gamma(\alpha)$
+per la (3.36), la densità di $Y$ è
+\[
+  p_Y(k) = \Bigl(\frac{\beta}{\beta + 1}\Bigr)^{\alpha}
+  \frac{(\alpha + k - 1) \cdots \alpha}{k!}\, \frac{1}{(\beta + 1)^k}
+\]
+per $k = 0, 1, \dots$, e $p_Y(k) = 0$ altrimenti: è una densità
+binomiale negativa di parametri $\alpha$ e $p = \frac{\beta}{\beta + 1}$
+(Esempio~2.43).
+\end{esempio}
+
+Siano ora $X_1$ e $X_2$ indipendenti di densità
+$f_1 \sim \Gamma(\alpha_1, \lambda)$ e $f_2 \sim \Gamma(\alpha_2, \lambda)$;
+si calcoli la densità di $X_1 + X_2$. Per la Proposizione~3.20 si
+tratta di calcolare
+\[
+  g(y) = \int_{-\infty}^{+\infty} f_1(x) f_2(y - x) \,\dd x.
+\]
+Poiché $f_1$ e $f_2$ sono nulle per valori negativi della variabile,
+l'integrale va in realtà su $[0, y]$:
+\begin{align*}
+  g(y) &= \frac{\lambda^{\alpha_1}}{\Gamma(\alpha_1)} \frac{\lambda^{\alpha_2}}{\Gamma(\alpha_2)}
+  \int_0^y x^{\alpha_1 - 1} e^{-\lambda x} (y - x)^{\alpha_2 - 1} e^{-\lambda(y - x)} \,\dd x \\
+  &= \frac{\lambda^{\alpha_1 + \alpha_2}}{\Gamma(\alpha_1) \Gamma(\alpha_2)} e^{-\lambda y}
+  \int_0^y x^{\alpha_1 - 1} (y - x)^{\alpha_2 - 1} \,\dd x,
+\end{align*}
+e\pag{103} con il cambio di variabile $x = ty$
+\begin{align*}
+  g(y) &= \frac{\lambda^{\alpha_1 + \alpha_2}}{\Gamma(\alpha_1) \Gamma(\alpha_2)} e^{-\lambda y}
+          \int_0^1 (ty)^{\alpha_1 - 1} (y - ty)^{\alpha_2 - 1}\, y \,\dd t \\
+       &= \underbrace{\Bigl(\frac{\lambda^{\alpha_1 + \alpha_2}}{\Gamma(\alpha_1) \Gamma(\alpha_2)}
+          \int_0^1 t^{\alpha_1 - 1} (1 - t)^{\alpha_2 - 1} \,\dd t\Bigr)}_{= c}\,
+          y^{\alpha_1 + \alpha_2 - 1} e^{-\lambda y}.
+\end{align*}
+Per l'Osservazione~3.24, $g$ è una densità
+$\Gamma(\alpha_1 + \alpha_2, \lambda)$; confrontando $c$ con la costante
+$\lambda^{\alpha_1 + \alpha_2} / \Gamma(\alpha_1 + \alpha_2)$ si ottiene
+anche, per ogni $\alpha_1 > 0$, $\alpha_2 > 0$,
+\begin{equation}
+  \int_0^1 t^{\alpha_1 - 1} (1 - t)^{\alpha_2 - 1} \,\dd t
+  = \frac{\Gamma(\alpha_1) \Gamma(\alpha_2)}{\Gamma(\alpha_1 + \alpha_2)}. \tag{3.37}
+\end{equation}
+
+\begin{proposizione}{3.27}
+Siano $X_1, \dots, X_m$ v.a.\ indipendenti di leggi
+$\Gamma(\alpha_1, \lambda), \dots, \Gamma(\alpha_m, \lambda)$. Allora
+\[
+  X_1 + \dots + X_m \sim \Gamma(\alpha_1 + \dots + \alpha_m, \lambda).
+\]
+\end{proposizione}
+
+\begin{proof}
+Si è appena visto che $X_1 + X_2 \sim \Gamma(\alpha_1 + \alpha_2, \lambda)$.
+Poiché $X_1 + X_2$ e $X_3$ sono indipendenti (per l'osservazione che
+segue la Proposizione~3.15),
+\[
+  X_1 + X_2 + X_3 = (X_1 + X_2) + X_3 \sim \Gamma(\alpha_1 + \alpha_2 + \alpha_3, \lambda),
+\]
+e iterando si ha la tesi.
+\end{proof}
+
+\begin{formula}[Somme di v.a.\ gamma indipendenti]
+Se $X_1 \sim \Gamma(\alpha_1, \lambda)$ e $X_2 \sim \Gamma(\alpha_2, \lambda)$
+sono indipendenti (stesso $\lambda$), $X_1 + X_2 \sim \Gamma(\alpha_1 + \alpha_2, \lambda)$:
+i parametri $\alpha$ si sommano.
+\end{formula}
+
+Non ci sono formule semplici per la f.r.\ delle leggi gamma, a meno che
+$\alpha$ sia un intero $> 0$. (C'è in realtà un'altra famiglia di
+valori di $\alpha$ per cui il calcolo è abbastanza esplicito: si veda
+l'approfondimento più avanti.) Se $F_m$ è la f.r.\ di una
+$\Gamma(m, \lambda)$, per $x > 0$
+\begin{equation}
+  F_1(x) = \lambda \int_0^x e^{-\lambda t} \,\dd t = 1 - e^{-\lambda x} \tag{3.38}
+\end{equation}
+e per $m > 1$, integrando per parti,
+\begin{equation}
+  \begin{aligned}
+    F_m(x) &= \frac{\lambda^m}{(m - 1)!} \int_0^x t^{m-1} e^{-\lambda t} \,\dd t \\
+           &= -\frac{\lambda^{m-1}}{(m - 1)!}\, t^{m-1} e^{-\lambda t} \Big|_0^x
+              + \frac{\lambda^{m-1}}{(m - 2)!} \int_0^x t^{m-2} e^{-\lambda t} \,\dd t
+            = -\frac{\lambda^{m-1} x^{m-1}}{(m - 1)!} e^{-\lambda x} + F_{m-1}(x).
+  \end{aligned} \tag{3.39}
+\end{equation}
+Iterando\pag{104} e ricordando la (3.38):
+\begin{equation}
+  \begin{aligned}
+    F_m(x) &= -\frac{\lambda^{m-1} x^{m-1}}{(m - 1)!} e^{-\lambda x} + F_{m-1}(x)
+            = -\frac{\lambda^{m-1} x^{m-1}}{(m - 1)!} e^{-\lambda x}
+              - \frac{\lambda^{m-2} x^{m-2}}{(m - 2)!} e^{-\lambda x} + F_{m-2}(x) \\
+           &= \dots = 1 - \sum_{k=0}^{m-1} \frac{(\lambda x)^k}{k!} e^{-\lambda x}.
+  \end{aligned} \tag{3.40}
+\end{equation}
+
+\begin{approfondimento}[la f.r.\ della gamma per $\alpha$ semintero]
+L'``altra famiglia'' a cui accenna il libro è quella dei valori
+$\alpha = \frac12, \frac32, \frac52, \dots$ Per $\alpha = \frac12$:
+se $X \sim \Gamma(\frac12, \lambda)$, per l'Esempio~3.25 $X$ ha la legge
+di $Z^2$ con $Z \sim N(0, \frac{1}{2\lambda})$, quindi
+\[
+  \P\{X \le x\} = \P\{|Z| \le \sqrt{x}\} = 2\Phi\bigl(\sqrt{2\lambda x}\bigr) - 1.
+\]
+Poi la stessa integrazione per parti della (3.39), fatta con $\alpha$
+al posto di $m - 1$, dà
+\[
+  F_{\alpha+1}(x) = F_{\alpha}(x) - \frac{(\lambda x)^{\alpha}}{\Gamma(\alpha + 1)} e^{-\lambda x},
+\]
+dove $F_{\alpha}$ è la f.r.\ della $\Gamma(\alpha, \lambda)$: da
+$\alpha = \frac12$ si passa a $\frac32$, $\frac52$, \ldots\ È il
+calcolo richiesto dall'Esercizio~3.26.
+\end{approfondimento}
+
+Alcune leggi gamma hanno un nome proprio. La legge $\Gamma(1, \lambda)$
+si chiama anche \emph{esponenziale} di parametro $\lambda$ (è la
+densità (3.7)). Le leggi esponenziali compaiono di solito come leggi di
+v.a.\ che rappresentano tempi d'attesa.
+
+\begin{esempio}{3.28}[telefonate a un centralino]
+Gli intervalli fra due telefonate successive che arrivano a un
+centralino sono v.a.\ indipendenti ed esponenziali di parametro
+$\lambda$. Sia $T > 0$: qual è la probabilità che nell'intervallo di
+tempo $[0, T]$ arrivino esattamente $k$ telefonate?
+
+Sia $X_1, X_2, \dots$ una successione di v.a.\ indipendenti di legge
+$\Gamma(1, \lambda)$: $X_i$ è il tempo trascorso fra la $(i - 1)$-esima
+e la $i$-esima telefonata. Poiché le $X_i$ sono positive, le somme
+$X_1 + \dots + X_n$ crescono con $n$. Sia $Y$ il più grande $n$ per cui
+$X_1 + \dots + X_n \le T$:
+\[
+  Y = \sup\{n : X_1 + \dots + X_n \le T\}.
+\]
+In particolare $\{Y \le k\} = \{X_1 + \dots + X_{k+1} > T\}$, quindi
+$\{Y \le k\}$ è un evento e $Y$ è una v.a. Poiché
+$X_1 + \dots + X_k$ è l'istante d'arrivo della $k$-esima telefonata,
+$Y$ è il numero di telefonate arrivate in $[0, T]$, e la domanda chiede
+la legge di $Y$. Le $X_i$ sono indipendenti di legge
+$\Gamma(1, \lambda)$, quindi (Proposizione~3.27)
+$X_1 + \dots + X_{k+1} \sim \Gamma(k + 1, \lambda)$ e ha f.r.\ data
+dalla (3.40):
+\[
+  \P\{Y \le k\} = \P\{X_1 + \dots + X_{k+1} > T\} = 1 - F_{k+1}(T)
+  = \sum_{i=0}^{k} \frac{(\lambda T)^i}{i!} e^{-\lambda T}.
+\]
+A\pag{105} destra c'è la f.r.\ di una legge di Poisson di parametro
+$\lambda T$: $Y$ è di Poisson di parametro $\lambda T$.
+\end{esempio}
+
+\begin{formula}[Mancanza di memoria della legge esponenziale]
+Come le leggi geometriche (anch'esse leggi di tempi d'attesa), le leggi
+esponenziali non hanno memoria: se $X \sim \Gamma(1, \lambda)$, per
+$s, t > 0$
+\begin{equation}
+  \begin{aligned}
+    \P\{X > t + s \cond X > t\} &= \frac{\P\{X > t + s, X > t\}}{\P\{X > t\}}
+    = \frac{\P\{X > t + s\}}{\P\{X > t\}} \\
+    &= \frac{e^{-\lambda(t+s)}}{e^{-\lambda t}} = e^{-\lambda s} = \P\{X > s\}.
+  \end{aligned} \tag{3.41}
+\end{equation}
+\end{formula}
+
+Si può anzi dimostrare che questa proprietà caratterizza la legge
+esponenziale: se $X$ ha una densità $f$ nulla su $\R^-$ ($X$ prende solo
+valori positivi) e vale la (3.41) per ogni $s, t > 0$, allora $f$ è
+necessariamente una densità esponenziale.
+
+\begin{formula}[Legge chi quadro $\chi^2(n)$]
+Si chiama \emph{legge del chi quadro a $n$ gradi di libertà}, e si
+indica con $\chi^2(n)$, la legge $\Gamma(\frac{n}{2}, \frac12)$. Per
+l'Esempio~3.25 e la Proposizione~3.27 è la legge di
+\[
+  Y = X_1^2 + \dots + X_n^2, \qquad X_1, \dots, X_n \text{ indipendenti } N(0, 1).
+\]
+\end{formula}
+
+% =====================================================================
+\section{Speranza matematica, momenti}
+% =====================================================================
+
+Si definisce ora la speranza matematica delle v.a.\ assolutamente
+continue.
+
+\begin{definizione}{3.29}[speranza matematica]
+Sia $X$ una v.a.\ di densità continua $f$. Si dice che $X$ ha
+\emph{speranza matematica finita} se e solo se
+\[
+  \int_{-\infty}^{+\infty} |x| f(x) \,\dd x < +\infty.
+\]
+In tal caso si chiama \emph{speranza matematica} di $X$ la quantità
+\begin{equation}
+  \E[X] = \int_{-\infty}^{+\infty} x f(x) \,\dd x. \tag{3.42}
+\end{equation}
+\end{definizione}
+
+La speranza matematica è quindi data dalla (3.42), a condizione che
+l'integrale converga assolutamente. Il significato intuitivo di media
+dei valori di $X$ è abbastanza evidente anche nella\pag{106}
+Definizione~3.29: la somma $\sum_i x_i p(x_i)$ del caso discreto è
+diventata un integrale.
+
+Valgono tre risultati che sono l'esatto analogo del Teorema~2.29 e delle
+Proposizioni~2.30 e 2.31. Non se ne dà la dimostrazione, che non è
+complicata: consiste nell'approssimare le v.a.\ assolutamente continue
+con v.a.\ discrete, alle quali si applicano i risultati citati.
+
+\begin{teorema}{3.30}
+Siano $X_1, \dots, X_m$ v.a.\ di densità congiunta $f$ e
+$\phi : \R^m \to \R$ una funzione che soddisfa le condizioni
+dell'Osservazione~3.6. Allora, se $Z = \phi(X_1, \dots, X_m)$, $Z$ ha
+speranza matematica finita se e solo se
+\[
+  \int_{-\infty}^{+\infty} \cdots \int_{-\infty}^{+\infty}
+  |\phi(x_1, \dots, x_m)|\, f(x_1, \dots, x_m) \,\dd x_1 \ldots \dd x_m < +\infty,
+\]
+e in questo caso
+\[
+  \E[Z] = \int_{-\infty}^{+\infty} \cdots \int_{-\infty}^{+\infty}
+  \phi(x_1, \dots, x_m)\, f(x_1, \dots, x_m) \,\dd x_1 \ldots \dd x_m.
+\]
+\end{teorema}
+
+\begin{proposizione}{3.31}[linearità]
+Siano $X$ e $Y$ v.a.\ con speranza matematica finita. Allora
+\begin{enumerate}[label=\roman*)]
+  \item per ogni $c \in \R$ la v.a.\ $cX$ ha speranza finita e
+        $\E[cX] = c\,\E[X]$;
+  \item $X + Y$ ha speranza finita e $\E[X + Y] = \E[X] + \E[Y]$.
+\end{enumerate}
+\end{proposizione}
+
+\begin{proposizione}{3.32}
+Siano $X$ e $Y$ v.a.\ con speranza matematica finita. Allora
+\begin{enumerate}[label=\alph*)]
+  \item se $\P\{X \ge Y\} = 1$, allora $\E[X] \ge \E[Y]$, e
+        l'uguaglianza vale se e solo se $\P\{X = Y\} = 1$;
+  \item $|\E[X]| \le \E[|X|]$.
+\end{enumerate}
+\end{proposizione}
+
+\begin{esempio}{3.33}[speranza delle leggi uniforme e normale]
+\begin{enumerate}[label=\alph*)]
+  \item (Uniforme su $[0, 1]$) Una v.a.\ $X$ uniforme su $[0, 1]$ ha
+        densità $f$ uguale a 1 su $[0, 1]$ e a 0 fuori. Quindi
+        \[
+          \E[X] = \int_0^1 x \,\dd x = \frac12.
+        \]
+  \item (Leggi normali) Sia $X$ di\pag{107} legge $N(\mu, \sigma^2)$.
+        Come al solito si tratta prima il caso $X \sim N(0, 1)$: poiché
+        $x \mapsto x e^{-x^2/2}$ è una funzione dispari,
+        \[
+          \E[X] = \frac{1}{\sqrt{2\pi}} \int_{-\infty}^{+\infty} x e^{-x^2/2} \,\dd x = 0
+        \]
+        (qui e negli esempi che seguono si tralascia la verifica che
+        gli integrali convergono assolutamente). Se invece
+        $Y \sim N(\mu, \sigma^2)$, poiché $Y = \sigma X + \mu$ con
+        $X \sim N(0, 1)$,
+        \[
+          \E[Y] = \sigma \E[X] + \mu = \mu.
+        \]
+\end{enumerate}
+\end{esempio}
+
+\begin{proposizione}{3.34}
+Siano $X$ e $Y$ v.a.\ indipendenti di densità $f_X$ e $f_Y$. Se hanno
+speranza matematica finita, anche il prodotto $XY$ ha speranza finita
+e
+\begin{equation}
+  \E[XY] = \E[X]\, \E[Y]. \tag{3.43}
+\end{equation}
+\end{proposizione}
+
+\begin{proof}
+Discende dal Teorema~3.30 come la Proposizione~2.33 discende dal
+Teorema~2.29. Prima si verifica che $XY$ ha speranza finita: per il
+Teorema~3.30 con $\phi(x, y) = xy$, e poiché $f_X(x) f_Y(y)$ è la
+densità congiunta di $(X, Y)$, $XY$ ha speranza finita se e solo se
+$\int_{\R^2} |xy|\, f_X(x) f_Y(y) \,\dd x \,\dd y < +\infty$. Ma
+\[
+  \int_{\R^2} |xy|\, f_X(x) f_Y(y) \,\dd x \,\dd y
+  = \int_{\R} |x| f_X(x) \,\dd x \int_{\R} |y| f_Y(y) \,\dd y < +\infty,
+\]
+perché i due integrali a destra sono finiti ($X$ e $Y$ hanno speranza
+finita). Ripetendo il calcolo senza valori assoluti si ottiene la
+(3.43):
+\[
+  \E[XY] = \int_{\R^2} xy\, f_X(x) f_Y(y) \,\dd x \,\dd y
+  = \int_{\R} x f_X(x) \,\dd x \int_{\R} y f_Y(y) \,\dd y = \E[X]\, \E[Y]. \qedhere
+\]
+\end{proof}
+
+\subsection{Momenti, varianza, covarianza}
+
+Come nel caso discreto, per $k = 1, 2, \dots$ si chiama \emph{momento
+di ordine $k$} la quantità $\E[X^k]$ e \emph{momento centrato di ordine
+$k$} la quantità $\E[(X - \E[X])^k]$, a\pag{108} condizione che le
+v.a.\ $X^k$ e $(X - \E[X])^k$ abbiano speranza finita. Il
+Teorema~3.30, applicato a $\phi(x) = x^k$ e a
+$\phi(x) = (x - \E[X])^k$, riduce il calcolo dei momenti agli
+integrali
+\[
+  \E[X^k] = \int x^k f_X(x) \,\dd x, \qquad
+  \E[(X - \E[X])^k] = \int (x - \E[X])^k f_X(x) \,\dd x.
+\]
+In particolare i momenti, come la speranza matematica, dipendono solo
+dalla legge della v.a.
+
+La varianza si definisce con la (2.30) o la (2.31), come per le v.a.\
+discrete, e ha le stesse proprietà. Infatti tutte le proprietà della
+varianza del \S2.6 non dipendono dal fatto che le v.a.\ siano discrete,
+ma solo dalle proprietà della speranza matematica (Proposizioni~3.31,
+3.32 e 3.34, analoghe a quelle del caso discreto). Restano quindi
+valide la disuguaglianza di Chebyshev, la cui dimostrazione vale anche
+per v.a.\ assolutamente continue, e le formule sulla varianza della
+somma di v.a. La covarianza di due v.a.\ resta definita da
+\[
+  \Cov(X, Y) = \E[XY] - \E[X]\, \E[Y],
+\]
+ma la sua espressione in termini delle leggi di $X$ e $Y$ diventa
+\[
+  \Cov(X, Y) = \int xy\, f(x, y) \,\dd x \,\dd y
+  - \int x f_X(x) \,\dd x \int y f_Y(y) \,\dd y,
+\]
+dove $f$ è la densità congiunta di $X$ e $Y$. Per la
+Proposizione~3.34, v.a.\ indipendenti hanno covarianza nulla.
+L'Esercizio~3.14 dà un esempio di v.a.\ non correlate ma non
+indipendenti. Il coefficiente di correlazione resta definito dalla
+(2.39) e ha le stesse proprietà del caso discreto: in particolare
+$-1 \le \rho_{X,Y} \le 1$, perché anche la dimostrazione della
+Proposizione~2.40 resta valida nel caso continuo.
+
+\begin{esempio}{3.35}[momenti delle leggi notevoli]
+\begin{enumerate}[label=\alph*)]
+  \item (Varianza della distribuzione uniforme su $[0, 1]$)
+        \[
+          \E[X^2] = \int_0^1 x^2 \,\dd x = \frac13, \qquad
+          \Var(X) = \E[X^2] - \E[X]^2 = \frac13 - \frac14 = \frac{1}{12}.
+        \]
+  \item (Varianza\pag{109} di una v.a.\ $X \sim N(\mu, \sigma^2)$) Se
+        $X \sim N(0, 1)$, integrando per parti e ricordando che
+        $\E[X] = 0$,
+        \[
+          \Var(X) = \E[X^2] = \frac{1}{\sqrt{2\pi}} \int_{-\infty}^{+\infty} x^2 e^{-x^2/2} \,\dd x = 1.
+        \]
+        Se invece $Y \sim N(\mu, \sigma^2)$, scrivendo $Y = \sigma X + \mu$
+        con $X \sim N(0, 1)$,
+        \[
+          \Var(Y) = \Var(\sigma X + \mu) = \Var(\sigma X) = \sigma^2 \Var(X) = \sigma^2.
+        \]
+        Quindi per una v.a.\ $N(\mu, \sigma^2)$ \emph{il parametro $\mu$
+        è la media e $\sigma^2$ è la varianza}.
+\end{enumerate}
+\end{esempio}
+
+\begin{esempio}{3.35}[continuazione, leggi gamma e momenti della normale]
+\begin{enumerate}[label=\alph*), start=3]
+  \item (Speranza e momenti delle leggi gamma) Se $\beta > 0$ e $X$ ha
+        legge $\Gamma(\alpha, \lambda)$,
+        \begin{align*}
+          \E[X^{\beta}]
+          &= \frac{\lambda^{\alpha}}{\Gamma(\alpha)} \int_0^{+\infty} x^{\beta} x^{\alpha - 1} e^{-\lambda x} \,\dd x
+           = \frac{\lambda^{\alpha}}{\Gamma(\alpha)} \int_0^{+\infty} x^{\beta + \alpha - 1} e^{-\lambda x} \,\dd x \\
+          &= \frac{\lambda^{\alpha}}{\Gamma(\alpha)} \frac{\Gamma(\alpha + \beta)}{\lambda^{\alpha + \beta}}
+             \Bigl\{\frac{\lambda^{\alpha + \beta}}{\Gamma(\alpha + \beta)}
+             \int_0^{+\infty} x^{\beta + \alpha - 1} e^{-\lambda x} \,\dd x\Bigr\}
+           = \frac{\Gamma(\alpha + \beta)}{\lambda^{\beta} \Gamma(\alpha)},
+        \end{align*}
+        perché la quantità fra $\{\ \}$ vale 1, essendo l'integrale di
+        una densità $\Gamma(\alpha + \beta, \lambda)$. Quindi, con la
+        (3.36),
+        \begin{equation}
+          \begin{aligned}
+            \E[X] &= \frac{\Gamma(\alpha + 1)}{\lambda \Gamma(\alpha)} = \frac{\alpha}{\lambda}, \qquad
+            \E[X^2] = \frac{\Gamma(\alpha + 2)}{\lambda^2 \Gamma(\alpha)} = \frac{\alpha(\alpha + 1)}{\lambda^2}, \\
+            \Var(X) &= \E[X^2] - \E[X]^2 = \frac{\alpha}{\lambda^2}.
+          \end{aligned} \tag{3.44}
+        \end{equation}
+        In particolare per $\alpha = 1$ (leggi esponenziali)
+        $\E[X] = \frac{1}{\lambda}$ e $\Var(X) = \frac{1}{\lambda^2}$.
+        Se\pag{110} invece $X \sim \chi^2(n)$, cioè
+        $\Gamma(\frac{n}{2}, \frac12)$, allora $\E[X] = n$ e
+        $\Var(X) = 2n$: la media di una v.a.\ chi quadro è uguale ai
+        gradi di libertà.
+  \item (Momenti di una v.a.\ $X \sim N(0, 1)$) I momenti di ordine
+        dispari sono tutti nulli,
+        \[
+          \E[X^{2k+1}] = \frac{1}{\sqrt{2\pi}} \int_{-\infty}^{+\infty} x^{2k+1} e^{-x^2/2} \,\dd x = 0,
+        \]
+        perché l'integrando è una funzione dispari. Per i momenti di
+        ordine pari conviene ricordare che $X^2$ è una v.a.\
+        $\Gamma(\frac12, \frac12)$: le formule sui momenti delle leggi
+        gamma danno
+        \begin{align*}
+          \E[X^{2k}] = \E[(X^2)^k]
+          &= \frac{2^k \Gamma(k + \frac12)}{\Gamma(\frac12)}
+           = \frac{2^k \Gamma(\frac12)\, \frac12 \cdot \frac32 \cdots (k - \frac12)}{\Gamma(\frac12)}
+           = 1 \cdot 3 \cdots (2k - 1),
+        \end{align*}
+        che si scrive anche
+        $\E[X^{2k}] = \dfrac{(2k)!}{2^k\, k!}$.
+\end{enumerate}
+\end{esempio}
+
+\begin{formula}[Media e varianza delle leggi continue notevoli]
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{lll}
+  Legge & $\E[X]$ & $\Var(X)$ \\ \hline
+  uniforme su $[0, 1]$ & $\frac12$ & $\frac{1}{12}$ \\
+  normale $N(\mu, \sigma^2)$ & $\mu$ & $\sigma^2$ \\
+  gamma $\Gamma(\alpha, \lambda)$ & $\frac{\alpha}{\lambda}$ & $\frac{\alpha}{\lambda^2}$ \\
+  esponenziale $\Gamma(1, \lambda)$ & $\frac{1}{\lambda}$ & $\frac{1}{\lambda^2}$ \\
+  chi quadro $\chi^2(n)$ & $n$ & $2n$
+\end{tabular}
+\end{formula}
+
+\begin{facoltativo}[matrice di covarianza]
+Data una v.a.\ $m$-dimensionale $X$ (continua o discreta) si chiama
+\emph{matrice di covarianza} di $X$ la matrice $m \times m$
+$C = (c_{ij})_{ij}$ di elementi
+\[
+  c_{ij} = \Cov(X_i, X_j).
+\]
+È una matrice simmetrica e, inoltre, semi-definita positiva: per ogni
+vettore $x \in \R^m$ (con $\langle\ ,\ \rangle$ il prodotto scalare)
+\begin{equation}
+  \langle Cx, x \rangle = \sum_{ij} c_{ij} x_i x_j \ge 0. \tag{3.45}
+\end{equation}
+In particolare tutti gli autovalori di $C$ sono non negativi. La (3.45)
+segue da
+\begin{align*}
+  \langle Cx, x \rangle &= \sum_{ij} \Cov(X_i, X_j)\, x_i x_j
+  = \sum_{ij} \E\bigl[x_i (X_i - \E[X_i])\, x_j (X_j - \E[X_j])\bigr] \\
+  &= \E\bigl[\langle x, X - \E[X] \rangle^2\bigr],
+\end{align*}
+che è $\ge 0$ perché è la speranza di una v.a.\ $\ge 0$.
+
+Se\pag{111} $X$ è $m$-dimensionale, $A$ una matrice $p \times m$ e
+$b \in \R^p$, si può considerare la v.a.\ $Y = AX + b$, a valori in
+$\R^p$. La sua matrice di covarianza si ricava da quella di $X$:
+\begin{align*}
+  \Cov(Y_i, Y_j) &= \Cov\Bigl(\sum_{h=1}^{m} a_{ih} X_h, \sum_{k=1}^{m} a_{jk} X_k\Bigr)
+  = \sum_{h,k=1}^{m} a_{ih} a_{jk} \Cov(X_h, X_k) \\
+  &= \sum_{h,k=1}^{m} a_{ih} a_{jk} c_{hk},
+\end{align*}
+che è il termine di posto $ij$ della matrice $A C_X A^*$ ($A^*$ è la
+trasposta di $A$). Quindi la matrice di covarianza di $Y$ è
+$C_Y = A C_X A^*$.
+\end{facoltativo}
+
+% =====================================================================
+\section{Speranza condizionale}
+% =====================================================================
+
+Date due v.a.\ $X$ e $Y$ con densità congiunta $f$, si chiama
+\emph{speranza condizionale} di $X$ dato $Y = y$ la media (se esiste)
+della densità condizionale di $X$ dato $Y = y$. La definizione vale sia
+per densità congiunte continue che discrete o miste. Qui $f$ è
+supposta continua, ma le proprietà che seguono valgono anche negli
+altri due casi.
+
+\begin{formula}[Speranza condizionale]
+\[
+  \bar\E_{X|Y}[X \cond y] = \int x\, \bar f_{X|Y}(x \cond y) \,\dd x,
+\]
+a condizione che l'integrale converga assolutamente. È una funzione di
+$y$, che si indica con $H(y) = \bar\E_{X|Y}[X \cond y]$.
+\end{formula}
+
+Se la densità condizionale $x \mapsto \bar f_{X|Y}(x \cond y)$ ha
+varianza finita,
+\[
+  \int x^2\, \bar f_{X|Y}(x \cond y) \,\dd x
+  - \Bigl(\int x\, \bar f_{X|Y}(x \cond y) \,\dd x\Bigr)^2 \ge 0
+\]
+(a sinistra c'è la varianza di una v.a.\ di densità
+$x \mapsto \bar f_{X|Y}(x \cond y)$), cioè
+\[
+  \int x^2\, \bar f_{X|Y}(x \cond y) \,\dd x
+  \ge \Bigl(\int x\, \bar f_{X|Y}(x \cond y) \,\dd x\Bigr)^2 = H(y)^2.
+\]
+Quindi\pag{112}
+\begin{align*}
+  \E[X^2] &= \int x^2 f_X(x) \,\dd x = \int x^2 \,\dd x \int f(x, y) \,\dd y
+  = \int f_Y(y) \,\dd y \int x^2\, \bar f_{X|Y}(x \cond y) \,\dd x \\
+  &\ge \int H(y)^2 f_Y(y) \,\dd y = \E[H(Y)^2].
+\end{align*}
+Ne segue che, se $X$ ha varianza finita, anche $H(Y)$ ce l'ha. (A rigore
+nei calcoli precedenti si sarebbe dovuto verificare che $H$ è
+abbastanza regolare, nel senso dell'Osservazione~3.6; lo si dà per
+scontato.)
+
+\begin{lemma}{3.36}
+Per ogni funzione $G$ (che soddisfi le condizioni
+dell'Osservazione~3.6) tale che la v.a.\ $G(Y)X$ abbia speranza finita
+si ha
+\[
+  \E[G(Y)\, H(Y)] = \E[G(Y)\, X].
+\]
+\end{lemma}
+
+\begin{proof}
+Anche $G(Y)H(Y)$ ha speranza finita:
+\begin{align*}
+  \E[|G(Y)\, H(Y)|] &= \int |G(y) H(y)|\, f_Y(y) \,\dd y
+  = \int |G(y)|\, f_Y(y) \Bigl|\int x\, \bar f_{X|Y}(x \cond y) \,\dd x\Bigr| \dd y \\
+  &\le \int |G(y)|\, f_Y(y) \,\dd y \int |x|\, \bar f_{X|Y}(x \cond y) \,\dd x \\
+  &= \int |x\, G(y)|\, f(x, y) \,\dd x \,\dd y = \E[|X\, G(Y)|] < +\infty.
+\end{align*}
+Ripetendo il calcolo senza valori assoluti si ha la tesi.
+\end{proof}
+
+\begin{proposizione}{3.37}
+Sia $X$ con varianza finita e $\psi$ una qualunque funzione (che
+soddisfi le condizioni dell'Osservazione~3.6) tale che anche $\psi(Y)$
+abbia varianza finita. Allora
+\[
+  \E\bigl[|\psi(Y) - X|^2\bigr] \ge \E\bigl[|H(Y) - X|^2\bigr].
+\]
+\end{proposizione}
+
+\begin{proof}
+Sia $G(y) = \psi(y) - H(y)$. Per la Proposizione~2.40 (Cauchy-Schwarz)
+applicata alle v.a.\ $\psi(Y) - H(Y)$ e $H(Y) - X$, la
+v.a.\pag{113} $(\psi(Y) - H(Y))(H(Y) - X)$ ha speranza finita e, per il
+Lemma~3.36 applicato alla funzione $G$,
+\[
+  \E\bigl[(\psi(Y) - H(Y))(H(Y) - X)\bigr] = 0.
+\]
+Quindi
+\begin{align*}
+  \E\bigl[|\psi(Y) - X|^2\bigr]
+  &= \E\bigl[|(\psi(Y) - H(Y)) + (H(Y) - X)|^2\bigr] \\
+  &= \E\bigl[|\psi(Y) - H(Y)|^2\bigr]
+     + 2 \underbrace{\E\bigl[(\psi(Y) - H(Y))(H(Y) - X)\bigr]}_{= 0}
+     + \E\bigl[|H(Y) - X|^2\bigr] \\
+  &\ge \E\bigl[|H(Y) - X|^2\bigr]. \qedhere
+\end{align*}
+\end{proof}
+
+La Proposizione~3.37 mostra un significato importante della speranza
+condizionale. Si conosce il valore di $Y$ e si vuole prevedere il valore
+di $X$, che non si può osservare: si cerca cioè una funzione di $Y$ che
+sia ``il più possibile vicina'' a $X$. Poiché $\E[|\psi(Y) - X|^2]$ è
+grande se $\psi(Y)$ prende valori lontani da $X$, questa quantità misura
+la bontà dell'approssimazione di $X$ con $\psi(Y)$: più è piccola,
+migliore è l'approssimazione. In questo senso la Proposizione~3.37 dice
+che $\bar\E_{X|Y}[X \cond y]$ è \emph{la migliore previsione di $X$
+dato $Y = y$}.
+
+\begin{esempio}{3.38}[stima della propensione alla difettosità]
+Si riprenda l'Esempio~3.26 con $\alpha = 2$, $\beta = 1$.
+Un'apparecchiatura ha avuto $k = 5$ arresti in un anno: qual è la
+migliore stima della sua ``propensione alla difettosità'' $X$?
+
+Si deve calcolare la media condizionale di $X$ dato $Y = 5$. La densità
+condizionale di $X$ dato $Y = k$ è
+\[
+  \bar f_{X|Y}(x \cond k) = \frac{g(x, k)}{p_Y(k)}
+  = \frac{(\beta + 1)^{\alpha + k}}{\Gamma(\alpha + k)}\, x^{\alpha + k - 1} e^{-(\beta + 1)x},
+\]
+cioè una densità $\Gamma(\alpha + k, \beta + 1)$, di media
+$\frac{\alpha + k}{\beta + 1}$. Con i valori dati la stima di $X$ è
+$\frac72 = 3{,}5$.
+\end{esempio}
+
+% =====================================================================
+\section{Funzioni caratteristiche}
+% =====================================================================
+
+Le\pag{114} funzioni caratteristiche sono uno strumento che può
+semplificare la soluzione di alcuni problemi dei paragrafi precedenti.
+Hanno molti punti in comune con le funzioni generatrici del \S2.7, e
+viene da chiedersi se la parentela sia solo formale o nasconda un
+legame più profondo\ldots
+
+Serve prima la speranza matematica di una v.a.\ a valori complessi.
+Un'applicazione $Z = Z_1 + i Z_2$ definita su $(\Omega, \A, \P)$ a
+valori complessi è una \emph{v.a.\ complessa} se e solo se $Z_1$ e
+$Z_2$ sono v.a.\ (reali). $Z$ ha speranza matematica finita se ce
+l'hanno $Z_1$ e $Z_2$, e in tal caso
+$\E[Z] = \E[Z_1] + i\,\E[Z_2]$. Indicando con $|\ |$ il modulo
+complesso, si può dimostrare che se la v.a.\ reale $|Z|$ è integrabile
+lo è anche $Z$, e vale la disuguaglianza
+\begin{equation}
+  |\E[Z]| \le \E[|Z|]. \tag{3.46}
+\end{equation}
+
+\begin{formula}[Funzione caratteristica]
+Sia $X$ una v.a.\ $m$-dimensionale. Si chiama \emph{funzione
+caratteristica} di $X$ la funzione $\phi$ definita su $\R^m$ a valori
+complessi
+\begin{equation}
+  \phi(\theta) = \E\bigl[e^{i\langle \theta, X \rangle}\bigr]
+  = \E[\cos\langle \theta, X \rangle] + i\,\E[\sin\langle \theta, X \rangle], \tag{3.47}
+\end{equation}
+dove $\langle\ ,\ \rangle$ è il prodotto scalare di $\R^m$:
+$\langle \theta, x \rangle = x_1\theta_1 + \dots + x_m\theta_m$. Per i
+Teoremi~3.30 e 2.29
+\begin{equation}
+  \phi(\theta) = \int_{\R^m} e^{i\langle \theta, x \rangle} f(x) \,\dd x
+  \qquad\text{oppure}\qquad
+  \phi(\theta) = \sum_{x \in \R^m} e^{i\langle \theta, x \rangle} p(x), \tag{3.48}
+\end{equation}
+a seconda che la legge di $X$ sia data da una densità continua $f$ o
+da una densità discreta $p$.
+\end{formula}
+
+La funzione caratteristica è sempre definita: qualunque sia
+$\theta$, le v.a.\ $\cos\langle \theta, X \rangle$ e
+$\sin\langle \theta, X \rangle$ sono limitate, e anzi per la (3.46)
+\[
+  |\phi(\theta)| = \bigl|\E\bigl[e^{i\langle \theta, X \rangle}\bigr]\bigr|
+  \le \E\bigl[|e^{i\langle \theta, X \rangle}|\bigr] = 1
+\]
+per ogni $\theta \in \R^m$; inoltre è ovvio che $\phi(0) = 1$.
+
+La\pag{115} funzione caratteristica dipende quindi solo dalla legge di
+$X$: v.a.\ con la stessa legge hanno la stessa funzione
+caratteristica, e si può parlare indifferentemente di funzione
+caratteristica di una v.a.\ o di una legge di probabilità. Per la
+prima delle (3.48), $\phi$ è, a meno di una costante, la trasformata di
+Fourier della densità $f$: molte delle proprietà che seguono sono casi
+particolari di proprietà delle trasformate di Fourier.
+
+\subsection{Prime proprietà}
+
+\begin{enumerate}[label=\arabic*.]
+  \item Se $X$ e $Y$ sono indipendenti,
+        \begin{equation}
+          \phi_{X+Y}(\theta) = \phi_X(\theta)\, \phi_Y(\theta). \tag{3.49}
+        \end{equation}
+        Infatti, per l'indipendenza di $e^{i\langle \theta, X \rangle}$ e
+        $e^{i\langle \theta, Y \rangle}$,
+        \[
+          \phi_{X+Y}(\theta) = \E\bigl[e^{i\langle \theta, X+Y \rangle}\bigr]
+          = \E\bigl[e^{i\langle \theta, X \rangle} e^{i\langle \theta, Y \rangle}\bigr]
+          = \E\bigl[e^{i\langle \theta, X \rangle}\bigr]\, \E\bigl[e^{i\langle \theta, Y \rangle}\bigr]
+          = \phi_X(\theta)\, \phi_Y(\theta).
+        \]
+  \item Le funzioni caratteristiche di $X$ e $-X$ sono legate da
+        \begin{equation}
+          \phi_{-X}(\theta) = \E\bigl[e^{-i\langle \theta, X \rangle}\bigr]
+          = \E\bigl[\overline{e^{i\langle \theta, X \rangle}}\bigr]
+          = \overline{\phi_X(\theta)}. \tag{3.50}
+        \end{equation}
+        Quindi se $X$ è \emph{simmetrica} ($X$ e $-X$ hanno la stessa
+        legge), $\phi_X$ è a valori reali.
+  \item Siano $b \in \R^k$ e $A$ una matrice $k \times m$; allora
+        $Y = AX + b$ è una v.a.\ a valori in $\R^k$ e per
+        $\theta \in \R^k$
+        \begin{equation}
+          \phi_Y(\theta) = \E\bigl[e^{i\langle \theta, AX + b \rangle}\bigr]
+          = e^{i\langle \theta, b \rangle}\, \E\bigl[e^{i\langle A^*\theta, X \rangle}\bigr]
+          = \phi_X(A^*\theta)\, e^{i\langle \theta, b \rangle}, \tag{3.51}
+        \end{equation}
+        dove $A^*$ è la trasposta di $A$.
+\end{enumerate}
+
+\begin{esempio}{3.39}[funzioni caratteristiche delle leggi notevoli]
+Qui $m = 1$: si scrive $\theta X$ invece di $\langle \theta, X \rangle$
+e $\phi$ è una funzione su $\R$. Si usa una delle (3.48) a seconda che
+$X$ sia discreta o assolutamente continua.
+\begin{enumerate}[label=\alph*)]
+  \item (Binomiale $B(n, p)$) Per la formula del binomio
+        \[
+          \phi(\theta) = \sum_{k=0}^{n} \binom{n}{k} p^k (1 - p)^{n-k} e^{i\theta k}
+          = \sum_{k=0}^{n} \binom{n}{k} (p e^{i\theta})^k (1 - p)^{n-k}
+          = (1 - p + p e^{i\theta})^n.
+        \]
+  \item (Geometrica)\pag{116}
+        \[
+          \phi(\theta) = \sum_{k=0}^{\infty} p (1 - p)^k e^{i\theta k}
+          = \sum_{k=0}^{\infty} p \bigl((1 - p) e^{i\theta}\bigr)^k
+          = \frac{p}{1 - (1 - p) e^{i\theta}}.
+        \]
+\end{enumerate}
+\end{esempio}
+
+\begin{esempio}{3.39}[continuazione]
+\begin{enumerate}[label=\alph*), start=3]
+  \item (Poisson)
+        \[
+          \phi(\theta) = e^{-\lambda} \sum_{k=0}^{\infty} \frac{\lambda^k}{k!} e^{i\theta k}
+          = e^{-\lambda} \sum_{k=0}^{\infty} \frac{(\lambda e^{i\theta})^k}{k!}
+          = e^{-\lambda} e^{\lambda e^{i\theta}} = e^{\lambda(e^{i\theta} - 1)}.
+        \]
+  \item (Esponenziale)
+        \begin{align*}
+          \phi(\theta) &= \lambda \int_0^{+\infty} e^{-\lambda x} e^{i\theta x} \,\dd x
+          = \lambda \int_0^{+\infty} e^{x(i\theta - \lambda)} \,\dd x
+          = \frac{\lambda}{i\theta - \lambda} e^{x(i\theta - \lambda)} \Big|_0^{+\infty} \\
+          &= \frac{\lambda}{i\theta - \lambda} \Bigl(\lim_{x \to +\infty} e^{x(i\theta - \lambda)} - 1\Bigr).
+        \end{align*}
+        Il numero complesso $e^{x(i\theta - \lambda)}$ ha modulo
+        $|e^{x(i\theta - \lambda)}| = e^{-\lambda x}$, che tende a 0 per
+        $x \to +\infty$; quindi il limite è 0 e
+        \[
+          \phi(\theta) = \frac{\lambda}{\lambda - i\theta}.
+        \]
+\end{enumerate}
+\end{esempio}
+
+\subsection{Regolarità e momenti}
+
+\begin{enumerate}[label=\arabic*., start=4]
+  \item Sia per ora $m = 1$. Per ogni $\omega \in \Omega$ fissato, la
+        funzione $\theta \mapsto e^{i\theta X(\omega)}$ è continua: se ne
+        può dedurre che lo è anche $\theta \mapsto \phi(\theta) = \E[e^{i\theta X}]$?
+        La funzione $\theta \mapsto e^{i\theta X(\omega)}$ è anzi
+        infinite volte derivabile, con
+        \[
+          \frac{\dd}{\dd\theta} e^{i\theta X(\omega)} = i X(\omega)\, e^{i\theta X(\omega)},
+          \qquad
+          \frac{\dd^k}{\dd\theta^k} e^{i\theta X(\omega)} = (i X(\omega))^k e^{i\theta X(\omega)}.
+        \]
+        Se si potesse scambiare la derivata con la speranza matematica
+        si avrebbe
+        \begin{equation}
+          \frac{\dd\phi}{\dd\theta}(\theta) = \frac{\dd}{\dd\theta} \E[e^{i\theta X}]
+          = \E\Bigl[\frac{\dd}{\dd\theta} e^{i\theta X}\Bigr] = \E[i X e^{i\theta X}],
+          \quad \ldots, \quad
+          \frac{\dd^k\phi}{\dd\theta^k}(\theta) = \E[(iX)^k e^{i\theta X}]. \tag{3.52}
+        \end{equation}
+        Il teorema seguente dice quando lo si può fare.
+\end{enumerate}
+
+\begin{proposizione}{3.40}
+$\phi_X$\pag{117} è una funzione continua, qualunque sia $X$. Se $X$
+ha momento di ordine $k$ finito, allora $\phi_X$ è $k$ volte
+derivabile e valgono le (3.52). Viceversa, se $\phi_X$ è $k$ volte
+derivabile e $k$ è pari, allora $X$ ha momento di ordine $k$ finito e
+(quindi) valgono le (3.52).
+\end{proposizione}
+
+\begin{formula}[Momenti dalle derivate nell'origine]
+Le (3.52) per $\theta = 0$ danno
+\begin{equation}
+  \phi^{(k)}(0) = i^k\, \E[X^k]. \tag{3.53}
+\end{equation}
+\end{formula}
+
+La (3.53) è molto utile: i momenti di $X$ si calcolano semplicemente
+derivando $\phi$ nell'origine. Attenzione però: $\phi$ può essere
+derivabile senza che $X$ abbia speranza finita. Se invece $\phi$ è
+\emph{due} volte derivabile, per la Proposizione~3.40 (2 è pari) $X$ ha
+momento di ordine 2 finito, e quindi anche speranza finita
+(Proposizione~2.37).
+
+\begin{facoltativo}[derivate della funzione caratteristica in $\R^m$]
+Ragionamenti simili, solo più complicati da scrivere, danno risultati
+analoghi per le probabilità su $\R^m$. Se
+$\alpha = (\alpha_1, \dots, \alpha_m)$ è un multiindice e
+$x \in \R^m$, si pone
+\[
+  |\alpha| = \alpha_1 + \dots + \alpha_m, \qquad
+  x^{\alpha} = x_1^{\alpha_1} \cdots x_m^{\alpha_m}, \qquad
+  \frac{\partial^{\alpha}}{\partial\theta^{\alpha}}
+  = \frac{\partial^{|\alpha|}}{\partial\theta_1^{\alpha_1} \cdots \partial\theta_m^{\alpha_m}}.
+\]
+Allora, se $\E[|X|^{|\alpha|}] < +\infty$, $\phi_X$ è $|\alpha|$ volte
+derivabile e
+\[
+  \frac{\partial^{\alpha}}{\partial\theta^{\alpha}} \phi_X(\theta)
+  = \E\bigl[(iX)^{\alpha} e^{i\langle \theta, X \rangle}\bigr].
+\]
+In particolare
+\[
+  \frac{\partial}{\partial\theta_h} \phi_X(0) = i\,\E[X_h], \qquad
+  \frac{\partial^2}{\partial\theta_h \partial\theta_k} \phi_X(0) = -\E[X_h X_k]:
+\]
+il gradiente di $\phi$ nell'origine è un vettore le cui componenti
+sono $i$ volte le medie delle componenti di $X$ e, se $X$ è centrata,
+l'hessiano di $\phi$ nell'origine è la matrice di covarianza cambiata
+di segno.
+\end{facoltativo}
+
+\begin{esempio}{3.41}[funzione caratteristica di una legge normale]
+Se $X \sim N(0, 1)$ la sua funzione caratteristica è
+\begin{equation}
+  \phi(\theta) = \frac{1}{\sqrt{2\pi}} \int_{-\infty}^{+\infty} e^{i\theta x} e^{-x^2/2} \,\dd x. \tag{3.54}
+\end{equation}
+Questo\pag{118} integrale si calcola in molti modi (ma è inutile
+cercare una primitiva\ldots); il metodo seguente serve anche per altre
+funzioni caratteristiche. Poiché $X$ ha varianza finita si può
+applicare la (3.52):
+\[
+  \phi'(\theta) = \E[i X e^{i\theta X}]
+  = \frac{1}{\sqrt{2\pi}} \int_{-\infty}^{+\infty} i x e^{i\theta x} e^{-x^2/2} \,\dd x,
+\]
+e integrando per parti
+\[
+  \phi'(\theta) = \underbrace{-\frac{1}{\sqrt{2\pi}}\, i e^{i\theta x} e^{-x^2/2} \Big|_{-\infty}^{+\infty}}_{= 0}
+  + \frac{1}{\sqrt{2\pi}} \int_{-\infty}^{+\infty} i \cdot i\theta\, e^{i\theta x} e^{-x^2/2} \,\dd x
+  = -\theta \phi(\theta).
+\]
+Quindi $\phi$ risolve l'equazione differenziale lineare
+\[
+  \phi'(\theta) = -\theta \phi(\theta),
+\]
+la cui soluzione è $\phi(\theta) = c\, e^{-\theta^2/2}$. Poiché
+$\phi(0) = 1$, $c = 1$ e
+\[
+  \phi(\theta) = e^{-\theta^2/2}.
+\]
+Se invece $Y \sim N(\mu, \sigma^2)$, si scrive $Y = \sigma X + \mu$ e
+per la proprietà 3
+\[
+  \phi_Y(\theta) = \phi_X(\sigma\theta)\, e^{i\theta\mu}
+  = e^{-\sigma^2\theta^2/2}\, e^{i\theta\mu}.
+\]
+\end{esempio}
+
+\begin{correzione}[Esempio 3.41, p.~118]
+Il libro scrive che $\phi$ risolve l'equazione $\phi'(\theta) = \theta\phi(\theta)$,
+mentre il calcolo appena fatto dà $\phi'(\theta) = -\theta\phi(\theta)$.
+Il segno meno è necessario: la soluzione dell'equazione del libro
+sarebbe $c\, e^{\theta^2/2}$, che non è limitata, mentre il libro (e
+qui) ottiene correttamente $e^{-\theta^2/2}$.
+\end{correzione}
+
+\subsection{Unicità e formula d'inversione}
+
+\begin{enumerate}[label=\arabic*., start=5]
+  \item La proprietà fondamentale delle funzioni caratteristiche è la
+        seguente.
+\end{enumerate}
+
+\begin{teorema}{3.42}
+Se $X$ e $Y$ hanno la stessa funzione caratteristica, allora hanno la
+stessa legge.
+\end{teorema}
+
+Se ne tralascia la dimostrazione; il teorema spiega il nome di funzione
+caratteristica. Non è però costruttivo: dice che $\phi_X$ individua la
+legge di $X$, ma non dà un modo pratico per ricavarne, per esempio, la
+f.r.\ o la densità. Si vedrà fra poco un teorema d'inversione
+concreto (anche se in pratica poco usato). Il Teorema~3.42 è però già
+molto utile, come mostra l'esempio seguente.
+
+\begin{esempio}{3.43}[somma di normali indipendenti]
+Siano $X$ e $Y$ indipendenti di leggi $N(\mu, \sigma^2)$ e
+$N(\nu, \tau^2)$. Qual è la legge di $X + Y$?
+
+Basta osservare che
+\[
+  \phi_{X+Y}(\theta) = \phi_X(\theta)\, \phi_Y(\theta)
+  = e^{i\mu\theta} e^{-\sigma^2\theta^2/2}\, e^{i\nu\theta} e^{-\tau^2\theta^2/2}
+  = e^{i(\mu + \nu)\theta} e^{-(\sigma^2 + \tau^2)\theta^2/2},
+\]
+e\pag{119} quindi $X + Y \sim N(\mu + \nu, \sigma^2 + \tau^2)$. Lo
+stesso risultato si poteva ottenere con la Proposizione~3.20, ma il
+calcolo dell'integrale, pur elementare, è più lungo.
+\end{esempio}
+
+\begin{formula}[Funzioni caratteristiche delle leggi notevoli]
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{ll@{\qquad}ll}
+  binomiale $B(n, p)$ & $(1 - p + p e^{i\theta})^n$ &
+  esponenziale $\Gamma(1, \lambda)$ & $\dfrac{\lambda}{\lambda - i\theta}$ \\
+  geometrica & $\dfrac{p}{1 - (1 - p) e^{i\theta}}$ &
+  normale $N(\mu, \sigma^2)$ & $e^{i\mu\theta} e^{-\sigma^2\theta^2/2}$ \\
+  Poisson & $e^{\lambda(e^{i\theta} - 1)}$ & &
+\end{tabular}
+
+\smallskip
+Somme di v.a.\ indipendenti normali sono normali: medie e varianze si
+sommano.
+\end{formula}
+
+Il teorema seguente permette talvolta di calcolare la densità di $X$ a
+partire da $\phi_X$.
+
+\begin{teorema}{3.44}[d'inversione]
+Se $\phi_X$ è integrabile, allora $X$ è assolutamente continua e ha
+densità
+\begin{equation}
+  f(x) = \frac{1}{2\pi} \int_{-\infty}^{+\infty} e^{-i\theta x} \phi_X(\theta) \,\dd\theta. \tag{3.55}
+\end{equation}
+\end{teorema}
+
+\subsection{Marginali e indipendenza}
+
+\begin{enumerate}[label=\arabic*., start=6]
+  \item Sia $X = (X_1, \dots, X_m)$ una v.a.\ $m$-dimensionale e
+        $\phi_X$ la sua funzione caratteristica. È facile calcolare la
+        funzione caratteristica $\phi_{X_h}$ della $h$-esima marginale:
+        $\phi_X$ è definita su $\R^m$, mentre $\phi_{X_h}$ è una
+        funzione di variabile reale, e
+        \begin{equation}
+          \phi_{X_h}(\theta) = \E\bigl[e^{i\theta X_h}\bigr]
+          = \E\bigl[e^{i\langle \tilde\theta, X \rangle}\bigr] = \phi_X(\tilde\theta), \tag{3.56}
+        \end{equation}
+        dove $\tilde\theta = (0, \dots, 0, \theta, 0, \dots, 0)$ è il
+        vettore di $\R^m$ con tutte le componenti nulle tranne la
+        $h$-esima, che vale $\theta$.
+  \item Le funzioni caratteristiche danno anche un criterio
+        d'indipendenza. Se $X$ e $Y$ sono indipendenti e $Z = (X, Y)$
+        è la v.a.\ bidimensionale di componenti $X$ e $Y$, posto
+        $\theta = (\theta_1, \theta_2)$ si ha
+        \begin{equation}
+          \phi_Z(\theta) = \E\bigl[e^{i\langle \theta, Z \rangle}\bigr]
+          = \E\bigl[e^{i\theta_1 X} e^{i\theta_2 Y}\bigr]
+          = \E\bigl[e^{i\theta_1 X}\bigr]\, \E\bigl[e^{i\theta_2 Y}\bigr]
+          = \phi_X(\theta_1)\, \phi_Y(\theta_2). \tag{3.57}
+        \end{equation}
+        Viceversa, se vale la (3.57), $X$ e $Y$ sono indipendenti.
+        Siano infatti $V$, $W$ indipendenti con $V$ della stessa legge
+        di $X$ e $W$ della stessa legge di $Y$. Le v.a.\
+        bidimensionali $(X, Y)$ e $(V, W)$ hanno la stessa funzione
+        caratteristica $\phi_X(\theta_1)\phi_Y(\theta_2)$, quindi, per il
+        Teorema~3.42, la stessa legge: $X$ e $Y$ sono indipendenti
+        perché hanno la stessa legge congiunta di una coppia di v.a.\
+        indipendenti.
+\end{enumerate}
+
+\begin{facoltativo}[il criterio d'indipendenza per v.a.\ in $\R^{d_i}$]
+Lo stesso ragionamento vale nel caso più generale seguente. Siano
+$X_1, \dots, X_m$ v.a.\ a valori in $\R^{d_1}, \dots, \R^{d_m}$ e, per
+$\theta_1 \in \R^{d_1}, \dots, \theta_m \in \R^{d_m}$, sia
+$\theta = (\theta_1, \dots, \theta_m)$ il vettore di dimensione
+$d = d_1 + \dots + d_m$ ottenuto giustapponendo
+$\theta_1, \dots, \theta_m$.\pag{120} Allora vale il teorema seguente.
+
+\begin{teorema}{3.45}
+Le v.a.\ $X_1, \dots, X_m$ sono indipendenti se e solo se
+\[
+  \phi_X(\theta) = \phi_{X_1}(\theta_1) \cdots \phi_{X_m}(\theta_m)
+\]
+per ogni $\theta_1 \in \R^{d_1}, \dots, \theta_m \in \R^{d_m}$, dove
+$X = (X_1, \dots, X_m)$.
+\end{teorema}
+\end{facoltativo}
+
+% =====================================================================
+\section{Generatori aleatori, simulazione}
+% =====================================================================
+
+Si è considerato più volte il problema di calcolare la legge di una
+v.a.\ $\phi(X)$, con $X$ di legge nota. Ora il problema è in un certo
+senso l'inverso: data una v.a.\ $X$ uniforme su $[0, 1]$ e una densità
+di probabilità (discreta o continua) $f$, trovare un'applicazione
+$\phi$ tale che $\phi(X)$ abbia densità $f$.
+
+Nei problemi di simulazione si chiede talvolta a un calcolatore di
+produrre numeri a caso con una legge assegnata. Esistono programmi
+(la cui struttura qui non interessa) che producono successioni di
+numeri a caso indipendenti e uniformi su $[0, 1]$. Numeri a caso con
+legge assegnata si ottengono allora costruendo una $\phi$ tale che, se
+$X$ è uniforme su $[0, 1]$, $\phi(X)$ abbia la legge voluta.
+
+Sia la legge voluta data da una densità $f$, nulla fuori da un
+intervallo $]a, b[$ e strettamente positiva in $]a, b[$. La sua f.r.\
+$F$ è allora strettamente crescente, quindi invertibile da $]a, b[$ in
+$]0, 1[$, e la scelta giusta è $\phi = F^{-1}$. Infatti la f.r.\ di
+$X$, uniforme su $[0, 1]$, è
+\[
+  F_X(x) =
+  \begin{cases}
+    0 & \text{se } x \le 0 \\
+    x & \text{se } 0 < x < 1 \\
+    1 & \text{se } 1 \le x,
+  \end{cases}
+\]
+e poiché $0 \le F(t) \le 1$,
+\[
+  \P\{F^{-1}(X) \le t\} = \P\{X \le F(t)\} = F_X(F(t)) = F(t):
+\]
+$F^{-1}(X)$ ha proprio $F$ come f.r.
+
+\begin{formula}[Simulazione con l'inversa della f.r.]
+Se $X$ è uniforme su $[0, 1]$ e $F$ è una f.r.\ invertibile, $F^{-1}(X)$
+ha f.r.\ $F$.
+\end{formula}
+
+\begin{esempio}{3.46}[simulare una legge esponenziale]
+Si simuli una legge esponenziale di parametro $\lambda$, di f.r.
+\[
+  F(t) =
+  \begin{cases}
+    0 & \text{se } t < 0 \\
+    1 - e^{-\lambda t} & \text{se } t \ge 0.
+  \end{cases}
+\]
+$F$\pag{121} è invertibile su $\R^+$ e
+$F^{-1}(x) = -\frac{1}{\lambda} \log(1 - x)$. Quindi, se $X$ è uniforme
+su $[0, 1]$, $-\frac{1}{\lambda} \log(1 - X)$ è esponenziale di
+parametro $\lambda$.
+\end{esempio}
+
+Questo metodo è però poco efficace quando $F^{-1}$ non ha
+un'espressione analitica esplicita, come per le leggi normali, binomiali
+e di Poisson, oppure quando si vuole simulare una probabilità su
+$\R^n$. In alcuni casi (per esempio per $N(0, 1)$) si possono usare le
+tavole della f.r.\ per approssimare $F^{-1}$, ma è una procedura pesante
+da inserire in un programma. Gli esempi seguenti mostrano altri
+approcci.
+
+\begin{esempio}{3.47}[simulare un dado]
+Si simuli un numero aleatorio uniforme su $\{1, 2, 3, 4, 5, 6\}$. Se
+$X$ è uniforme su $[0, 1]$, la v.a.\ $Y$ definita da
+\[
+  Y = i \quad \text{se } \frac{i - 1}{6} \le X < \frac{i}{6}
+\]
+ha la legge voluta. Si può anche scrivere $Y = \phi(X)$ con
+$\phi(x) = \lfloor 6x \rfloor + 1$ ($\lfloor\ \rfloor$ è la parte
+intera).
+\end{esempio}
+
+\begin{esempio}{3.48}[legge binomiale]
+Dati numeri casuali $X_1, X_2, \dots$ indipendenti e uniformi su
+$[0, 1]$, si pone $Z_i = 1$ se $X_i \le p$ e $Z_i = 0$ se
+$p < X_i \le 1$. Le $Z_1, \dots, Z_n$ sono $B(1, p)$ e indipendenti,
+perché funzioni di v.a.\ indipendenti. Quindi
+$Z_1 + \dots + Z_n \sim B(n, p)$.
+\end{esempio}
+
+\begin{esempio}{3.49}[legge geometrica]
+Con le notazioni dell'esempio precedente, se
+\[
+  W = \inf\{n : Z_1 + \dots + Z_n = 1\},
+\]
+allora $W - 1$ è una v.a.\ geometrica di parametro $p$ ($W$ è l'istante
+di primo successo nello schema di Bernoulli $Z_1, Z_2, \dots$).
+\end{esempio}
+
+\begin{esempio}{3.50}[distribuzione uniforme sul cerchio]
+Se $X_1$, $X_2$ sono uniformi su $[0, 1]$ e indipendenti, si usa
+l'algoritmo seguente.
+\begin{enumerate}[label=\arabic*.]
+  \item Si calcolano $Y_1 = 2X_1 - 1$, $Y_2 = 2X_2 - 1$: $(Y_1, Y_2)$
+        è uniforme sul quadrato $[-1, 1] \times [-1, 1]$.
+  \item Si verifica se il punto $(Y_1, Y_2)$ sta nel cerchio
+        $\{x^2 + y^2 \le 1\}$, calcolando $W = Y_1^2 + Y_2^2$: se
+        $W \le 1$ si pone $(Z_1, Z_2) = (Y_1, Y_2)$, altrimenti si torna
+        al punto 1 con due nuovi $X_1$, $X_2$.
+\end{enumerate}
+È facile convincersi che $(Z_1, Z_2)$ è uniforme sul cerchio
+$\{x^2 + y^2 \le 1\}$. (Esercizio: quante iterazioni servono in media
+per ottenere $W \le 1$?)
+\end{esempio}
+
+\begin{approfondimento}[quante iterazioni in media]
+Ogni tentativo dà un punto uniforme sul quadrato $[-1, 1]^2$, di area
+4, ed è accettato se il punto cade nel cerchio, di area $\pi$: la
+probabilità di successo è $p = \frac{\pi}{4} \approx 0{,}785$, e i
+tentativi sono indipendenti. Il numero $N$ di iterazioni è l'istante di
+primo successo, cioè $N - 1$ è geometrica di parametro $p$, quindi
+(Esempio~2.49)
+\[
+  \E[N] = 1 + \frac{1 - p}{p} = \frac{1}{p} = \frac{4}{\pi} \approx 1{,}27.
+\]
+\end{approfondimento}
+
+\begin{esempio}{3.51}[leggi normali]
+Basta\pag{122} saper simulare una legge $N(0, 1)$: da essa si ottengono
+facilmente tutte le altre leggi normali. Nell'esempio precedente si è
+visto come simulare una v.a.\ $Z$ uniforme sul cerchio. Per
+l'Esempio~3.23 la v.a.
+\[
+  W = Z \sqrt{\frac{-2 \log |Z|^2}{|Z|^2}}
+\]
+ha densità
+\[
+  f(x, y) = \frac{1}{2\pi} e^{-(x^2 + y^2)/2}
+  = \frac{1}{\sqrt{2\pi}} e^{-x^2/2}\, \frac{1}{\sqrt{2\pi}} e^{-y^2/2}.
+\]
+Confrontando con la (3.16), le componenti $W_1$, $W_2$ di $W$ hanno
+entrambe legge $N(0, 1)$, e anzi sono indipendenti.
+\end{esempio}
+
+% =====================================================================
+\section{Leggi normali multivariate}
+% =====================================================================
+
+Siano $X_1, \dots, X_m$ v.a.\ indipendenti tutte di legge $N(0, 1)$:
+il vettore $X = (X_1, \dots, X_m)$ ha densità
+\[
+  f(x) = \frac{1}{\sqrt{2\pi}} e^{-x_1^2/2} \cdots \frac{1}{\sqrt{2\pi}} e^{-x_m^2/2}
+  = \frac{1}{(2\pi)^{m/2}} e^{-|x|^2/2},
+\]
+e per la (3.57)
+\[
+  \phi_X(\theta) = e^{-\theta_1^2/2} \cdots e^{-\theta_m^2/2} = e^{-|\theta|^2/2}.
+\]
+Se $A$ è una matrice $m \times m$ e $z \in \R^m$, posto $Y = AX + z$,
+per la (3.51)
+\begin{align*}
+  \phi_Y(\theta) &= e^{i\langle \theta, z \rangle} \phi_X(A^*\theta)
+  = e^{i\langle \theta, z \rangle} \exp\Bigl(-\frac{|A^*\theta|^2}{2}\Bigr) \\
+  &= e^{i\langle \theta, z \rangle} \exp\Bigl(-\frac12 \langle A^*\theta, A^*\theta \rangle\Bigr)
+  = e^{i\langle \theta, z \rangle} \exp\Bigl(-\frac12 \langle AA^*\theta, \theta \rangle\Bigr).
+\end{align*}
+La matrice $AA^*$ è simmetrica e semi-definita positiva, perché
+$\langle AA^*\theta, \theta \rangle = \langle A^*\theta, A^*\theta \rangle = |A^*\theta|^2 \ge 0$.
+Anzi $AA^*$ è la matrice di covarianza $C_Y$ di $Y$: come visto alla
+fine del \S3.7, $C_Y = A C_X A^*$, e qui $C_X$ è la matrice identica
+$I$.
+
+\begin{defprop}{3.52}
+Dati\pag{123} un vettore $z \in \R^m$ e una matrice $C$ $m \times m$
+simmetrica e semi-definita positiva, esiste sempre una v.a.\
+$m$-dimensionale $X$ con funzione caratteristica
+\[
+  \phi_X(\theta) = e^{i\langle \theta, z \rangle} \exp\Bigl(-\frac12 \langle C\theta, \theta \rangle\Bigr).
+\]
+Una tale $X$ si dice $N(z, C)$ (\emph{normale di media $z$ e matrice di
+covarianza $C$}).
+\end{defprop}
+
+\begin{proof}
+Per il calcolo appena fatto basta mostrare che esiste una matrice $A$
+tale che $AA^* = C$. Per un classico risultato di algebra una tale
+matrice esiste sempre (se $C$ è simmetrica e semi-definita positiva), e
+anzi si può scegliere simmetrica, cioè con $A^2 = C$ (si dice allora
+che $A$ è la \emph{radice quadrata} di $C$). Se $C$ è diagonale,
+\[
+  C = \begin{pmatrix} \lambda_1 & & 0 \\ & \ddots & \\ 0 & & \lambda_m \end{pmatrix},
+\]
+poiché $C$ è semi-definita positiva gli autovalori $\lambda_i$ sono
+tutti $\ge 0$, e basta porre
+\[
+  A = \begin{pmatrix} \sqrt{\lambda_1} & & 0 \\ & \ddots & \\ 0 & & \sqrt{\lambda_m} \end{pmatrix}.
+\]
+Altrimenti esiste comunque una matrice ortogonale $O$ tale che
+$OCO^{-1}$ sia diagonale. $OCO^{-1}$ è ancora semi-definita positiva,
+e se $B$ è tale che $B^2 = OCO^{-1}$ si pone $A = O^{-1}BO$: $A$ è
+simmetrica (perché $O^{-1} = O^*$) ed è la matrice cercata, perché
+\[
+  A^2 = O^{-1}BO \cdot O^{-1}BO = O^{-1}B^2O = C. \qedhere
+\]
+\end{proof}
+
+Le leggi $N(z, C)$ si chiamano \emph{leggi normali} (o
+\emph{gaussiane}) \emph{multivariate}.
+
+Se $C$ è invertibile, la legge $N(z, C)$ ha densità. In questo caso
+anche la radice quadrata $A$ di $C$ è invertibile e, se
+$Y \sim N(z, C)$, $Y$ è della forma $AX + z$ con $X \sim N(0, I)$;
+quindi $Y$ ha densità
+\[
+  g(y) = \frac{1}{|\det A|} f\bigl(A^{-1}(y - z)\bigr)
+  = \frac{1}{(2\pi)^{m/2} \sqrt{\det C}}
+    \exp\Bigl(-\frac12 \langle C^{-1}(y - z), y - z \rangle\Bigr)
+\]
+per\pag{124} l'Esempio~3.22.
+
+\begin{formula}[Densità della legge $N(z, C)$, $C$ invertibile]
+\[
+  g(y) = \frac{1}{(2\pi)^{m/2} \sqrt{\det C}}
+  \exp\Bigl(-\frac12 \langle C^{-1}(y - z), y - z \rangle\Bigr).
+\]
+\end{formula}
+
+Siano $X \sim N(z, C)$, $A$ una matrice $p \times m$ e $b \in \R^p$.
+La v.a.\ $Y = AX + b$, a valori in $\R^p$, ha funzione caratteristica,
+per la (3.51),
+\begin{equation}
+  \begin{aligned}
+    \phi_Y(\theta) = e^{i\langle \theta, b \rangle} \phi_X(A^*\theta)
+    &= e^{i\langle \theta, b \rangle} e^{i\langle A^*\theta, z \rangle}
+       \exp\Bigl(-\frac12 \langle CA^*\theta, A^*\theta \rangle\Bigr) \\
+    &= e^{i\langle \theta, b + Az \rangle}
+       \exp\Bigl(-\frac12 \langle ACA^*\theta, \theta \rangle\Bigr),
+  \end{aligned} \tag{3.58}
+\end{equation}
+quindi $Y \sim N(b + Az, ACA^*)$: \emph{le trasformazioni affini
+trasformano leggi normali in leggi normali}. In particolare, se
+$X \sim N(0, I)$ e $O$ è una matrice ortogonale, $OIO^* = OO^* = I$ e
+$OX$ è ancora $N(0, I)$: le leggi $N(0, I)$ sono invarianti per
+trasformazioni ortogonali.
+
+\subsection{Marginali e indipendenza}
+
+Se $X = (X_1, \dots, X_m) \sim N(z, C)$, la legge di $X_h$ si ricava
+dalla (3.56):
+\[
+  \phi_{X_h}(\theta) = \phi_X(\tilde\theta)
+  = e^{i\langle z, \tilde\theta \rangle} \exp\Bigl(-\frac12 \langle C\tilde\theta, \tilde\theta \rangle\Bigr)
+  = e^{i z_h \theta} \exp\Bigl(-\frac{c_{hh}\theta^2}{2}\Bigr),
+\]
+dove $\tilde\theta = (0, \dots, 0, \theta, 0, \dots, 0)$ e $c_{hh}$ è
+l'elemento di posto $hh$ di $C$. Quindi $X_h \sim N(z_h, c_{hh})$.
+
+Sia $X \sim N(z, C)$ con $C$ diagonale, di elementi diagonali
+$\lambda_h$. Allora
+\begin{align*}
+  \phi_X(\theta)
+  &= e^{i\langle \theta, z \rangle} \exp\Bigl(-\frac12 \langle C\theta, \theta \rangle\Bigr)
+   = e^{i\langle \theta, z \rangle} \exp\Bigl(-\frac12 \sum_{h=1}^{m} \lambda_h \theta_h^2\Bigr) \\
+  &= e^{i\theta_1 z_1} \exp\Bigl(-\frac12 \lambda_1 \theta_1^2\Bigr) \cdots
+     e^{i\theta_m z_m} \exp\Bigl(-\frac12 \lambda_m \theta_m^2\Bigr)
+   = \phi_{X_1}(\theta_1) \cdots \phi_{X_m}(\theta_m),
+\end{align*}
+e per il Teorema~3.45 le v.a.\ $X_1, \dots, X_m$ sono indipendenti.
+
+\begin{correzione}[p.~124]
+Nell'ultimo fattore del prodotto il libro scrive
+$\exp(-\frac12 \lambda_1 \theta_m^2)$ invece di
+$\exp(-\frac12 \lambda_m \theta_m^2)$, e cita il criterio
+d'indipendenza come ``Proposizione~3.45'' invece che Teorema~3.45.
+\end{correzione}
+
+Poiché $C$ è la matrice di covarianza di $X$, si è dimostrata una
+proprietà importante delle leggi normali.
+
+\begin{formula}[Normali non correlate]
+\emph{V.a.\ non correlate sono indipendenti se la loro distribuzione
+congiunta è normale.}
+\end{formula}
+
+Attenzione però: le v.a.\ $X_1, \dots, X_m$ possono avere ciascuna
+distribuzione\pag{125} normale senza che la distribuzione congiunta
+sia normale multivariata (si veda l'Esercizio~3.14).
+
+Lo stesso ragionamento dà un risultato più generale, che servirà nel
+capitolo sulla Statistica. Siano $X$, $Y$ v.a.\ a valori in $\R^n$ e
+$\R^m$ tali che $(X, Y)$ (a valori in $\R^k$, $k = n + m$) abbia
+distribuzione normale. Se per ogni $1 \le i \le n$ e $1 \le j \le m$
+\begin{equation}
+  \Cov(X_i, Y_j) = 0, \tag{3.59}
+\end{equation}
+allora $X$ e $Y$ sono indipendenti. Infatti la (3.59) equivale a dire
+che la matrice di covarianza $C$ di $(X, Y)$ è diagonale a blocchi,
+\[
+  C = \begin{pmatrix} C_X & 0 \\ 0 & C_Y \end{pmatrix},
+\]
+quindi, se $\theta_1 \in \R^n$, $\theta_2 \in \R^m$,
+$\theta = (\theta_1, \theta_2) \in \R^k$,
+\[
+  \exp\Bigl(-\frac12 \langle C\theta, \theta \rangle\Bigr)
+  = \exp\Bigl(-\frac12 \langle C_X\theta_1, \theta_1 \rangle\Bigr)
+    \exp\Bigl(-\frac12 \langle C_Y\theta_2, \theta_2 \rangle\Bigr),
+\]
+cioè $\phi_{(X,Y)}(\theta) = \phi_X(\theta_1)\, \phi_Y(\theta_2)$, e $X$
+e $Y$ sono indipendenti per il Teorema~3.45.
+
+\subsection{Leggi condizionali}
+
+Si calcolano ora le leggi condizionali di una v.a.\ $(X, Y)$ normale
+multivariata. Si potrebbe usare la definizione di densità condizionale,
+ma i passaggi sono laboriosi; ecco un metodo alternativo.
+
+Per ogni $a \in \R$ la v.a.\ $(X - aY, Y)$ ha legge congiunta normale
+(è una funzione lineare della v.a.\ normale $(X, Y)$). Si sceglie $a$
+in modo che $X - aY$ e $Y$ siano non correlate, e quindi indipendenti:
+\[
+  0 = \Cov(X - aY, Y) = \Cov(X, Y) - a \Var(Y),
+  \qquad\text{cioè}\qquad
+  a = \frac{\Cov(X, Y)}{\Var(Y)}.
+\]
+Scrivendo\pag{126}
+\[
+  X = \underbrace{X - aY}_{= Z} + aY
+\]
+si è scritto $X$ come somma di $aY$ e di una v.a.\ $Z$ indipendente da
+$Y$. La legge condizionale di $X$ dato $Y = y$ è allora la legge di
+$Z + ay$: il fatto è evidente, dato il significato intuitivo di legge
+condizionale, e si può verificare rigorosamente senza troppa fatica
+(Esercizio~3.24). Ma $Z + ay$ è normale (è anch'essa funzione lineare
+di v.a.\ normali\ldots) con varianza
+\[
+  \Var(Z + ay) = \Var(X - aY) = \Var(X) + a^2 \Var(Y) - 2a \Cov(X, Y)
+  = \Var(X) - \frac{\Cov(X, Y)^2}{\Var(Y)}
+\]
+e media
+\[
+  \E[Z + ay] = \E[X] + \frac{\Cov(X, Y)}{\Var(Y)} (y - \E[Y]).
+\]
+Quest'ultima espressione è anche la media condizionale
+$\bar\E_{X|Y}[X \cond y]$ (la speranza condizionale di $X$ dato $Y = y$
+è la media della legge condizionale).
+
+\begin{formula}[Legge condizionale nel caso normale]
+Se $(X, Y)$ è normale, la legge di $X$ dato $Y = y$ è normale con
+\[
+  \text{media } \E[X] + \frac{\Cov(X, Y)}{\Var(Y)} (y - \E[Y]),
+  \qquad
+  \text{varianza } \Var(X) - \frac{\Cov(X, Y)^2}{\Var(Y)}.
+\]
+\end{formula}
+
+% =====================================================================
+\sezionesn{Esercizi}
+% =====================================================================
+
+\begin{esercizio}{3.1}
+Sia $X$ una v.a.\ uniforme su $[0, 1]$. Posto
+$Y = \lfloor 3X \rfloor + X$, calcolare la legge di $Y$
+($\lfloor\ \rfloor$ è la parte intera).
+\end{esercizio}
+
+\begin{esercizio}{3.2}
+Sia $f$ la funzione
+\[
+  f(x) =
+  \begin{cases}
+    k x^3 \exp\bigl(-\frac{x}{2}\bigr) & x \ge 0 \\
+    0 & x < 0.
+  \end{cases}
+\]
+\begin{enumerate}[label=\alph*)]
+  \item Determinare $k$ in modo che $f$ sia una densità.
+  \item Siano $X$ e $Y$ v.a.\ indipendenti di densità $f$. Qual è la
+        densità di $X + Y$? Qual è la densità di $2X$? Si tratta di
+        densità note?
+\end{enumerate}
+\end{esercizio}
+
+\begin{esercizio}{3.3}
+Un punto viene scelto a caso uniformemente sulla circonferenza
+unitaria e si indica con $X$ la sua distanza dall'asse delle ascisse.
+Qual è la legge di $X$? Calcolarne la funzione di ripartizione. Quanto
+vale $\E[X]$?
+\end{esercizio}
+
+\begin{esercizio}{3.4}
+Calcolare la legge della somma di due v.a.\ $X$, $Y$ indipendenti e
+uniformi su $[0, 1]$.
+\end{esercizio}
+
+\begin{esercizio}{3.5}
+Due\pag{127} v.a.\ $X$ e $Y$ sono indipendenti e uniformi su $[0, 1]$.
+Calcolare
+\[
+  \P\{XY > 1/2\}, \qquad
+  \P\{XY < 1/4 \cond X > 1/2\}, \qquad
+  \P\Bigl\{XY > 1/4 \Bigm| \frac{X}{Y} > 2\Bigr\}.
+\]
+Qual è la densità congiunta di $XY$ e $X$?
+\end{esercizio}
+
+\begin{esercizio}{3.6}
+Sia $(X, Y)$ un vettore aleatorio uniforme sul quadrato di vertici
+$(1, 0)$, $(0, 1)$, $(-1, 0)$, $(0, -1)$.
+\begin{enumerate}[label=\alph*)]
+  \item Calcolare le densità di $X$ e di $Y$.
+  \item Calcolare $\P\{Y > 1/2 \cond X < 1/2\}$.
+  \item Calcolare la densità di $X + Y$. Mostrare che $X + Y$ e $X - Y$
+        sono indipendenti.
+\end{enumerate}
+\end{esercizio}
+
+\begin{esercizio}{3.7}
+Un punto è scelto a caso sul piano con densità
+\[
+  f(x, y) = \frac{1}{2\pi} \exp\Bigl(-\frac{x^2 + y^2}{2}\Bigr).
+\]
+Sia $Z$ la distanza del punto dall'origine. Qual è la legge di $Z$?
+Ammette una densità? Qual è la probabilità che il punto si trovi fuori
+dalla palla di centro l'origine e raggio 1?
+\end{esercizio}
+
+\begin{esercizio}{3.8}
+Per $r, s > 0$ si consideri la funzione
+\[
+  f(x) =
+  \begin{cases}
+    c\, x^{-(s+1)} & x > r \\
+    0 & x \le r.
+  \end{cases}
+\]
+\begin{enumerate}[label=\alph*)]
+  \item Determinare $c$ in modo che $f$ sia una densità.
+  \item Sia $X$ una v.a.\ di densità $f$. Per quali valori di $s$ $X$ ha
+        speranza matematica finita? Per quali valori di $s$ ha varianza
+        finita?
+  \item Qual è la legge di $Y = \log(\frac{X}{r})$?
+\end{enumerate}
+\end{esercizio}
+
+\begin{esercizio}{3.9}
+Siano $X$, $Y$, $Z$ v.a.\ indipendenti, tutte di legge $N(0, 1)$.
+\begin{enumerate}[label=\alph*)]
+  \item Calcolare le leggi delle v.a.
+        \[
+          \frac{X^2}{X^2 + Y^2}, \qquad \frac{|X|}{\sqrt{X^2 + Y^2}}.
+        \]
+  \item Qual è la legge condizionale di $X$ sapendo $X^2 + Y^2$?
+  \item Mostrare che le v.a.\ $\dfrac{X}{\sqrt{X^2 + Y^2}}$ e
+        $X^2 + Y^2$ sono indipendenti.
+\end{enumerate}
+\end{esercizio}
+
+\begin{esercizio}{3.10}
+Siano\pag{128} $X$, $Y$ v.a.\ indipendenti di legge $N(0, 1)$.
+Calcolare la legge della v.a.\ $X - Y$. Calcolare le densità di
+$(X, X - Y)$ e di $(X, \sqrt{2}\,Y)$ e le loro marginali. Mostrare che
+$X + Y$ e $X - Y$ sono indipendenti.
+\end{esercizio}
+
+\begin{esercizio}{3.11}
+Sia $X$ una v.a.\ esponenziale di parametro $\lambda$ e sia
+$Y = \lfloor X \rfloor$. Qual è la legge di $Y$? Si tratta di una legge
+nota? Calcolarne la media.
+\end{esercizio}
+
+\begin{esercizio}{3.12}
+Siano $X$ e $Y$ due v.a.\ indipendenti ed esponenziali entrambe di
+parametro $\lambda$. Calcolare le densità di
+\[
+  Z = \frac{X}{Y}, \qquad U = \frac{X + Y}{X}, \qquad V = \frac{X}{X + Y}.
+\]
+\end{esercizio}
+
+\begin{esercizio}{3.13}
+(Legge di Rayleigh) Sia $X$ una v.a.\ reale di densità
+\[
+  h_{\theta}(x) =
+  \begin{cases}
+    \dfrac{2x}{\theta} e^{-x^2/\theta} & \text{se } x > 0 \\[1ex]
+    0 & \text{altrimenti,}
+  \end{cases}
+\]
+dove $\theta$ è un parametro reale $> 0$.
+\begin{enumerate}[label=\alph*)]
+  \item Calcolare media e varianza di $X$.
+  \item Se $Z = X^2$, mostrare che $Z$ segue una legge gamma e
+        calcolarne i parametri.
+  \item Posto $W = e^{-X^2/\theta}$, calcolare media e varianza di $W$.
+        Qual è la densità di $W$?
+  \item Sia $(U, V)$ una coppia di v.a.\ di densità
+        $f(u, v) = c\, h_{\theta}(u)\, v\, \ind_{\{0 < v < u\}}$, dove $c$ è
+        un'opportuna costante. Determinare il valore di $c$ al variare
+        di $\theta$. Le v.a.\ $U$ e $U/V$ sono indipendenti?
+\end{enumerate}
+\end{esercizio}
+
+\begin{esercizio}{3.14}
+Siano $X$ e $Y$ due v.a.\ indipendenti, dove $X \sim N(0, 1)$ mentre
+$Y$ è tale che $\P\{Y = 1\} = \P\{Y = -1\} = \frac12$. Sia $Z = XY$.
+\begin{enumerate}[label=\alph*)]
+  \item Qual è la legge di $Z$? $Z$ e $X$ sono indipendenti?
+  \item Calcolare la funzione di ripartizione di $X + Z$.
+  \item Mostrare che $X$ e $Z$ sono non correlate.
+  \item Mostrare che $X$ e $Z$ hanno ciascuna legge normale, ma non
+        hanno densità congiunta normale.
+\end{enumerate}
+\end{esercizio}
+
+\begin{esercizio}{3.15}
+Due punti $(X_1, Y_1)$, $(X_2, Y_2)$ vengono scelti a caso e
+indipendentemente nel disco unitario di $\R^2$, con densità
+rispettivamente
+\[
+  f_1(x, y) = \frac{3}{\pi} \Bigl(1 - \sqrt{x^2 + y^2}\Bigr), \qquad
+  f_2(x, y) = \frac{3}{\pi} \Bigl(1 - \sqrt{x^2 + y^2}\Bigr)^2 \Bigl(1 + \sqrt{x^2 + y^2}\Bigr)^2.
+\]
+\begin{enumerate}[label=\alph*)]
+  \item Qual\pag{129} è la probabilità che $(X_1, Y_1)$ disti
+        dall'origine meno di $\frac12$?
+  \item Qual è la legge di $U = \sqrt{X_1^2 + Y_1^2}$?
+  \item Qual è la probabilità che $(X_1, Y_1)$ disti dall'origine meno
+        di $(X_2, Y_2)$?
+\end{enumerate}
+\end{esercizio}
+
+\begin{esercizio}{3.16}
+Descrivere una procedura per simulare
+\begin{enumerate}[label=\alph*)]
+  \item le leggi $\chi^2(n)$, $\Gamma(n, \lambda)$,
+        $\Gamma(n/2, \lambda)$ ($n$ intero positivo);
+  \item una legge di Poisson di parametro $\lambda$.
+\end{enumerate}
+\end{esercizio}
+
+\begin{esercizio}{3.17}
+Siano $X$ e $Y$ v.a.\ indipendenti entrambe di legge esponenziale di
+parametro $\lambda > 0$. Calcolare le leggi di $U = X - Y$,
+$V = \min(X, Y)$ e $W = \max(X, Y)$. Mostrare che $U$ e $V$ sono
+indipendenti.
+\end{esercizio}
+
+\begin{esercizio}{3.18}
+Un numero reale $X$ viene scelto con legge $\Gamma(\alpha, \lambda)$. Se
+$X = x$, viene poi scelto un numero $Y$ con legge esponenziale di
+parametro $x$. Qual è la legge di $Y$? Qual è la legge di $X$ dato $Y$?
+\end{esercizio}
+
+\begin{esercizio}{3.19}
+Due numeri vengono scelti a caso e indipendentemente con distribuzione
+uniforme su $[0, 1]$. Qual è la probabilità che differiscano per più di
+$\frac12$?
+\end{esercizio}
+
+\begin{esercizio}{3.20}
+Un componente elettronico ha un tempo di vita che segue una legge
+esponenziale di media 10 giorni. Un secondo componente è formato da due
+elementi in parallelo (funziona finché almeno uno dei due elementi
+funziona), ciascuno dei quali ha tempo di vita esponenziale di media 8
+giorni.
+\begin{enumerate}[label=\alph*)]
+  \item Qual è la densità del tempo di vita del secondo componente?
+        Quanto vale la sua vita media?
+  \item Qual è la probabilità che il primo componente duri più del
+        secondo?
+\end{enumerate}
+\end{esercizio}
+
+\begin{esercizio}{3.21}
+(Legge di Cauchy) Sia $X$ una v.a.\ uniforme su $]-\frac{\pi}{2}, \frac{\pi}{2}[$ (cioè
+di densità $f(x) = \frac{1}{\pi}$ se
+$-\frac{\pi}{2} \le x \le \frac{\pi}{2}$ e $f(x) = 0$ altrimenti).
+Calcolare la legge di $Y = \tan X$. Quanto vale $\E[Y]$?
+\end{esercizio}
+
+\begin{esercizio}{3.22}
+\begin{enumerate}[label=\alph*)]
+  \item Mostrare che $f(x) = \frac12 e^{-|x|}$ è una densità di
+        probabilità. Calcolare la funzione caratteristica di una v.a.\
+        $X$ di densità $f$.
+  \item Sia $Y$ una v.a.\ di densità (legge di Cauchy)
+        \[
+          g(y) = \frac{1}{\pi(1 + y^2)}.
+        \]
+        Calcolare la funzione caratteristica di $Y$. Se $Y_1$ e $Y_2$
+        sono v.a.\ indipendenti di legge di Cauchy, calcolare la legge
+        di $\frac12(Y_1 + Y_2)$.
+\end{enumerate}
+\end{esercizio}
+
+\begin{esercizio}{3.23}
+\begin{enumerate}[label=\alph*)]
+  \item Siano\pag{130} $X_1$, $X_2$, $X_3$ v.a.\ indipendenti e
+        uniformi su $[0, 1]$. Qual è la probabilità che $X_2$ sia minore
+        sia di $X_1$ che di $X_3$?
+  \item Un generatore uniforme su $[0, 1]$ produce i seguenti 30 numeri
+        a caso:
+        \[
+          \begin{array}{*{10}{c}}
+            0{,}561 & 0{,}229 & 0{,}673 & 0{,}561 & 0{,}006 & 0{,}144 & 0{,}815 & 0{,}378 & 0{,}416 & 0{,}796 \\
+            0{,}456 & 0{,}544 & 0{,}802 & 0{,}271 & 0{,}950 & 0{,}618 & 0{,}180 & 0{,}293 & 0{,}550 & 0{,}173 \\
+            0{,}676 & 0{,}988 & 0{,}591 & 0{,}614 & 0{,}078 & 0{,}024 & 0{,}768 & 0{,}595 & 0{,}573 & 0{,}732
+          \end{array}
+        \]
+        Che ne pensate?
+\end{enumerate}
+\end{esercizio}
+
+\begin{esercizio}{3.24}
+Siano $X$ e $Y$ due v.a.\ indipendenti di densità $f$ e $g$
+rispettivamente. Sia $h$ una funzione abbastanza regolare (nel senso
+dell'Osservazione~3.6) e sia $Z = X + h(Y)$.
+\begin{enumerate}[label=\alph*)]
+  \item Mostrare che la densità congiunta di $Z$ e $Y$ è
+        $(z, y) \mapsto f(z - h(y))\, g(y)$.
+  \item Calcolare la densità condizionale di $Z$ dato $Y = y$. Mostrare
+        che la speranza condizionale di $Z$ dato $Y = y$ vale
+        $\E[X] + h(y)$.
+  \item Cosa si può dire delle questioni a) e b) se invece $Z$ fosse
+        della forma $h_1(Y)X + h_0(Y)$?
+\end{enumerate}
+\end{esercizio}
+
+\begin{esercizio}{3.25}
+Un numero $Z$ viene scelto a caso con legge $N(0, \sigma^2)$. Se $z$ è
+il valore ottenuto, si scelgono poi $n$ numeri $X_1, \dots, X_n$
+indipendentemente e con legge $N(z, 1)$. Sia
+$\bar X = \frac{1}{n} \sum_{i=1}^{n} X_i$.
+\begin{enumerate}[label=\alph*)]
+  \item Mostrare che la legge congiunta di $(Z, \bar X)$ è normale e
+        calcolarne la densità.
+  \item Qual è la matrice di covarianza di $(Z, \bar X)$?
+  \item Mostrare che esiste un numero $a$ tale che le v.a.\
+        $Z - a\bar X$ e $\bar X$ sono indipendenti.
+  \item Calcolare la legge condizionale di $Z$ dato $\bar X = x$.
+  \item Supponiamo che sia $\sigma^2 = 2$, $n = 30$ e che si sia
+        osservato il valore $\bar X = 1{,}2$. Qual è la migliore stima
+        del valore di $Z$?
+\end{enumerate}
+\end{esercizio}
+
+\begin{esercizio}{3.26}
+\begin{enumerate}[label=\alph*)]
+  \item Sia $X$ una v.a.\ $\Gamma(\frac12, 1)$. Quanto vale
+        $\P\{X \le 1\}$?
+  \item E se $X$ fosse $\Gamma(\frac32, 1)$? E $\Gamma(\frac52, 1)$?
+\end{enumerate}
+\end{esercizio}
+
+% =====================================================================
+\sezionesn{Soluzioni}
+% =====================================================================
+
+\begin{soluzione}{3.1}{dispensa}
+Si distinguono i tre casi secondo il valore di $\lfloor 3X \rfloor$
+(l'evento $\{X = 1\}$ ha probabilità 0):
+\begin{itemize}
+  \item se $0 \le X < \frac13$, $\lfloor 3X \rfloor = 0$ e
+        $Y = X \in [0, \frac13[$;
+  \item se $\frac13 \le X < \frac23$, $\lfloor 3X \rfloor = 1$ e
+        $Y = 1 + X \in [\frac43, \frac53[$;
+  \item se $\frac23 \le X < 1$, $\lfloor 3X \rfloor = 2$ e
+        $Y = 2 + X \in [\frac83, 3[$.
+\end{itemize}
+Su ciascuno dei tre intervalli $Y$ è una traslazione di $X$, quindi per
+la (3.24) ($a = 1$) ha densità 1. In conclusione
+\[
+  f_Y(y) =
+  \begin{cases}
+    1 & \text{se } y \in [0, \frac13[ \;\cup\; [\frac43, \frac53[ \;\cup\; [\frac83, 3[ \\
+    0 & \text{altrimenti:}
+  \end{cases}
+\]
+$Y$ è uniforme sull'unione dei tre intervalli, di lunghezza totale 1.
+\end{soluzione}
+
+\begin{soluzione}{3.2}{dispensa}
+\begin{enumerate}[label=\alph*)]
+  \item $f$ ha la forma $c\, x^{\alpha - 1} e^{-\lambda x}$ con
+        $\alpha = 4$, $\lambda = \frac12$: per l'Osservazione~3.24
+        \[
+          k = \frac{\lambda^{\alpha}}{\Gamma(\alpha)} = \frac{(1/2)^4}{3!} = \frac{1}{96},
+        \]
+        e $f$ è la densità $\Gamma(4, \frac12) = \chi^2(8)$.
+  \item Per la Proposizione~3.27, $X + Y \sim \Gamma(8, \frac12) = \chi^2(16)$,
+        di densità
+        \[
+          \frac{(1/2)^8}{7!} x^7 e^{-x/2} = \frac{x^7 e^{-x/2}}{1\,290\,240}, \qquad x > 0.
+        \]
+        Per la (3.24), $2X$ ha densità
+        $\frac12 f(\frac{x}{2}) = \frac{1}{192} \frac{x^3}{8} e^{-x/4} = \frac{x^3 e^{-x/4}}{1536}$
+        per $x > 0$: è la densità $\Gamma(4, \frac14)$.
+\end{enumerate}
+\end{soluzione}
+
+\begin{soluzione}{3.3}{dispensa}
+Il punto è $(\cos\Theta, \sin\Theta)$ con $\Theta$ uniforme su
+$[0, 2\pi[$, e $X = |\sin\Theta|$, a valori in $[0, 1]$. Per
+$0 \le t \le 1$, l'evento $\{|\sin\Theta| \le t\}$ è formato da quattro
+archi di ampiezza $\arcsin t$: $[0, \arcsin t]$, i due lati di $\pi$
+in $[\pi - \arcsin t, \pi + \arcsin t]$ e $[2\pi - \arcsin t, 2\pi[$.
+Quindi
+\[
+  F(t) = \P\{|\sin\Theta| \le t\} = \frac{4 \arcsin t}{2\pi} = \frac{2}{\pi} \arcsin t,
+\]
+con $F(t) = 0$ per $t < 0$ e $F(t) = 1$ per $t > 1$. Derivando, $X$ ha
+densità $\frac{2}{\pi\sqrt{1 - t^2}}$ su $]0, 1[$. Infine
+\[
+  \E[X] = \frac{1}{2\pi} \int_0^{2\pi} |\sin\theta| \,\dd\theta
+  = \frac{4}{2\pi} = \frac{2}{\pi} \approx 0{,}637.
+\]
+\end{soluzione}
+
+\begin{soluzione}{3.4}{libro}
+La\pag{267} quantità $\P\{X + Y \le t\}$, f.r.\ di $X + Y$, è l'area
+della parte del quadrato $[0, 1]^2$ sotto la retta $x + y = t$
+(Figura~S.1): per $0 \le t \le 1$ è un triangolo di area
+$\frac{t^2}{2}$, per $1 \le t \le 2$ è il quadrato meno un triangolo di
+area $\frac{(2 - t)^2}{2}$. Quindi
+\[
+  F(t) =
+  \begin{cases}
+    \frac{t^2}{2} & \text{se } 0 \le t \le 1 \\[0.5ex]
+    1 - \frac12 (2 - t)^2 & \text{se } 1 \le t \le 2,
+  \end{cases}
+\]
+con $F(t) = 0$ per $t < 0$ e $F(t) = 1$ per $t > 2$. Derivando si
+ottiene la densità
+\[
+  f(t) =
+  \begin{cases}
+    t & \text{se } 0 \le t \le 1 \\
+    2 - t & \text{se } 1 \le t \le 2
+  \end{cases}
+\]
+e $f(t) = 0$ altrove, con il caratteristico grafico ``a casetta'' della
+Figura~S.2.
+
+\medskip
+\centering
+\begin{tabular}{c@{\qquad\qquad}c}
+\input{figure/cap3-sol-somma-uniformi} & \input{figure/cap3-sol-casetta} \\[0.2em]
+{\footnotesize\color{grigio}Figura S.1: $\P\{X + Y \le t\}$, $1 \le t \le 2$} &
+{\footnotesize\color{grigio}Figura S.2: la densità di $X + Y$}
+\end{tabular}
+\end{soluzione}
+
+\begin{correzione}[Soluzione 3.4, p.~267]
+Il libro scrive $F(t) = \frac12(2 - t)^2$ per $1 \le t \le 2$: è
+l'area del triangolo \emph{sopra} la retta, cioè $\P\{X + Y > t\}$. La
+f.r.\ è $1 - \frac12(2 - t)^2$ (vale 1 per $t = 2$), e ``$F(t) = 0$
+altrove'' vale solo per $t < 0$: per $t > 2$, $F(t) = 1$. La densità
+$2 - t$ data dal libro è comunque giusta.
+\end{correzione}
+
+\begin{soluzione}{3.5}{dispensa}
+La densità congiunta di $(X, Y)$ è 1 sul quadrato $[0, 1]^2$; le
+probabilità sono aree.
+\begin{itemize}
+  \item $\P\{XY > \frac12\}$: per $x > \frac12$ serve
+        $y > \frac{1}{2x}$, quindi
+        \[
+          \P\{XY > \tfrac12\} = \int_{1/2}^{1} \Bigl(1 - \frac{1}{2x}\Bigr) \dd x
+          = \frac12 - \frac12 \log 2 = \frac{1 - \log 2}{2} \approx 0{,}153.
+        \]
+  \item Per $x > \frac12$ si ha $\frac{1}{4x} < \frac12$, quindi
+        \[
+          \P\{XY < \tfrac14 \cond X > \tfrac12\}
+          = \frac{1}{1/2} \int_{1/2}^{1} \frac{1}{4x} \,\dd x
+          = \frac{\log 2}{2} \approx 0{,}347.
+        \]
+  \item $\P\{X/Y > 2\} = \P\{Y < X/2\} = \int_0^1 \frac{x}{2} \,\dd x = \frac14$.
+        L'evento $\{XY > \frac14, Y < \frac{X}{2}\}$ chiede
+        $\frac{1}{4x} < y < \frac{x}{2}$, possibile solo se
+        $x^2 > \frac12$:
+        \[
+          \int_{1/\sqrt2}^{1} \Bigl(\frac{x}{2} - \frac{1}{4x}\Bigr) \dd x
+          = \Bigl[\frac{x^2}{4} - \frac{\log x}{4}\Bigr]_{1/\sqrt2}^{1}
+          = \frac14 - \frac18 - \frac{\log 2}{8} = \frac{1 - \log 2}{8},
+        \]
+        quindi $\P\{XY > \frac14 \cond \frac{X}{Y} > 2\} = \frac{1 - \log 2}{2} \approx 0{,}153$.
+  \item Con $U = XY$, $V = X$, l'inversa è $x = v$, $y = u/v$, con
+        jacobiano $\frac{1}{v}$; per la (3.29) $(U, V)$ ha densità
+        \[
+          g(u, v) = \frac{1}{v} \qquad \text{per } 0 < u < v < 1,
+        \]
+        e $g = 0$ altrove.
+\end{itemize}
+\end{soluzione}
+
+\begin{soluzione}{3.6}{dispensa}
+Il quadrato è $\{|x| + |y| \le 1\}$, di area 2: la densità congiunta
+vale $\frac12$ su di esso.
+\begin{enumerate}[label=\alph*)]
+  \item Per $|x| \le 1$, $y$ varia in $[-(1 - |x|), 1 - |x|]$, quindi
+        $f_X(x) = \frac12 \cdot 2(1 - |x|) = 1 - |x|$ su $[-1, 1]$; per
+        simmetria $f_Y(y) = 1 - |y|$ su $[-1, 1]$.
+  \item $\P\{X \ge \frac12\} = \int_{1/2}^{1} (1 - x) \,\dd x = \frac18$,
+        quindi $\P\{X < \frac12\} = \frac78$. Se $Y > \frac12$ allora
+        $|X| < \frac12$, quindi
+        $\P\{Y > \frac12, X < \frac12\} = \P\{Y > \frac12\} = \frac18$ e
+        \[
+          \P\{Y > \tfrac12 \cond X < \tfrac12\} = \frac{1/8}{7/8} = \frac17.
+        \]
+  \item Sia $(U, V) = (X + Y, X - Y)$. Poiché
+        $|x| + |y| = \max(|x + y|, |x - y|)$, il quadrato diventa
+        $\{|u| \le 1, |v| \le 1\}$. La trasformazione è lineare con
+        determinante di modulo 2, quindi (Esempio~3.22) $(U, V)$ ha
+        densità $\frac12 \cdot \frac12 = \frac14$ su $[-1, 1]^2$. Per
+        l'Osservazione~3.11 $U$ e $V$ sono indipendenti, entrambe
+        uniformi su $[-1, 1]$: in particolare $X + Y$ ha densità
+        $\frac12$ su $[-1, 1]$.
+\end{enumerate}
+\end{soluzione}
+
+\begin{soluzione}{3.7}{dispensa}
+$Z = \sqrt{X^2 + Y^2}$. In coordinate polari, per $r > 0$,
+\[
+  \P\{Z \le r\} = \frac{1}{2\pi} \int_0^{2\pi} \dd\theta \int_0^r e^{-\rho^2/2} \rho \,\dd\rho
+  = 1 - e^{-r^2/2}.
+\]
+$Z$ ha quindi densità $r e^{-r^2/2}$ per $r > 0$ (è la legge di
+Rayleigh dell'Esercizio~3.13 con $\theta = 2$). La probabilità che il
+punto cada fuori dalla palla di raggio 1 è
+$\P\{Z > 1\} = e^{-1/2} \approx 0{,}607$.
+\end{soluzione}
+
+\begin{soluzione}{3.8}{dispensa}
+\begin{enumerate}[label=\alph*)]
+  \item $\int_r^{+\infty} c\, x^{-(s+1)} \,\dd x = \frac{c\, r^{-s}}{s} = 1$,
+        quindi $c = s\, r^s$ (legge di Pareto).
+  \item $\int_r^{+\infty} x \cdot s r^s x^{-(s+1)} \,\dd x$ è finito se
+        e solo se $s > 1$, e allora $\E[X] = \frac{s r}{s - 1}$.
+        Analogamente $\E[X^2]$ è finito se e solo se $s > 2$, e allora
+        $\E[X^2] = \frac{s r^2}{s - 2}$ e
+        $\Var(X) = \frac{s r^2}{(s - 1)^2 (s - 2)}$.
+  \item $\P\{X > x\} = \bigl(\frac{r}{x}\bigr)^s$ per $x > r$, quindi
+        per $y \ge 0$
+        \[
+          \P\{Y > y\} = \P\{X > r e^y\} = e^{-sy}:
+        \]
+        $Y$ è esponenziale di parametro $s$.
+\end{enumerate}
+\end{soluzione}
+
+\begin{soluzione}{3.9}{libro}
+\begin{enumerate}[label=\alph*)]
+  \item Il\pag{268} quadrato di una v.a.\ $N(0, 1)$ ha densità
+        $\Gamma(\frac12, \frac12)$ (Esempio~3.25). La prima v.a.\ ha
+        valori in $[0, 1]$; se $0 < t \le 1$
+        \[
+          F(t) = \P\{X^2 \le t(X^2 + Y^2)\} = \P\Bigl\{\frac{1 - t}{t} X^2 \le Y^2\Bigr\},
+        \]
+        cioè $F(t) = \P\{(X^2, Y^2) \in A\}$ con
+        $A = \{(x, y) : cx \le y\}$, $c = \frac{1 - t}{t}$. $X^2$ e
+        $Y^2$ sono indipendenti di densità
+        $\frac{1}{\sqrt{2\pi}} x^{-1/2} e^{-x/2}$, e per l'Esempio~3.8
+        \[
+          F(t) = \frac{1}{2\pi} \int_A x^{-1/2} y^{-1/2} e^{-(x+y)/2} \,\dd x \,\dd y
+          = 1 - \frac{2}{\pi} \arctan\sqrt{\frac{1 - t}{t}}.
+        \]
+        Derivando si ottiene la densità cercata:
+        \[
+          F'(t) = \frac{1}{\pi\sqrt{t(1 - t)}}, \qquad 0 < t < 1.
+        \]
+        \emph{(Non presente nel libro.)} La seconda v.a.\ è la radice
+        quadrata della prima: se $T$ ha la densità appena trovata e
+        $V = \sqrt{T}$, per $0 < v < 1$
+        $\P\{V \le v\} = F(v^2)$, e derivando $V$ ha densità
+        \[
+          2v\, F'(v^2) = \frac{2v}{\pi\sqrt{v^2(1 - v^2)}} = \frac{2}{\pi\sqrt{1 - v^2}}, \qquad 0 < v < 1.
+        \]
+  \item \emph{(Non presente nel libro.)} Conviene passare in coordinate
+        polari, $X = R\cos\Theta$, $Y = R\sin\Theta$. Per il
+        Teorema~3.21 (cambio di variabile in coordinate polari, con
+        jacobiano $r$), $(R, \Theta)$ ha densità
+        $\frac{1}{2\pi} e^{-r^2/2} r$ per $r > 0$, $0 < \theta < 2\pi$:
+        per l'Osservazione~3.11 $R$ e $\Theta$ sono indipendenti,
+        $\Theta$ uniforme su $]0, 2\pi[$. Quindi $S = X^2 + Y^2 = R^2$
+        e $C = \cos\Theta$ sono indipendenti (Proposizione~3.15);
+        $\P\{S \le s\} = \P\{R \le \sqrt{s}\} = 1 - e^{-s/2}$, cioè $S$ è
+        esponenziale di parametro $\frac12$, e $C$ ha densità
+        $\frac{1}{\pi\sqrt{1 - c^2}}$ su $]-1, 1[$ (ogni $c$ ha due
+        controimmagini $\theta$, ciascuna con densità
+        $\frac{1}{2\pi |\sin\theta|}$).
+
+        Poiché $X = \sqrt{S}\, C$, la trasformazione
+        $(c, s) \mapsto (x, s) = (\sqrt{s}\, c, s)$ ha inversa con
+        jacobiano $\frac{1}{\sqrt{s}}$, e $(X, S)$ ha densità
+        \[
+          f_S(s)\, \frac{1}{\sqrt{s}}\, \frac{1}{\pi\sqrt{1 - x^2/s}}
+          = f_S(s)\, \frac{1}{\pi\sqrt{s - x^2}}, \qquad |x| < \sqrt{s}.
+        \]
+        La densità condizionale di $X$ dato $X^2 + Y^2 = s$ è quindi
+        \[
+          \bar f(x \cond s) = \frac{1}{\pi\sqrt{s - x^2}}, \qquad -\sqrt{s} < x < \sqrt{s},
+        \]
+        cioè la legge di $\sqrt{s}\cos\Theta$ con $\Theta$ uniforme.
+  \item \emph{(Non presente nel libro.)} Dal punto b),
+        $\frac{X}{\sqrt{X^2 + Y^2}} = \cos\Theta$ è funzione di
+        $\Theta$, e $X^2 + Y^2 = R^2$ è funzione di $R$: poiché $R$ e
+        $\Theta$ sono indipendenti, lo sono anche queste due v.a.\
+        (Proposizione~3.15).
+\end{enumerate}
+\end{soluzione}
+
+\begin{soluzione}{3.10}{libro}
+Il libro dice solo: si usa il teorema di cambio di variabile per
+calcolare le densità congiunte. Ecco i calcoli \emph{(non presenti nel
+libro)}.
+
+Per l'Esempio~3.43, $X - Y = X + (-Y) \sim N(0, 2)$ (anche $-Y$ è
+$N(0, 1)$).
+
+$(X, X - Y) = A(X, Y)$ con $A = \begin{pmatrix} 1 & 0 \\ 1 & -1 \end{pmatrix}$,
+$|\det A| = 1$, $A^{-1} = A$. Per l'Esempio~3.22 la densità è
+\[
+  g(u, v) = \frac{1}{2\pi} \exp\Bigl(-\frac{u^2 + (u - v)^2}{2}\Bigr)
+  = \frac{1}{2\pi} \exp\Bigl(-\frac{2u^2 - 2uv + v^2}{2}\Bigr),
+\]
+con marginali $N(0, 1)$ (la $X$) e $N(0, 2)$ (la $X - Y$).
+
+$(X, \sqrt2\, Y)$ ha densità, per la (3.24) applicata alla seconda
+componente,
+\[
+  g(u, v) = \frac{1}{2\pi\sqrt2} \exp\Bigl(-\frac{u^2}{2} - \frac{v^2}{4}\Bigr),
+\]
+con le stesse marginali $N(0, 1)$ e $N(0, 2)$. Le due coppie hanno le
+stesse marginali ma densità congiunte diverse: nella seconda le
+componenti sono indipendenti, nella prima no (il termine $uv$ non
+permette di fattorizzare).
+
+Infine $(X + Y, X - Y) = B(X, Y)$ con
+$B = \begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}$, $|\det B| = 2$,
+$B^{-1}(u, v) = \bigl(\frac{u + v}{2}, \frac{u - v}{2}\bigr)$, quindi la
+densità è
+\[
+  \frac12 \cdot \frac{1}{2\pi} \exp\Bigl(-\frac{(u + v)^2 + (u - v)^2}{8}\Bigr)
+  = \frac{1}{4\pi} \exp\Bigl(-\frac{u^2 + v^2}{4}\Bigr),
+\]
+prodotto di due densità $N(0, 2)$: $X + Y$ e $X - Y$ sono indipendenti
+(Osservazione~3.11).
+\end{soluzione}
+
+\begin{soluzione}{3.11}{dispensa}
+$Y$ prende i valori $k = 0, 1, \dots$ e
+\[
+  \P\{Y = k\} = \P\{k \le X < k + 1\} = e^{-\lambda k} - e^{-\lambda(k+1)}
+  = (1 - e^{-\lambda}) (e^{-\lambda})^k.
+\]
+È una legge geometrica di parametro $p = 1 - e^{-\lambda}$, e per
+l'Esempio~2.49
+\[
+  \E[Y] = \frac{1 - p}{p} = \frac{e^{-\lambda}}{1 - e^{-\lambda}} = \frac{1}{e^{\lambda} - 1}.
+\]
+\end{soluzione}
+
+\begin{soluzione}{3.12}{dispensa}
+Per $t > 0$, condizionando al valore di $Y$,
+\[
+  \P\{Z \le t\} = \P\{X \le tY\}
+  = \int_0^{+\infty} \lambda e^{-\lambda y} (1 - e^{-\lambda t y}) \,\dd y
+  = 1 - \frac{1}{1 + t} = \frac{t}{1 + t},
+\]
+quindi $Z$ ha densità $\frac{1}{(1 + t)^2}$ per $t > 0$ (non dipende da
+$\lambda$). $U = 1 + \frac{Y}{X}$, e $\frac{Y}{X}$ ha la stessa legge di
+$Z$; per $u > 1$, $\P\{U \le u\} = \frac{u - 1}{u} = 1 - \frac1u$, e $U$
+ha densità $\frac{1}{u^2}$ per $u > 1$. Infine $V = \frac1U$: per
+$0 < v < 1$, $\P\{V \le v\} = \P\{U \ge \frac1v\} = v$, cioè $V$ è
+uniforme su $]0, 1[$.
+\end{soluzione}
+
+\begin{soluzione}{3.13}{dispensa}
+Conviene cominciare dalla legge di $Z = X^2$: per $z > 0$
+\[
+  \P\{Z \le z\} = \P\{X \le \sqrt{z}\}
+  = \int_0^{\sqrt z} \frac{2x}{\theta} e^{-x^2/\theta} \,\dd x = 1 - e^{-z/\theta}.
+\]
+\begin{enumerate}[label=\alph*)]
+  \item $X = \sqrt{Z}$ con $Z \sim \Gamma(1, \frac{1}{\theta})$ (punto
+        b)), e per l'Esempio~3.35~c) con $\beta = \frac12$ e
+        $\beta = 1$
+        \[
+          \E[X] = \frac{\Gamma(\frac32)}{(1/\theta)^{1/2}\Gamma(1)} = \frac{\sqrt{\pi\theta}}{2},
+          \qquad
+          \E[X^2] = \E[Z] = \theta,
+          \qquad
+          \Var(X) = \theta - \frac{\pi\theta}{4} = \theta\Bigl(1 - \frac{\pi}{4}\Bigr).
+        \]
+  \item Per il calcolo qui sopra $Z$ è esponenziale di parametro
+        $\frac{1}{\theta}$, cioè $\Gamma(1, \frac{1}{\theta})$.
+  \item $W = e^{-Z/\theta}$ e $Z/\theta$ è esponenziale di parametro 1:
+        per $0 < w < 1$,
+        $\P\{W \le w\} = \P\{Z/\theta \ge -\log w\} = w$. Quindi $W$ è
+        uniforme su $]0, 1[$, con media $\frac12$ e varianza
+        $\frac{1}{12}$.
+  \item $\iint f = c \int_0^{+\infty} h_{\theta}(u) \frac{u^2}{2} \,\dd u
+        = \frac{c}{2} \E[X^2] = \frac{c\theta}{2}$, quindi
+        $c = \frac{2}{\theta}$. Sia $R = U/V$, che vale più di 1. La
+        trasformazione $(u, v) \mapsto (u, r) = (u, u/v)$ ha inversa
+        $v = u/r$, con jacobiano $\frac{u}{r^2}$, quindi $(U, R)$ ha
+        densità
+        \[
+          c\, h_{\theta}(u) \frac{u}{r} \frac{u}{r^2}
+          = \Bigl(c\, u^2 h_{\theta}(u)\Bigr) \frac{1}{r^3},
+          \qquad u > 0,\ r > 1.
+        \]
+        È un prodotto di una funzione di $u$ e una di $r$: per
+        l'Osservazione~3.11 $U$ e $U/V$ sono indipendenti ($U/V$ ha
+        densità $\frac{2}{r^3}$ su $]1, +\infty[$).
+\end{enumerate}
+\end{soluzione}
+
+\begin{soluzione}{3.14}{libro}
+\begin{enumerate}[label=\alph*)]
+  \item Si calcola la funzione di ripartizione:
+        \begin{align*}
+          F_Z(z) = \P\{Z \le z\} &= \P\{Z \le z, Y = 1\} + \P\{Z \le z, Y = -1\} \\
+          &= \tfrac12 \P\{X \le z\} + \tfrac12 \P\{X \ge -z\} = \P\{X \le z\} = F_X(z),
+        \end{align*}
+        perché $X$ è simmetrica: $Z \sim N(0, 1)$. \emph{(Non presente
+        nel libro.)} $Z$ e $X$ non sono indipendenti, perché $|Z| = |X|$:
+        per esempio $\P\{|X| \le 1, |Z| > 1\} = 0$, mentre
+        $\P\{|X| \le 1\}\, \P\{|Z| > 1\} > 0$.
+  \item \emph{(Non presente nel libro; il libro dice che si usa la
+        stessa idea.)} $X + Z = X(1 + Y)$ vale $2X$ se $Y = 1$ e 0 se
+        $Y = -1$:
+        \[
+          F_{X+Z}(t) = \tfrac12 \P\{2X \le t\} + \tfrac12 \P\{0 \le t\}
+          = \tfrac12 \Phi\bigl(\tfrac{t}{2}\bigr) + \tfrac12 \ind_{[0, +\infty[}(t).
+        \]
+  \item \emph{(Non presente nel libro.)} $\E[XZ] = \E[X^2 Y] = \E[X^2]\,\E[Y] = 0$
+        e $\E[X] = \E[Z] = 0$, quindi $\Cov(X, Z) = 0$.
+  \item \emph{(Non presente nel libro.)} $X$ e $Z$ sono $N(0, 1)$ per a).
+        Se $(X, Z)$ fosse normale multivariata, per la (3.58) anche
+        $X + Z$ sarebbe normale, mentre per b) ha un salto di
+        ampiezza $\frac12$ in 0 (vale 0 con probabilità $\frac12$).
+        Lo si vede anche così: $X$ e $Z$ sono non correlate, e se
+        fossero congiuntamente normali sarebbero indipendenti, contro
+        a). (In effetti $(X, Z)$ non ha proprio densità: è concentrata
+        sulle due rette $z = \pm x$.)
+\end{enumerate}
+\end{soluzione}
+
+\begin{soluzione}{3.15}{dispensa}
+Le due densità dipendono solo da $r = \sqrt{x^2 + y^2}$; in coordinate
+polari la distanza dall'origine del primo punto ha densità
+$\frac{3}{\pi}(1 - r) \cdot 2\pi r = 6r(1 - r)$ su $[0, 1]$, quella del
+secondo $6r(1 - r)^2(1 + r)^2 = 6r(1 - r^2)^2$.
+\begin{enumerate}[label=\alph*)]
+  \item $\P\{U < \frac12\} = \int_0^{1/2} 6r(1 - r) \,\dd r = 3 \cdot \frac14 - 2 \cdot \frac18 = \frac12$.
+  \item $U$ ha densità $6u(1 - u)$ su $[0, 1]$ e f.r.\
+        $F_U(u) = 3u^2 - 2u^3$.
+  \item Se $U_2$ è la distanza del secondo punto, indipendente da $U$,
+        \[
+          \P\{U < U_2\} = \int_0^1 6s(1 - s^2)^2\, F_U(s) \,\dd s
+          = \int_0^1 6s(1 - s^2)^2 (3s^2 - 2s^3) \,\dd s = \frac{187}{420} \approx 0{,}445.
+        \]
+\end{enumerate}
+\end{soluzione}
+
+\begin{soluzione}{3.16}{libro}
+\begin{enumerate}[label=\alph*)]
+  \item \emph{(Non presente nel libro.)} $\chi^2(n)$: si generano $n$
+        v.a.\ $N(0, 1)$ indipendenti (a due a due con l'Esempio~3.51) e
+        si somma il loro quadrato. $\Gamma(n, \lambda)$: è la legge
+        della somma di $n$ esponenziali indipendenti di parametro
+        $\lambda$ (Proposizione~3.27), cioè, con l'Esempio~3.46,
+        $-\frac{1}{\lambda} \sum_{i=1}^{n} \log(1 - X_i)$ con $X_i$
+        uniformi indipendenti. $\Gamma(\frac{n}{2}, \lambda)$: se
+        $W \sim \Gamma(\alpha, \frac12)$, per la (3.24) $\frac{W}{2\lambda}$
+        ha densità $2\lambda\, \frac{(1/2)^{\alpha}}{\Gamma(\alpha)} (2\lambda x)^{\alpha - 1} e^{-\lambda x}$,
+        cioè $\Gamma(\alpha, \lambda)$; quindi basta dividere per
+        $2\lambda$ una v.a.\ $\chi^2(n) = \Gamma(\frac{n}{2}, \frac12)$.
+  \item Se $X_1, X_2, \dots$ sono esponenziali indipendenti di
+        parametro $\lambda$, allora
+        \[
+          Z = \sup\{n : X_1 + \dots + X_n \le 1\}
+        \]
+        è di Poisson di parametro $\lambda$ per l'Esempio~3.28 (con
+        $T = 1$).
+\end{enumerate}
+\end{soluzione}
+
+\begin{soluzione}{3.17}{dispensa}
+$\P\{V > t\} = \P\{X > t\}\P\{Y > t\} = e^{-2\lambda t}$: $V$ è
+esponenziale di parametro $2\lambda$.
+$\P\{W \le t\} = (1 - e^{-\lambda t})^2$, quindi $W$ ha densità
+$2\lambda e^{-\lambda t}(1 - e^{-\lambda t})$ per $t > 0$.
+
+Per $(U, V)$: sull'evento $\{X > Y\}$ si ha $V = Y$, $U = X - Y > 0$,
+cioè $(x, y) = (v + u, v)$ (jacobiano 1); sull'evento $\{X < Y\}$ si ha
+$V = X$, $U = X - Y < 0$, cioè $(x, y) = (v, v - u)$. In entrambi i casi
+la densità $\lambda^2 e^{-\lambda(x + y)}$ diventa
+\[
+  g(u, v) = \lambda^2 e^{-\lambda(2v + |u|)}
+  = \bigl(2\lambda e^{-2\lambda v}\bigr) \Bigl(\frac{\lambda}{2} e^{-\lambda|u|}\Bigr),
+  \qquad v > 0,\ u \in \R.
+\]
+Per l'Osservazione~3.11 $U$ e $V$ sono indipendenti, e $U$ ha densità
+$\frac{\lambda}{2} e^{-\lambda|u|}$ (la densità dell'Esercizio~3.22,
+riscalata).
+\end{soluzione}
+
+\begin{soluzione}{3.18}{libro}
+La legge condizionale di $Y$ dato $X$ è
+$\bar g_{Y|X}(y \cond x) = x e^{-xy}$ se $x > 0$, $y > 0$, ed è 0
+altrimenti. Poiché la legge di $X$ è nota, si ricava la legge congiunta
+di $(X, Y)$, da cui la legge di $Y$, che ne è una marginale, e poi la
+legge condizionale di $X$ dato $Y$. Ecco i calcoli \emph{(non presenti
+nel libro)}. Per $x, y > 0$ la densità congiunta è
+\[
+  f(x, y) = \frac{\lambda^{\alpha}}{\Gamma(\alpha)} x^{\alpha - 1} e^{-\lambda x}\, x e^{-xy}
+  = \frac{\lambda^{\alpha}}{\Gamma(\alpha)} x^{\alpha} e^{-(\lambda + y)x},
+\]
+quindi, poiché l'integrale di una densità $\Gamma(\alpha + 1, \lambda + y)$
+vale 1,
+\[
+  f_Y(y) = \frac{\lambda^{\alpha}}{\Gamma(\alpha)} \frac{\Gamma(\alpha + 1)}{(\lambda + y)^{\alpha + 1}}
+  = \frac{\alpha \lambda^{\alpha}}{(\lambda + y)^{\alpha + 1}}, \qquad y > 0.
+\]
+La densità condizionale di $X$ dato $Y = y$ è
+$\frac{f(x, y)}{f_Y(y)} = \frac{(\lambda + y)^{\alpha + 1}}{\Gamma(\alpha + 1)} x^{\alpha} e^{-(\lambda + y)x}$:
+la legge di $X$ dato $Y = y$ è $\Gamma(\alpha + 1, \lambda + y)$.
+\end{soluzione}
+
+\begin{soluzione}{3.19}{libro}
+Se\pag{269} $X$ e $Y$ sono i due numeri, hanno distribuzione congiunta
+uniforme sul quadrato $[0, 1] \times [0, 1]$. La probabilità richiesta
+è $\P\{(X, Y) \in A\}$, dove $A$ è la regione dei punti $(x, y)$ con
+$|x - y| > \frac12$, cioè l'area dei due triangoli della Figura~S.3,
+che vale $2 \cdot \frac12 \cdot \frac14 = \frac14$.
+
+\medskip
+\centering
+\input{figure/cap3-sol-differenza}\par
+{\footnotesize\color{grigio}Figura S.3: la regione $|x - y| > \frac12$}
+\end{soluzione}
+
+\begin{soluzione}{3.20}{dispensa}
+\begin{enumerate}[label=\alph*)]
+  \item Il primo componente ha vita $T_1$ esponenziale di parametro
+        $\frac{1}{10}$ (media 10, Esempio~3.35). Il secondo dura
+        $T_2 = \max(A, B)$ con $A$, $B$ esponenziali indipendenti di
+        parametro $\mu = \frac18$: come nell'Esercizio~3.17, $T_2$ ha
+        densità
+        \[
+          2\mu e^{-\mu t}(1 - e^{-\mu t}) = \frac14 e^{-t/8}\bigl(1 - e^{-t/8}\bigr), \qquad t > 0,
+        \]
+        e vita media
+        $\E[T_2] = \int_0^{+\infty} t\, (2\mu e^{-\mu t} - 2\mu e^{-2\mu t}) \,\dd t
+        = \frac{2}{\mu} - \frac{1}{2\mu} = 12$ giorni.
+  \item Condizionando al valore di $T_2$,
+        $\P\{T_1 > T_2\} = \int_0^{+\infty} e^{-t/10}\, \frac14 e^{-t/8}(1 - e^{-t/8}) \,\dd t$:
+        \[
+          \P\{T_1 > T_2\} = \frac14 \Bigl(\frac{1}{\frac18 + \frac{1}{10}} - \frac{1}{\frac14 + \frac{1}{10}}\Bigr)
+          = \frac14 \Bigl(\frac{40}{9} - \frac{20}{7}\Bigr) = \frac{25}{63} \approx 0{,}397.
+        \]
+\end{enumerate}
+\end{soluzione}
+
+\begin{soluzione}{3.21}{libro}
+Poiché la funzione $\tan$ è monotona,
+\[
+  F_Y(y) = \P\{X \le \arctan y\} = \frac{1}{\pi} \Bigl(\arctan y + \frac{\pi}{2}\Bigr),
+\]
+e derivando
+\[
+  f_Y(y) = \frac{1}{\pi(1 + y^2)}.
+\]
+$Y$ \emph{non} ha speranza matematica finita: \emph{(non presente nel
+libro)} $\int \frac{|y|}{\pi(1 + y^2)} \,\dd y$ diverge, perché
+l'integrando si comporta come $\frac{1}{\pi|y|}$ all'infinito.
+\end{soluzione}
+
+\begin{soluzione}{3.22}{libro}
+\begin{enumerate}[label=\alph*)]
+  \item $f \ge 0$ e $\int \frac12 e^{-|x|} \,\dd x = \int_0^{+\infty} e^{-x} \,\dd x = 1$.
+        Poiché $\sin$ è una funzione dispari mentre $\cos$ è pari,
+        \[
+          \phi_X(\theta) = \frac12 \int_{-\infty}^{+\infty} e^{-|x|} e^{i\theta x} \,\dd x
+          = \int_0^{+\infty} e^{-x} \cos\theta x \,\dd x,
+        \]
+        e integrando due volte per parti (l'integrale $I$ ritorna con
+        il fattore $-\theta^2$: $I = 1 - \theta^2 I$)
+        \[
+          \phi_X(\theta) = \frac{1}{1 + \theta^2}.
+        \]
+  \item $\theta \mapsto \frac{1}{1 + \theta^2}$ è integrabile, quindi per
+        il Teorema~3.44 d'inversione
+        \[
+          \frac{1}{2\pi} \int \frac{e^{-ix\theta}}{1 + \theta^2} \,\dd\theta = \frac12 e^{-|x|}.
+        \]
+        Scambiando i nomi di $x$ e $\theta$ (e usando la parità) si
+        ricava
+        \[
+          \frac{1}{\pi} \int \frac{e^{ix\theta}}{1 + x^2} \,\dd x = e^{-|\theta|},
+        \]
+        cioè $\phi_Y(\theta) = e^{-|\theta|}$. ($\phi_Y$ non è derivabile
+        in 0: si ritrova il fatto che $Y$ non ha speranza finita,
+        Esercizio~3.21.) La legge di $\frac12(Y_1 + Y_2)$ ha funzione
+        caratteristica
+        $\phi_Y(\frac{\theta}{2})^2 = e^{-|\theta|}$, ed è quindi
+        ancora una legge di Cauchy (Teorema~3.42).
+\end{enumerate}
+\end{soluzione}
+
+\begin{approfondimento}[la media di v.a.\ di Cauchy non si concentra]
+Il risultato dell'Esercizio~3.22 è sorprendente: la media di due (e,
+allo stesso modo, di $n$) v.a.\ di Cauchy indipendenti ha la stessa
+legge di una sola. Per le leggi con varianza finita, invece, la media
+di $n$ v.a.\ indipendenti ha varianza $\frac{\sigma^2}{n}$ e si
+concentra attorno alla speranza: è l'argomento del capitolo~4, e la
+legge di Cauchy, che non ha speranza finita, ne è esclusa.
+\end{approfondimento}
+
+\begin{soluzione}{3.23}{dispensa}
+\begin{enumerate}[label=\alph*)]
+  \item Le v.a.\ sono indipendenti con la stessa legge continua: i 6
+        ordinamenti possibili di $X_1, X_2, X_3$ sono equiprobabili e i
+        casi di uguaglianza hanno probabilità 0. $X_2$ è la più piccola
+        in 2 ordinamenti su 6: la probabilità è $\frac13$.
+  \item Divisi in 10 terne consecutive, i numeri hanno \emph{sempre} il
+        secondo elemento minore degli altri due (per esempio
+        $0{,}229 < 0{,}561$, $0{,}229 < 0{,}673$, poi
+        $0{,}006 < 0{,}561$, $0{,}006 < 0{,}144$, \ldots). Se il
+        generatore producesse davvero numeri uniformi indipendenti, per
+        a) ogni terna avrebbe questa proprietà con probabilità
+        $\frac13$, e tutte e 10 con probabilità
+        $(\frac13)^{10} \approx 1{,}7 \cdot 10^{-5}$. È molto
+        improbabile: il generatore è sospetto (i numeri non sono
+        indipendenti), anche se, per esempio, la loro media
+        ($\approx 0{,}50$) è quella giusta.
+\end{enumerate}
+\end{soluzione}
+
+\begin{soluzione}{3.24}{libro}
+\begin{enumerate}[label=\alph*)]
+  \item Per\pag{270} una generica funzione $\psi$
+        \[
+          \E[\psi(Z, Y)] = \E[\psi(X + h(Y), Y)]
+          = \int g(y) \,\dd y \int \psi(x + h(y), y)\, f(x) \,\dd x.
+        \]
+        Con il cambio di variabile $z = x + h(y)$ nel secondo integrale
+        \[
+          \E[\psi(Z, Y)] = \int g(y) \,\dd y \int \psi(z, y)\, f(z - h(y)) \,\dd z,
+        \]
+        quindi (scegliendo $\psi = \ind_A$, come nella (3.26)) la
+        densità congiunta di $(Z, Y)$ è $(z, y) \mapsto g(y) f(z - h(y))$.
+  \item La densità condizionale è $z \mapsto f(z - h(y))$ (si divide per
+        $g(y)$). La speranza condizionale è l'integrale
+        \[
+          \int z f(z - h(y)) \,\dd z = \int (x + h(y)) f(x) \,\dd x = \E[X] + h(y),
+        \]
+        con l'evidente cambio di variabile $x = z - h(y)$.
+  \item Basta seguire i calcoli di a) e b), con una piccola differenza
+        nel cambio di variabile, che ora è $z = h_1(y)x + h_0(y)$. Il
+        libro chiede $h_1(y) > 0$; allora la densità condizionale dato
+        $Y = y$ è
+        $z \mapsto \frac{1}{h_1(y)} f\bigl(\frac{z - h_0(y)}{h_1(y)}\bigr)$
+        e la speranza condizionale vale $h_1(y)\E[X] + h_0(y)$. In
+        realtà basta $h_1(y) \ne 0$: se $h_1(y) < 0$ valgono le stesse
+        formule con $|h_1(y)|$ al posto di $h_1(y)$ davanti a $f$, come
+        nella (3.24).
+\end{enumerate}
+\end{soluzione}
+
+\begin{soluzione}{3.25}{libro}
+\begin{enumerate}[label=\alph*)]
+  \item La legge condizionale di $\bar X$ dato $Z = z$ è
+        $N(z, \frac1n)$ (media di $n$ v.a.\ $N(z, 1)$ indipendenti,
+        Esempi~3.43 e 3.19), quindi la densità congiunta è
+        \[
+          f(z, x) = \frac{1}{\sqrt{2\pi}\,\sigma} e^{-z^2/2\sigma^2}
+          \frac{\sqrt n}{\sqrt{2\pi}} e^{-n(x - z)^2/2}
+          = \frac{\sqrt n}{2\pi\sigma}
+          \exp\Bigl[-\frac12 \Bigl(z^2 \Bigl(n + \frac{1}{\sigma^2}\Bigr) - 2nxz + nx^2\Bigr)\Bigr].
+        \]
+        È l'esponenziale di una forma quadratica: confrontando con la
+        densità di una $N(0, \Gamma)$ (\S3.11) si vede che è normale.
+  \item Se $\Gamma$ è la matrice di covarianza, dall'esponente della
+        densità congiunta si ricava
+        \[
+          \Gamma^{-1} = \begin{pmatrix} \frac{1 + n\sigma^2}{\sigma^2} & -n \\ -n & n \end{pmatrix}.
+        \]
+        L'inversa si calcola con la regola
+        \[
+          \begin{pmatrix} a & b \\ c & d \end{pmatrix}^{-1}
+          = \frac{1}{ad - bc} \begin{pmatrix} d & -b \\ -c & a \end{pmatrix},
+        \]
+        quindi (qui $ad - bc = \frac{n}{\sigma^2}$)
+        \[
+          \Gamma = \begin{pmatrix} \sigma^2 & \sigma^2 \\ \sigma^2 & \frac{1 + n\sigma^2}{n} \end{pmatrix}.
+        \]
+  \item Poiché\pag{271} $Z - a\bar X$ e $\bar X$ hanno legge congiunta
+        normale, basta scegliere $a$ in modo che siano non correlate:
+        \[
+          0 = \Cov(Z - a\bar X, \bar X) = \Cov(Z, \bar X) - a \Var(\bar X)
+          = \sigma^2 - a\, \frac{1 + n\sigma^2}{n},
+        \]
+        da cui $a = \frac{n\sigma^2}{1 + n\sigma^2}$.
+  \item Come nel \S3.11, la legge condizionale è normale, di varianza
+        uguale a quella di $Z - a\bar X$, cioè
+        $\frac{\sigma^2}{1 + n\sigma^2}$, e di media
+        $ax = \frac{x n\sigma^2}{1 + n\sigma^2}$.
+  \item La migliore stima del valore di $Z$ sapendo che $\bar X = x$ è
+        la speranza condizionale (Proposizione~3.37)
+        $\frac{x n\sigma^2}{1 + n\sigma^2}$. Con i dati numerici:
+        \[
+          \frac{1{,}2 \cdot 30 \cdot 2}{1 + 30 \cdot 2} = \frac{72}{61} \approx 1{,}18.
+        \]
+\end{enumerate}
+\end{soluzione}
+
+\begin{correzione}[Soluzione 3.25 e), p.~271]
+Il libro dà il valore 1,17; il conto dà $\frac{72}{61} = 1{,}1803\ldots$,
+cioè 1,18.
+\end{correzione}
+
+\begin{soluzione}{3.26}{libro}
+\begin{enumerate}[label=\alph*)]
+  \item $X$ è il quadrato di una v.a.\ $N(0, \frac12)$ (Esempio~3.25
+        con $\frac{1}{2\sigma^2} = 1$). Se $X = Z^2$ con
+        $Z \sim N(0, \frac12)$, allora $\sqrt2\, Z \sim N(0, 1)$ e
+        \[
+          \P\{X \le 1\} = \P\{-1 \le Z \le 1\} = 2\Phi(\sqrt2) - 1 \approx 0{,}843
+        \]
+        (quest'ultima quantità si calcola con le tavole della legge
+        normale).
+  \item Con un'integrazione per parti la f.r.\ di una
+        $\Gamma(\frac32, 1)$ si riconduce a quella di una
+        $\Gamma(\frac12, 1)$, e così via \emph{(calcoli non presenti nel
+        libro)}. Come nell'approfondimento dopo la (3.40), se $F_{\alpha}$
+        è la f.r.\ di una $\Gamma(\alpha, 1)$,
+        $F_{\alpha+1}(x) = F_{\alpha}(x) - \frac{x^{\alpha} e^{-x}}{\Gamma(\alpha + 1)}$.
+        Con $\Gamma(\frac32) = \frac{\sqrt\pi}{2}$ e
+        $\Gamma(\frac52) = \frac{3\sqrt\pi}{4}$:
+        \begin{align*}
+          \P\{X \le 1\} &= F_{3/2}(1) = F_{1/2}(1) - \frac{2}{e\sqrt\pi} \approx 0{,}843 - 0{,}415 = 0{,}428
+          && \text{per } X \sim \Gamma(\tfrac32, 1), \\
+          \P\{X \le 1\} &= F_{5/2}(1) = F_{3/2}(1) - \frac{4}{3e\sqrt\pi} \approx 0{,}428 - 0{,}277 = 0{,}151
+          && \text{per } X \sim \Gamma(\tfrac52, 1).
+        \end{align*}
+\end{enumerate}
+\end{soluzione}
+
+\begin{correzione}[Soluzione 3.26 a), p.~271]
+Il libro dà $\P\{X \le 1\} = 0{,}844$. Con $\sqrt2 = 1{,}4142$ le
+tavole danno $\Phi(\sqrt2) \approx 0{,}9214$ e
+$2\Phi(\sqrt2) - 1 \approx 0{,}843$ (il valore del libro corrisponde a
+$\sqrt2$ arrotondato a 1,42).
+\end{correzione}
+
+\end{document}
