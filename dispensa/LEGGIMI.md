@@ -30,14 +30,16 @@ Per compilare: `make` (tutti i capitoli) oppure
 fatto, aggiornarne la scheda in `introduzione.tex`.
 
 Figure: i file TikZ in `figure/` sono generati da script Python
-(`figure/figure2.py` per il capitolo 2, `figure/figure3.py` per il
-capitolo 3: `python3 figureN.py` dentro `figure/`); vanno rigenerati solo se si cambia lo script.
+(`figure/figureN.py` per il capitolo N, dal 2 in poi: `python3
+figureN.py` dentro `figure/`); vanno rigenerati solo se si cambia lo
+script. Gli istogrammi del capitolo 4 sono simulazioni nuove con seme
+fisso, non quelle del libro.
 
 | Capitolo | File | Stato |
 |---|---|---|
 | 1 Spazi di probabilità (pp. 1-20) | `cap01-spazi-di-probabilita.tex` | fatto |
 | 2 Variabili aleatorie discrete (pp. 21-72) | `cap02-variabili-aleatorie-discrete.tex` | fatto |
 | 3 Variabili aleatorie continue (pp. 73-130) | `cap03-variabili-aleatorie-continue.tex` | fatto |
-| 4 Convergenza e approssimazione (pp. 131-146) | | da fare |
+| 4 Convergenza e approssimazione (pp. 131-146) | `cap04-convergenza-e-approssimazione.tex` | fatto |
 | 5 Catene di Markov (pp. 147-188) | | da fare |
 | 6 Statistica matematica (pp. 189-262) | | da fare |

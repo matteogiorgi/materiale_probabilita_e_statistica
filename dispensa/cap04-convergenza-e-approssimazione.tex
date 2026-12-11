@@ -1,0 +1,1056 @@
+% Dispensa del capitolo 4 di P. Baldi, Calcolo delle probabilita' e
+% statistica (pp. 131-145, la p. 146 e' bianca; esercizi pp. 143-145;
+% soluzioni pp. 271-272).
+% Compilazione: latexmk -pdf cap04-convergenza-e-approssimazione.tex
+% Le figure sono in figure/cap4-*.tex (generate da figure/figure4.py).
+\documentclass[11pt,a4paper,oneside,openany]{book}
+\input{preambolo}
+
+\begin{document}
+
+\capitolo{4}{Convergenza e approssimazione}
+
+In\pag{131} questo capitolo si vedono alcuni modi di definire la
+convergenza di una successione $\{X_n\}_n$ di v.a., con alcuni esempi
+notevoli. Sono nozioni molto importanti: spesso è complicato descrivere
+la legge di $X_n$, mentre, se $X_n \to X$ e $n$ è grande, può essere
+facile approssimarla con la legge del limite $X$.
+
+% =====================================================================
+\section{La legge dei grandi numeri}
+% =====================================================================
+
+\begin{definizione}{4.1}[convergenza quasi certa e in probabilità]
+Siano $X, X_1, X_2, \dots$ v.a.\ (reali o $m$-dimensionali). Si dice
+che $X_n$ \emph{converge a $X$ quasi certamente}
+($X_n \xrightarrow{\text{q.c.}} X$) se l'insieme degli
+$\omega \in \Omega$ tali che
+\[
+  \lim_{n \to \infty} X_n(\omega) = X(\omega)
+\]
+ha probabilità 1.
+
+Si dice che $X_n$ \emph{converge a $X$ in probabilità}
+($X_n \xrightarrow{\P} X$) se e solo se per ogni $\eta > 0$ fissato
+\[
+  \lim_{n \to \infty} \P\{|X_n - X| > \eta\} = 0.
+\]
+\end{definizione}
+
+Si può dimostrare che la convergenza q.c.\ implica quella in
+probabilità: se $X_n \xrightarrow{\text{q.c.}} X$ allora
+$X_n \xrightarrow{\P} X$.
+
+Si lanci $n$ volte una moneta e sia $k$ il numero di teste: $\frac{k}{n}$
+è la proporzione di teste in $n$ lanci. Se la moneta è equilibrata,
+l'intuizione suggerisce che questa proporzione non si discosti troppo
+da $\frac12$. Sarà difficile osservare esattamente $\frac{k}{n} = \frac12$
+(tante teste quante croci), ed è sempre possibile che negli $n$ lanci,
+per combinazione, esca un numero anomalo (molto grande o molto piccolo)
+di teste, con una proporzione $\frac{k}{n}$ lontana
+da\pag{132} $\frac12$. L'intuizione dice però anche che, al crescere di
+$n$, questo fenomeno dovrebbe sparire: un'eccedenza di teste nei primi
+lanci verrebbe compensata dai lanci successivi, e la proporzione
+dovrebbe stabilizzarsi intorno a $\frac12$.
+
+Il modello è una successione $X_1, X_2, \dots$ di v.a.\ indipendenti,
+tutte di Bernoulli $B(1, \frac12)$, dove l'evento $\{X_i = 1\}$
+corrisponde a ``l'$i$-esimo lancio ha dato testa''. Il numero di teste
+in $n$ lanci è $X_1 + \dots + X_n$, e la proporzione di teste
+($\frac{k}{n}$ di prima) è
+\[
+  \bar X_n = \frac{1}{n} (X_1 + \dots + X_n).
+\]
+Ci si aspetta quindi che $\bar X_n$ prenda valori lontani da $\frac12$
+con probabilità sempre minore: è quanto afferma la legge dei grandi
+numeri.
+
+\begin{teorema}{4.2}[legge dei grandi numeri]
+Sia $\{X_n\}_n$ una successione di v.a.\ indipendenti e con la stessa
+legge, con speranza matematica $\mu$ e varianza finita $\sigma^2$.
+Allora, posto
+\[
+  \bar X_n = \frac{1}{n} (X_1 + \dots + X_n),
+\]
+si ha $\bar X_n \xrightarrow{\text{q.c.}} \mu$ (e quindi anche
+$\bar X_n \xrightarrow{\P} \mu$).
+\end{teorema}
+
+\begin{proof}
+Si dimostra solo la convergenza in probabilità. $\bar X_n$ ha media
+$\mu$,
+\[
+  \E[\bar X_n] = \frac{1}{n} \E[X_1 + \dots + X_n]
+  = \frac{1}{n} \bigl(\E[X_1] + \dots + \E[X_n]\bigr) = \mu,
+\]
+e varianza
+\[
+  \Var(\bar X_n) = \frac{1}{n^2} \Var(X_1 + \dots + X_n)
+  = \frac{1}{n^2} \bigl(\Var(X_1) + \dots + \Var(X_n)\bigr)
+  = \frac{1}{n^2}\, n \Var(X_1) = \frac{\sigma^2}{n}.
+\]
+Basta ora applicare la disuguaglianza di Chebychev
+(Proposizione~2.38):
+\[
+  \P\{|\bar X_n - \mu| > \eta\} \le \frac{\Var(\bar X_n)}{\eta^2}
+  = \frac{\sigma^2}{n\eta^2} \to 0. \qedhere
+\]
+\end{proof}
+
+\begin{esempio}{4.3}[stimare la probabilità di testa]
+Non\pag{133} si sa se una moneta sia equilibrata. La legge dei grandi
+numeri dà uno strumento per stimare la probabilità $p$ di ottenere
+testa in un lancio: si lancia $n$ volte la moneta e si stima $p$ con
+\[
+  \bar X_n = \frac{\text{numero di teste in } n \text{ lanci}}{n}.
+\]
+Infatti, se
+\[
+  X_i =
+  \begin{cases}
+    1 & \text{se l'$i$-esimo lancio dà testa} \\
+    0 & \text{altrimenti,}
+  \end{cases}
+\]
+allora $\bar X_n = \frac{1}{n} (X_1 + \dots + X_n)$ e per il
+Teorema~4.2 $\bar X_n \to p = \E[X_i]$.
+\end{esempio}
+
+\begin{esempio}{4.3}[continuazione]
+In pratica si può fare solo un numero finito di lanci, e occorre
+valutare l'errore che si commette stimando $p$ con $\bar X_n$ per $n$
+fissato. Può succedere che, lanciando la moneta 1000 volte, esca sempre
+testa: si avrebbe $\bar X_n = 1$, ben diverso dal vero valore
+$p = \frac12$, ma la probabilità che accada è molto piccola. Si può
+allora fissare un errore $\eta$ e stimare la probabilità di commettere
+un errore più grande, cioè maggiorare $\P\{|\bar X_n - p| > \eta\}$.
+Il calcolo con la f.r.\ di una legge binomiale con $n$ molto grande è
+difficile (per $n$ non troppo grande ci sono tavole numeriche); per ora
+si usa la disuguaglianza di Chebychev:
+\[
+  \P\{|\bar X_n - p| > \eta\} \le \frac{\Var(\bar X_n)}{\eta^2}
+  = \frac{1}{n^2} \frac{1}{\eta^2}\, n\, p(1 - p)
+  = \frac{p(1 - p)}{\eta^2} \cdot \frac{1}{n}.
+\]
+La maggiorazione dipende ancora da $p$, che non si conosce, ma
+$p(1 - p) \le \frac14$ per ogni $0 \le p \le 1$, quindi
+\[
+  \P\{|\bar X_n - p| > \eta\} \le \frac{1}{4\eta^2} \cdot \frac{1}{n}.
+\]
+Per esempio, per $n = 50$ la probabilità che $p$ disti da $\bar X_n$
+più di $0{,}1$ è al più $0{,}5$. È una valutazione molto grossolana,
+che si migliorerà presto (fine del \S4.4).
+
+Si sta affrontando il problema\pag{134} di stimare, a partire
+dall'osservazione, il modello di un fenomeno aleatorio: come accennato
+nell'Osservazione~2.13, è un problema di Statistica matematica, che
+verrà ripreso in modo organico nel capitolo dedicato.
+\end{esempio}
+
+\begin{esempio}{4.4}[istogrammi]
+Siano $X_1, X_2, \dots$ v.a.\ indipendenti e identicamente distribuite
+(i.i.d.)\ di densità $f$. Si divide un intervallo limitato $[a, b]$ in
+sottointervalli $I_1, \dots, I_k$ e per ogni $h = 1, \dots, k$ si pone
+\[
+  Z_h^{(n)} = \frac{1}{n} \sum_{i=1}^{n} \ind_{I_h}(X_i).
+\]
+$\sum_{i=1}^{n} \ind_{I_h}(X_i)$ è il numero di indici $i = 1, \dots, n$
+con $X_i \in I_h$, quindi $Z_h^{(n)}$ è la proporzione delle prime $n$
+osservazioni $X_1, \dots, X_n$ che cadono nell'intervallo $I_h$.
+
+Di solito si visualizzano $Z_1^{(n)}, \dots, Z_k^{(n)}$ costruendo
+sopra ogni intervallo $I_h$ un rettangolo di area proporzionale a
+$Z_h^{(n)}$; se gli intervalli hanno uguale ampiezza, le altezze dei
+rettangoli sono proporzionali a $Z_h^{(n)}$. La figura si chiama
+\emph{istogramma}: è un metodo molto usato per descrivere visivamente
+come si sono distribuiti i valori di $X_1, \dots, X_n$.
+
+Per $n \to \infty$ la legge dei grandi numeri dà
+\[
+  Z_h^{(n)} \xrightarrow{\text{q.c.}} \E[\ind_{I_h}(X_i)] = \P\{X_i \in I_h\}
+  = \int_{I_h} f(x) \,\dd x.
+\]
+Se gli intervalli $I_h$ sono abbastanza piccoli, perché la variazione
+di $f$ su ciascuno sia piccola, le altezze dei rettangoli tenderanno a
+essere proporzionali ai valori di $f$ sugli intervalli corrispondenti:
+per $n$ grande l'istogramma\pag{135} dà informazioni sull'andamento
+della densità $f$. La Figura~4.1 mostra un istogramma di $n = 200$
+osservazioni di legge $\Gamma(3, 1)$, confrontato con la densità.
+\end{esempio}
+
+\begin{figure}[H]
+\centering
+\input{figure/cap4-istogramma-gamma}\par
+{\footnotesize\color{grigio}Figura 4.1: istogramma di 200 osservazioni
+indipendenti di legge $\Gamma(3, 1)$ (simulate), con la densità}
+\end{figure}
+
+% =====================================================================
+\section{Convergenza in legge}
+% =====================================================================
+
+\begin{definizione}{4.5}[convergenza in legge]
+Siano $X, X_1, X_2, \dots$ v.a.\ reali e $F, F_1, F_2, \dots$ le
+rispettive funzioni di ripartizione. Si dice che $X_n$ \emph{converge a
+$X$ in legge} ($X_n \xrightarrow{\mathcal{L}} X$) se e solo se
+\[
+  \lim_{n \to \infty} F_n(x) = F(x)
+\]
+per ogni punto $x \in \R$ di continuità per $F$.
+\end{definizione}
+
+\begin{osservazione}[4.6]
+La convergenza in legge dipende solo dalle leggi di
+$X, X_1, X_2, \dots$: se $Y, Y_1, Y_2, \dots$ sono altre v.a.\ con
+$X \sim Y$, $X_1 \sim Y_1$, $X_2 \sim Y_2, \dots$, allora
+$X_n \xrightarrow{\mathcal{L}} X$ implica
+$Y_n \xrightarrow{\mathcal{L}} Y$. La Definizione~4.5 chiede solo che
+la legge di $X_n$ converga, in un senso opportuno, alla legge di $X$.
+
+Si vede già la differenza con la convergenza in probabilità, che ha
+senso solo se le v.a.\ sono definite sullo stesso spazio di
+probabilità e che dipende dalle leggi congiunte di $(X, X_i)$. Si può
+dimostrare che la convergenza in legge è più debole di quella in
+probabilità. Fra i tipi di convergenza di questo capitolo la gerarchia
+è quindi: la convergenza q.c.\ implica quella in probabilità, che a sua
+volta implica quella in legge.
+\end{osservazione}
+
+\begin{osservazione}[4.7]
+In alcuni casi ci sono criteri semplici per verificare la convergenza
+in legge. Se per esempio $X, X_1, X_2, \dots$ sono a valori interi
+$\ge 0$, i punti di continuità della f.r.\ $F$ di $X$ sono tutti i
+reali tranne al più gli interi $\ge 0$. Se allora
+$X_n \xrightarrow{\mathcal{L}} X$, poiché i punti $k \pm \frac12$ sono
+di continuità per $F$, per ogni intero $k \ge 0$
+\[
+  \P\{X_n = k\} = F_n\bigl(k + \tfrac12\bigr) - F_n\bigl(k - \tfrac12\bigr)
+  \to F\bigl(k + \tfrac12\bigr) - F\bigl(k - \tfrac12\bigr) = \P\{X = k\}.
+\]
+Viceversa, se $\P\{X_n = k\} \to \P\{X = k\}$ per ogni
+$k = 0, 1, 2, \dots$, allora per ogni $x \in \R$
+($\lfloor x \rfloor$ è la parte intera di $x$)
+\[
+  F_n(x) = \P\{X_n \le x\} = \sum_{k=0}^{\lfloor x \rfloor} \P\{X_n = k\}
+  \to \sum_{k=0}^{\lfloor x \rfloor} \P\{X = k\} = \P\{X \le x\} = F(x).
+\]
+In conclusione, se $X, X_1, X_2, \dots$ sono tutte a valori interi
+$\ge 0$,\pag{136} $X_n$ converge in legge a $X$ se e solo se
+$\P\{X_n = k\} \to \P\{X = k\}$ per ogni intero $k \ge 0$; in più,
+$F_n(x) \to F(x)$ per ogni $x \in \R$ (compresi i punti di
+discontinuità). In particolare, per il calcolo del \S2.2, se
+$X_n \sim B(n, \frac{\lambda}{n})$, $X_n$ converge in legge a una v.a.\
+$X$ di Poisson di parametro $\lambda$.
+\end{osservazione}
+
+Il teorema seguente dà un criterio di convergenza in legge talvolta più
+facile da verificare della Definizione~4.5.
+
+\begin{teorema}{4.8}[P.~Lévy]
+Siano $X, X_1, X_2, \dots$ v.a.\ reali e $\phi, \phi_1, \phi_2, \dots$
+le rispettive funzioni caratteristiche. Allora
+$X_n \xrightarrow{\mathcal{L}} X$ se e solo se
+$\phi_n(\theta) \to \phi(\theta)$ per ogni $\theta \in \R$.
+\end{teorema}
+
+In pratica, per provare una convergenza in legge si sceglie di volta in
+volta se verificare la Definizione~4.5 o il criterio con le funzioni
+caratteristiche del Teorema~4.8.
+
+\begin{esempio}{4.9}[esempi di convergenza in legge]
+\begin{enumerate}[label=\alph*)]
+  \item $X_n$ prende con probabilità 1 il valore $\frac{1}{n}$. Allora
+        $X_n$ converge in legge a una v.a.\ $X$ che vale 0 con
+        probabilità 1. Infatti la f.r.\ di $X$ e quella di $X_n$ sono
+        \[
+          F(x) =
+          \begin{cases}
+            0 & \text{se } x < 0 \\
+            1 & \text{se } x \ge 0,
+          \end{cases}
+          \qquad
+          F_n(x) =
+          \begin{cases}
+            0 & \text{se } x < \frac{1}{n} \\
+            1 & \text{se } x \ge \frac{1}{n}.
+          \end{cases}
+        \]
+        L'unico punto di discontinuità di $F$ è $x = 0$. Se $x < 0$,
+        $F_n(x) = F(x)$ per ogni $n$; se $x > 0$, per $n$ abbastanza
+        grande $x \ge \frac{1}{n}$ e quindi $F_n(x) = 1 = F(x)$: la
+        convergenza in legge è verificata. Si osservi che
+        $F_n(0) = 0$ per ogni $n$ mentre $F(0) = 1$: $F_n$ non converge
+        a $F$ nel punto 0, di discontinuità per $F$.
+
+        In alternativa (e qui sarebbe stato più semplice) si poteva
+        usare il Teorema di P.~Lévy:
+        $\phi_n(\theta) = e^{i\theta/n} \to 1$, e la funzione
+        caratteristica di una v.a.\ che vale 0 con probabilità 1 è
+        proprio identicamente uguale a 1.
+\end{enumerate}
+\end{esempio}
+
+\begin{esempio}{4.9}[continuazione]
+\begin{enumerate}[label=\alph*), start=2]
+  \item $X_n$ prende i valori
+        $0, \frac{1}{n}, \frac{2}{n}, \dots, \frac{n-1}{n}$, ciascuno
+        con probabilità $\frac{1}{n}$. Qual è il limite in legge di
+        $\{X_n\}_n$?
+
+        Le $X_n$ prendono valori sempre più fitti nell'intervallo
+        $[0, 1]$, e\pag{137} l'intuizione suggerisce che il limite in
+        legge sia una v.a.\ uniforme. Si calcola il limite delle f.r.:
+        se $0 \le x < 1$, ci sono $\lfloor nx \rfloor + 1$ punti della
+        forma $\frac{k}{n}$ ($k = 0, 1, \dots$) con $\frac{k}{n} \le x$,
+        dove $\lfloor\ \rfloor$ è la parte intera. Quindi per
+        $0 \le x < 1$
+        \[
+          F_n(x) = \P\{X_n \le x\} = \frac{1}{n} \bigl(\lfloor nx \rfloor + 1\bigr),
+        \]
+        e poiché $nx - 1 \le \lfloor nx \rfloor \le nx$, per il teorema
+        del confronto
+        \[
+          \lim_{n \to \infty} F_n(x) = \lim_{n \to \infty} \frac{\lfloor nx \rfloor + 1}{n} = x.
+        \]
+        Poiché $F_n \equiv 0$ per $x < 0$ e $F_n \equiv 1$ per
+        $x \ge 1$, $F_n(x)$ converge, per ogni $x$, a
+        \[
+          F(x) =
+          \begin{cases}
+            0 & \text{se } x < 0 \\
+            x & \text{se } 0 \le x \le 1 \\
+            1 & \text{se } x > 1,
+          \end{cases}
+        \]
+        che è la f.r.\ di una v.a.\ uniforme su $[0, 1]$. La verifica
+        con le funzioni caratteristiche sarebbe stata un po' più
+        complicata.
+\end{enumerate}
+\end{esempio}
+
+\begin{correzione}[Esempio 4.9 b), p.~137]
+Il libro scrive $F_n(x) = \frac{1}{n}(\lfloor nx \rfloor + 1)$ per
+$0 \le x \le 1$; per $x = 1$ darebbe $F_n(1) = \frac{n + 1}{n} > 1$.
+Il valore più grande di $X_n$ è $\frac{n-1}{n}$, quindi i punti
+$\frac{k}{n} \le x$ sono $\lfloor nx \rfloor + 1$ solo per
+$0 \le x < 1$, mentre $F_n(1) = 1$. Il limite non cambia.
+\end{correzione}
+
+\begin{esempio}{4.9}[continuazione]
+\begin{enumerate}[label=\alph*), start=3]
+  \item $X_n \sim N(\mu, \frac{1}{n})$. Come visto nel \S3.5, le $X_n$
+        hanno densità a campana centrate tutte in $\mu$, sempre più alte
+        e strette al crescere di $n$: un eventuale limite dovrebbe
+        essere concentrato in $\mu$. Anche qui si può calcolare il
+        limite delle f.r.\ oppure usare le funzioni caratteristiche, che
+        in questo caso danno il metodo più semplice:
+        \[
+          \phi_n(\theta) = e^{i\mu\theta} e^{-\theta^2/2n} \to e^{i\mu\theta},
+        \]
+        che è la funzione caratteristica di una v.a.\ che vale $\mu$ con
+        probabilità 1.
+  \item $X_n \sim N(0, n)$. Anche qui il calcolo è più semplice con le
+        funzioni caratteristiche:
+        \[
+          \phi_n(\theta) = e^{-n\theta^2/2} \to \psi(\theta) =
+          \begin{cases}
+            1 & \text{se } \theta = 0 \\
+            0 & \text{se } \theta \ne 0.
+          \end{cases}
+        \]
+        Se $\{X_n\}_n$ convergesse in legge a una v.a.\ $X$,
+        $\phi_n(\theta)$ convergerebbe a $\phi_X(\theta)$. Non è
+        possibile, perché $\psi$ non può essere una funzione
+        caratteristica: non è continua in 0, mentre tutte le funzioni
+        caratteristiche sono continue (Proposizione~3.40). Quindi
+        $\{X_n\}_n$ non converge in legge.
+\end{enumerate}
+\end{esempio}
+
+% =====================================================================
+\section{Il Teorema Limite Centrale}
+% =====================================================================
+
+Servono\pag{138} alcuni fatti sulle funzioni esponenziale e logaritmo
+complesse.
+
+La funzione esponenziale complessa si può definire per ogni numero
+complesso $z$ in uno dei due modi equivalenti
+\begin{equation}
+  e^z = e^{\operatorname{Re} z} \bigl(\cos(\operatorname{Im} z) + i \sin(\operatorname{Im} z)\bigr),
+  \qquad
+  e^z = \sum_{n=0}^{\infty} \frac{z^n}{n!}. \tag{4.1}
+\end{equation}
+L'esponenziale reale è la restrizione a $\R$ dell'esponenziale
+complessa. Quest'ultima non è iniettiva, perché $e^z = e^{z + 2k\pi i}$
+per ogni intero $k$, ma lo è la sua restrizione alla striscia
+$\{z : -\pi < \operatorname{Im} z \le \pi\}$ del piano complesso. Anzi,
+come funzione definita su questa striscia è invertibile, e si vede
+subito che l'inversa è
+\[
+  \log z = \log|z| + i \arg z.
+\]
+Si può dimostrare che il logaritmo complesso ha lo sviluppo in serie di
+potenze (analogo a quello del logaritmo reale)
+\[
+  \log(z + 1) = \sum_{n=1}^{\infty} (-1)^{n+1} \frac{z^n}{n},
+\]
+convergente per $|z| < 1$. Da questo sviluppo si ricava che
+$\log(z + 1) \sim z$ per $z \to 0$.
+
+\begin{correzione}[p.~138]
+Il libro scrive la striscia come $\{z ;\, -i\pi < \operatorname{Im} z \le i\pi\}$:
+$\operatorname{Im} z$ è un numero reale, e la condizione corretta è
+$-\pi < \operatorname{Im} z \le \pi$.
+\end{correzione}
+
+\begin{teorema}{4.10}[Teorema Limite Centrale]
+Sia $\{X_n\}_n$ una successione di v.a.\ indipendenti equidistribuite,
+di media $\mu$ e varianza $\sigma^2 > 0$. Allora, posto
+\[
+  S_n^* = \frac{X_1 + \dots + X_n - n\mu}{\sigma\sqrt{n}},
+\]
+$S_n^*$ converge in legge a una v.a.\ $N(0, 1)$.
+\end{teorema}
+
+\begin{proof}
+Sia $Y_j = \frac{X_j - \mu}{\sigma}$: le v.a.\ $Y_j$ sono centrate,
+hanno varianza 1 e
+\[
+  S_n^* = \frac{1}{\sqrt{n}} (Y_1 + \dots + Y_n).
+\]
+Se\pag{139} $\phi$ è la funzione caratteristica delle $Y_j$ (hanno
+tutte la stessa legge, quindi la stessa funzione caratteristica), per
+le (3.49) e (3.51)
+\[
+  \phi_{S_n^*}(\theta) = \phi\Bigl(\frac{\theta}{\sqrt{n}}\Bigr)^n
+  = \Bigl(1 + \Bigl(\phi\Bigl(\frac{\theta}{\sqrt{n}}\Bigr) - 1\Bigr)\Bigr)^n.
+\]
+Per il Teorema di P.~Lévy basta mostrare che
+$\phi_{S_n^*}(\theta) \to e^{-\theta^2/2}$, la funzione caratteristica
+di una v.a.\ $N(0, 1)$. Il limite è della classica forma $1^\infty$.
+Si calcola il polinomio di Taylor di $\phi$ in $\theta = 0$: per la
+(3.53) $\phi'(0) = i\,\E[Y_j] = 0$ e
+$\phi''(0) = -\E[Y_j^2] = -\Var(Y_j) = -1$, quindi
+\[
+  \phi(\theta) = 1 - \frac{\theta^2}{2} + o(|\theta|^2),
+\]
+e per $n \to +\infty$
+\[
+  \phi\Bigl(\frac{\theta}{\sqrt{n}}\Bigr) - 1 = -\frac{\theta^2}{2n} + o\Bigl(\frac{1}{n}\Bigr).
+\]
+Poiché $\log(1 + z) \sim z$ per $z \to 0$,
+\begin{align*}
+  \lim_{n \to \infty} \phi_{S_n^*}(\theta)
+  &= \lim_{n \to \infty} \Bigl(1 + \Bigl(\phi\Bigl(\frac{\theta}{\sqrt{n}}\Bigr) - 1\Bigr)\Bigr)^n
+   = \lim_{n \to \infty} \exp\Bigl[n \log\Bigl(1 + \Bigl(\phi\Bigl(\frac{\theta}{\sqrt{n}}\Bigr) - 1\Bigr)\Bigr)\Bigr] \\
+  &= \exp\Bigl[\lim_{n \to \infty} n \Bigl(\phi\Bigl(\frac{\theta}{\sqrt{n}}\Bigr) - 1\Bigr)\Bigr]
+   = \exp\Bigl[\lim_{n \to \infty} n \Bigl(-\frac{\theta^2}{2n} + o\Bigl(\frac{1}{n}\Bigr)\Bigr)\Bigr]
+   = e^{-\theta^2/2}. \qedhere
+\end{align*}
+\end{proof}
+
+\begin{formula}[Teorema Limite Centrale]
+Se $X_1, X_2, \dots$ sono i.i.d.\ con media $\mu$ e varianza
+$\sigma^2 > 0$, per $n$ grande
+\[
+  S_n^* = \frac{X_1 + \dots + X_n - n\mu}{\sigma\sqrt{n}} \approx N(0, 1),
+\]
+\emph{qualunque} sia la legge delle $X_j$.
+\end{formula}
+
+Il Teorema~4.10 è un risultato notevole: la legge di $S_n^*$, in
+genere complicata da scrivere, per $n$ grande si approssima con una
+legge $N(0, 1)$, e questo \emph{qualunque} sia la legge delle $X_j$
+(purché abbia momento del secondo ordine finito). Nel prossimo
+paragrafo se ne vedranno applicazioni importanti.
+
+Un modo di vedere il Teorema Limite Centrale è il seguente. Se per
+semplicità $\mu = 0$, $S_n^*$ si scrive
+\[
+  S_n^* = \frac{X_1}{\sqrt{n}} + \dots + \frac{X_n}{\sqrt{n}},
+\]
+cioè\pag{140} $S_n^*$ è la somma di un numero sempre più grande di v.a.\
+sempre più ``piccole''. Si può dimostrare che il Teorema Limite Centrale
+resta vero (cioè $S_n^* \xrightarrow{\mathcal{L}} N(0, 1)$) se $S_n^*$
+è una somma di un numero crescente di v.a.\ indipendenti, tutte
+``piccole'' (in un senso da precisare), anche senza l'ipotesi che siano
+equidistribuite.
+
+In altre parole, il Teorema Limite Centrale afferma che un effetto casuale risultante di
+molti effetti aleatori, ciascuno dei quali dà solo un piccolo contributo
+all'effetto finale, segue approssimativamente una legge normale. Per
+questo, per esempio, si assume spesso che un errore di misurazione segua
+una legge normale: in assenza di errore sistematico è ragionevole
+pensare che la discrepanza tra il valore vero e quello misurato sia la
+risultante di numerosi piccoli errori sovrapposti, e quindi che l'errore
+finale segua una legge normale (e l'esperienza lo conferma).
+
+% =====================================================================
+\section{Approssimazione normale}
+% =====================================================================
+
+Il Teorema Limite Centrale giustifica, in pratica, l'approssimazione
+della legge di $S_n^*$ con una $N(0, 1)$. Tradizionalmente si considera
+che l'approssimazione sia applicabile per $n$ tra 30 e 50. Questi
+valori vengono dall'esperienza empirica: non ci sono risultati teorici
+che li giustifichino.
+
+Anzi, con degli esempi si mostra che, qualunque sia $n$, si trovano v.a.\
+$X_i$ per cui la distribuzione di $S_n^*$ è lontana dalla $N(0, 1)$.
+Per esempio, se $X_i \sim B(1, p)$, l'esperienza dice che perché
+l'approssimazione sia soddisfacente deve essere $np \ge 5$ e
+$n(1 - p) \ge 5$ (si vedano le figure seguenti). Quindi per valori
+estremi di $p$, molto vicini a 1 oppure a 0, può servire un $n$ molto
+grande: a questi valori di $p$ corrispondono distribuzioni molto
+asimmetriche. I valori di $n$ indicati (30 o 50) vanno quindi
+considerati validi per la maggior parte delle distribuzioni che si
+incontrano in pratica, ma vanno aumentati in presenza di leggi molto
+asimmetriche.
+
+L'approssimazione con la legge normale si basa sulla relazione
+seguente, dove $X_1, X_2, \dots$ sono come nell'enunciato del
+Teorema~4.10.
+
+\begin{formula}[Approssimazione normale]
+\begin{equation}
+  \P\{X_1 + \dots + X_n \le x\}
+  = \P\Bigl\{S_n^* \le \frac{x - n\mu}{\sigma\sqrt{n}}\Bigr\}
+  \simeq \Phi\Bigl(\frac{x - n\mu}{\sigma\sqrt{n}}\Bigr), \tag{4.2}
+\end{equation}
+dove $\Phi$ è la funzione di ripartizione della legge $N(0, 1)$. Si
+parlerà sempre di \emph{approssimazione normale} facendo riferimento
+alla (4.2).
+\end{formula}
+
+\begin{figure}[H]
+\centering
+\begin{tabular}{c@{\qquad}c}
+\input{figure/cap4-tlc-50-05} & \input{figure/cap4-tlc-50-095} \\[0.2em]
+{\footnotesize\color{grigio}Figura 4.2: $p = 0{,}5$, $n = 50$} &
+{\footnotesize\color{grigio}Figura 4.3: $p = 0{,}95$, $n = 50$}
+\end{tabular}
+
+\medskip
+\input{figure/cap4-tlc-500-095}\par
+{\footnotesize\color{grigio}Figura 4.4: $p = 0{,}95$, $n = 500$}
+
+\medskip
+{\footnotesize\color{grigio}Istogrammi di 200 simulazioni di $S_n^*$
+per leggi di Bernoulli, con la densità $N(0, 1)$. Con
+$p = 0{,}95$ e $n = 50$ ($n(1 - p) = 2{,}5 < 5$) l'istogramma è
+chiaramente asimmetrico; con $n = 500$ l'accordo con la densità
+$N(0, 1)$ è buono.}
+\end{figure}
+
+\begin{esempio}{4.11}[durata di 40 lampade]
+Una\pag{141} lampada ha un tempo di vita di legge esponenziale di media
+$\mu = 10$ giorni. Appena la lampada smette di funzionare viene
+sostituita con una nuova. Qual è la probabilità che 40 lampade bastino
+per un anno?
+
+Se $X_i$ è la durata della $i$-esima lampada, si può supporre che le
+$X_i$ siano indipendenti, esponenziali di parametro
+$\lambda = \frac{1}{\mu} = \frac{1}{10}$ (quindi con media 10 e
+deviazione standard $\sigma = 10$). La probabilità richiesta è
+$\P\{X_1 + \dots + X_{40} \ge 365\}$, e con la (4.2) e le tavole della
+legge normale
+\begin{align*}
+  \P\{X_1 + \dots + X_{40} \ge 365\}
+  &= 1 - \P\{X_1 + \dots + X_{40} < 365\} \\
+  &\simeq 1 - \Phi\Bigl(\frac{365 - 40 \cdot 10}{10 \cdot \sqrt{40}}\Bigr)
+   = 1 - \Phi(-0{,}55) = 0{,}71.
+\end{align*}
+Poiché $X_1 + \dots + X_{40}$ segue una legge $\Gamma(40, \lambda)$,
+questo esempio mostra\pag{142} come la legge normale si possa usare per
+approssimare una legge $\Gamma(n, \lambda)$ per $n$ grande. La stessa
+idea serve per approssimare la f.r.\ di leggi binomiali $B(n, p)$ con
+$n$ molto grande, o di Poisson di parametro $\lambda$ grande (che si può
+vedere come la legge della somma di $n$ v.a.\ di Poisson di parametro
+$\frac{\lambda}{n}$).
+\end{esempio}
+
+\begin{esempio}{4.12}[almeno 29 teste su 50]
+Qual è la probabilità di ottenere almeno 29 teste in 50 lanci di una
+moneta equilibrata?
+
+Si tratta di calcolare $\P\{X_1 + \dots + X_{50} > 28\}$, dove le $X_i$
+sono indipendenti e $B(1, \frac12)$, con media $\frac12$ e deviazione
+standard $\frac12$. Con la (4.2)
+\begin{align*}
+  \P\{X_1 + \dots + X_{50} > 28\} &= 1 - \P\{X_1 + \dots + X_{50} \le 28\} \\
+  &\simeq 1 - \Phi\Bigl(\frac{28 - 50 \cdot 0{,}5}{\sqrt{50} \cdot 0{,}5}\Bigr)
+   = 1 - \Phi(0{,}85) = 0{,}2.
+\end{align*}
+Il calcolo esatto avrebbe dato $0{,}16$. Poiché però le $X_i$ prendono
+valori interi,
+\[
+  \P\{X_1 + \dots + X_{50} > 28\} = \P\{X_1 + \dots + X_{50} > 28{,}5\},
+\]
+e l'approssimazione normale dà ora
+\begin{align*}
+  \P\{X_1 + \dots + X_{50} > 28{,}5\} &= 1 - \P\{X_1 + \dots + X_{50} \le 28{,}5\} \\
+  &\simeq 1 - \Phi\Bigl(\frac{28{,}5 - 50 \cdot 0{,}5}{\sqrt{50} \cdot 0{,}5}\Bigr)
+   = 1 - \Phi(0{,}99) = 0{,}16.
+\end{align*}
+In generale, con v.a.\ a valori interi si ottiene un'approssimazione
+migliore\pag{143} scrivendo $\P\{X_1 + \dots + X_n \le k + \frac12\}$
+invece di $\P\{X_1 + \dots + X_n \le k\}$.
+\end{esempio}
+
+\begin{formula}[Correzione di continuità]
+Se le $X_i$ prendono valori interi e $k$ è intero,
+\[
+  \P\{X_1 + \dots + X_n \le k\} = \P\bigl\{X_1 + \dots + X_n \le k + \tfrac12\bigr\}
+  \simeq \Phi\Bigl(\frac{k + \frac12 - n\mu}{\sigma\sqrt{n}}\Bigr).
+\]
+\end{formula}
+
+L'approssimazione normale serve anche a stimare la probabilità di uno
+scarto dalla media nella legge dei grandi numeri, cui si è accennato
+nell'Esempio~4.3. Se $X_1, X_2, \dots$ sono i.i.d.\ di media $\mu$ e
+varianza $\sigma^2$ e, al solito,
+$\bar X_n = \frac{1}{n} (X_1 + \dots + X_n)$, per ogni $\alpha > 0$
+\begin{equation}
+  \begin{aligned}
+    \P\{|\bar X_n - \mu| > \alpha\}
+    &= \P\bigl(\{\bar X_n > \mu + \alpha\} \cup \{\bar X_n < \mu - \alpha\}\bigr) \\
+    &= \P\{X_1 + \dots + X_n > n(\mu + \alpha)\} + \P\{X_1 + \dots + X_n < n(\mu - \alpha)\} \\
+    &\simeq 1 - \Phi\Bigl(\frac{n(\mu + \alpha) - n\mu}{\sigma\sqrt{n}}\Bigr)
+       + \Phi\Bigl(\frac{n(\mu - \alpha) - n\mu}{\sigma\sqrt{n}}\Bigr) \\
+    &= 1 - \Phi\Bigl(\frac{\alpha}{\sigma}\sqrt{n}\Bigr) + \Phi\Bigl(-\frac{\alpha}{\sigma}\sqrt{n}\Bigr)
+     = 2\Phi\Bigl(-\frac{\alpha}{\sigma}\sqrt{n}\Bigr).
+  \end{aligned} \tag{4.3}
+\end{equation}
+
+\begin{correzione}[formula (4.3), p.~143]
+Nella seconda riga il libro scrive
+$\P\{X_1 + \dots + X_n < n(\mu + \alpha)\}$: l'evento
+$\{\bar X_n < \mu - \alpha\}$ è
+$\{X_1 + \dots + X_n < n(\mu - \alpha)\}$, come del resto usa la
+riga successiva.
+\end{correzione}
+
+\begin{esempio}{4.3}[ripreso]
+In 50 lanci di una moneta equilibrata, la probabilità che la
+proporzione di teste $\bar X_{50}$ disti da $p$ per più di $0{,}1$ è,
+per la (4.3) con $\sigma = \sqrt{p(1 - p)}$ e maggiorando al solito
+$p(1 - p)$ con $\frac14$,
+\[
+  \P\{|\bar X_{50} - p| \ge 0{,}1\}
+  \simeq 2\Phi\Bigl(-\frac{0{,}1}{\sqrt{p(1 - p)}} \sqrt{50}\Bigr)
+  \le 2\Phi(-0{,}1 \cdot 2 \cdot \sqrt{50}) = 2\Phi(-1{,}41) = 0{,}16,
+\]
+una valutazione molto più precisa del valore $0{,}5$ ottenuto con la
+disuguaglianza di Chebychev nel \S4.1.
+\end{esempio}
+
+\begin{formula}[Scarto dalla media nella legge dei grandi numeri]
+\[
+  \P\{|\bar X_n - \mu| > \alpha\} \simeq 2\Phi\Bigl(-\frac{\alpha}{\sigma}\sqrt{n}\Bigr).
+\]
+\end{formula}
+
+% =====================================================================
+\sezionesn{Esercizi}
+% =====================================================================
+
+\begin{esercizio}{4.1}
+Sia $\{X_n\}_n$ una successione di v.a.\ di legge geometrica di
+parametro $p_n = \frac{\lambda}{n}$. La successione
+$\{\frac{1}{n} X_n\}_n$ converge in legge? In caso affermativo, qual è
+la legge limite?
+\end{esercizio}
+
+\begin{esercizio}{4.2}
+Sia $\{X_n\}_n$ una successione di v.a.\ con $X_n \sim \Gamma(n, \lambda)$.
+\begin{enumerate}[label=\alph*)]
+  \item Quanto vale $\P\{X_1 \ge \frac{1}{\lambda}\}$? E
+        $\P\{X_3 \ge \frac{3}{\lambda}\}$?
+  \item Calcolare quanto vale
+        \[
+          \P\Bigl\{\frac{1}{n} X_n \ge \frac{1}{\lambda}\Bigr\}
+        \]
+        per $n$ grande.
+\end{enumerate}
+\end{esercizio}
+
+\begin{esercizio}{4.3}
+\begin{enumerate}[label=\alph*)]
+  \item Sia\pag{144} $\{X_n\}_n$ una successione di v.a.\ tali che
+        \[
+          \P\{X_n = 0\} = 1 - \alpha_n, \qquad \P\{X_n = n\} = \alpha_n,
+        \]
+        dove $\{\alpha_n\}_n$ è una successione di numeri reali compresi
+        tra 0 e 1. Mostrare che $\{X_n\}_n$ converge in legge se e solo
+        se $\lim_{n \to \infty} \alpha_n = 0$ e, in questo caso,
+        calcolarne il limite.
+  \item Costruire un esempio di successione $\{X_n\}_n$ convergente in
+        legge ma tale che le medie e le varianze di $X_n$ non
+        convergano alla media e alla varianza del limite.
+\end{enumerate}
+\end{esercizio}
+
+\begin{esercizio}{4.4}
+Sia $\{X_n\}_n$ una successione di v.a.\ con $X_n \sim \chi^2(n)$.
+\begin{enumerate}[label=\alph*)]
+  \item Calcolare il limite in legge di $\{\frac{1}{n} X_n\}_n$.
+  \item Mostrare che
+        \[
+          \sqrt{2X_n} - \sqrt{2n - 1} \xrightarrow{\mathcal{L}} N(0, 1).
+        \]
+  \item Sia $Z$ una v.a.\ $N(0, 1)$ tale che $Z$ e $X_n$ siano
+        indipendenti per ogni $n$. Si ponga
+        \[
+          Y_n = \frac{Z}{\sqrt{X_n}} \sqrt{n}.
+        \]
+        Nel capitolo di statistica si vedrà che $Y_n$ segue una legge
+        detta \emph{$t$ di Student a $n$ gradi di libertà}, indicata con
+        $t(n)$. Calcolare il limite in legge di $Y_n$ per $n \to \infty$.
+\end{enumerate}
+\end{esercizio}
+
+\begin{esercizio}{4.5}
+(Leggi Beta) Per la (3.37), per ogni $\alpha, \beta > 0$ la funzione
+\[
+  f(t) =
+  \begin{cases}
+    \dfrac{\Gamma(\alpha + \beta)}{\Gamma(\alpha) \Gamma(\beta)}\, t^{\alpha - 1} (1 - t)^{\beta - 1}
+      & \text{se } 0 \le t \le 1 \\[1ex]
+    0 & \text{se } t \notin [0, 1]
+  \end{cases}
+\]
+è una densità di probabilità; si chiama legge \emph{Beta} di parametri
+$\alpha$ e $\beta$ e si indica con $\beta(\alpha, \beta)$.
+\begin{enumerate}[label=\alph*)]
+  \item Mostrare che se $X \sim \beta(\alpha, \beta)$ allora
+        \[
+          \E[X] = \frac{\alpha}{\alpha + \beta}, \qquad
+          \E[X^2] = \frac{\alpha(\alpha + 1)}{(\alpha + \beta)(\alpha + \beta + 1)}, \qquad
+          \Var(X) = \frac{\alpha\beta}{(\alpha + \beta)^2 (\alpha + \beta + 1)}.
+        \]
+  \item Mostrare che se $n \to \infty$ e $X_n \sim \beta(n\alpha, n\beta)$
+        allora $X_n$ converge in probabilità verso una v.a.\ costante, di
+        cui si determinerà il valore.
+\end{enumerate}
+\end{esercizio}
+
+\begin{esercizio}{4.6}
+Sia\pag{145} $\{X_n\}_n$ una successione di v.a.\ indipendenti e con
+la stessa legge, tutte di media 0 e varianza $\sigma^2$. Mostrare che
+la successione di v.a.
+\[
+  Z_n = \frac{(X_1 + \dots + X_n)^2}{n}
+\]
+converge in legge e determinarne il limite.
+\end{esercizio}
+
+\begin{esercizio}{4.7}
+Un calcolatore addiziona un milione di numeri, e in ognuna di queste
+operazioni viene effettuato un errore di arrotondamento. Si supponga che
+i singoli errori siano indipendenti e abbiano distribuzione uniforme su
+$[-0{,}5 \cdot 10^{-10}, 0{,}5 \cdot 10^{-10}]$. Qual è la probabilità
+che l'errore finale sia più piccolo in valore assoluto di
+$0{,}5 \cdot 10^{-7}$?
+\end{esercizio}
+
+\begin{esercizio}{4.8}
+Sia $\{X_n\}_n$ una successione di v.a.\ indipendenti, tutte di legge
+uniforme sull'intervallo $[0, 2a]$.
+\begin{enumerate}[label=\alph*)]
+  \item Calcolare media e varianza delle $X_i$.
+  \item Calcolare, per $n \to \infty$ e per $x \in \R$ fissato, il
+        limite della probabilità
+        \[
+          \P\{X_1 + \dots + X_n > na + x\sqrt{n}\}.
+        \]
+\end{enumerate}
+\end{esercizio}
+
+\begin{esercizio}{4.9}
+Sia $\{X_n\}_n$ una successione di v.a.\ indipendenti a valori in
+$[1, +\infty[$ e tali che $\P\{X_i \ge x\} = x^{-\lambda}$ (per
+$x \ge 1$), dove $\lambda$ è un numero $> 1$.
+\begin{enumerate}[label=\alph*)]
+  \item Calcolare media e varianza delle $X_i$.
+  \item Sia $Y_i = \log X_i$. Qual è la legge di $Y_i$?
+  \item Mostrare che la successione di v.a.\
+        $\{(X_1 X_2 \cdots X_n)^{1/n}\}_n$ converge q.c.\ e determinarne
+        il limite.
+\end{enumerate}
+\end{esercizio}
+
+% =====================================================================
+\sezionesn{Soluzioni}
+% =====================================================================
+
+\begin{soluzione}{4.1}{dispensa}
+La legge geometrica di parametro $p$ è
+$\P\{X = k\} = p(1 - p)^k$, $k = 0, 1, \dots$, quindi
+$\P\{X \ge k\} = (1 - p)^k$ (serve $n > \lambda$ perché $p_n < 1$).
+Per $x \ge 0$
+\[
+  \P\Bigl\{\frac{1}{n} X_n > x\Bigr\} = \P\{X_n \ge \lfloor nx \rfloor + 1\}
+  = \Bigl(1 - \frac{\lambda}{n}\Bigr)^{\lfloor nx \rfloor + 1}.
+\]
+Passando al logaritmo, $(\lfloor nx \rfloor + 1) \log(1 - \frac{\lambda}{n})
+\to -\lambda x$, perché $\frac{\lfloor nx \rfloor + 1}{n} \to x$ e
+$n \log(1 - \frac{\lambda}{n}) \to -\lambda$. Quindi per $x \ge 0$
+\[
+  \P\Bigl\{\frac{1}{n} X_n \le x\Bigr\} \to 1 - e^{-\lambda x},
+\]
+mentre per $x < 0$ la probabilità è 0: $\frac{1}{n} X_n$ converge in
+legge a una v.a.\ esponenziale di parametro $\lambda$.
+
+Lo stesso risultato si ottiene con il Teorema~4.8: per la (3.51) e
+l'Esempio~3.39 b),
+\[
+  \phi_n(\theta) = \frac{\lambda/n}{1 - (1 - \frac{\lambda}{n}) e^{i\theta/n}}
+  = \frac{\lambda}{n(1 - e^{i\theta/n}) + \lambda e^{i\theta/n}}
+  \to \frac{\lambda}{\lambda - i\theta},
+\]
+perché $n(1 - e^{i\theta/n}) \to -i\theta$; il limite è la funzione
+caratteristica della legge esponenziale.
+\end{soluzione}
+
+\begin{soluzione}{4.2}{dispensa}
+\begin{enumerate}[label=\alph*)]
+  \item Per la (3.40), se $X \sim \Gamma(m, \lambda)$ allora
+        $\P\{X \ge x\} = \sum_{k=0}^{m-1} \frac{(\lambda x)^k}{k!} e^{-\lambda x}$.
+        Quindi
+        \[
+          \P\Bigl\{X_1 \ge \frac{1}{\lambda}\Bigr\} = e^{-1} \approx 0{,}368,
+          \qquad
+          \P\Bigl\{X_3 \ge \frac{3}{\lambda}\Bigr\}
+          = \Bigl(1 + 3 + \frac{9}{2}\Bigr) e^{-3} \approx 0{,}423.
+        \]
+  \item Per la Proposizione~3.27, $X_n$ ha la stessa legge di
+        $T_1 + \dots + T_n$ con $T_i$ esponenziali indipendenti di
+        parametro $\lambda$, di media $\frac{1}{\lambda}$ e varianza
+        $\frac{1}{\lambda^2}$; la probabilità cercata dipende solo
+        dalla legge di $X_n$. Per il Teorema~4.10
+        \[
+          \P\Bigl\{\frac{1}{n} X_n \ge \frac{1}{\lambda}\Bigr\}
+          = \P\Bigl\{\frac{T_1 + \dots + T_n - n/\lambda}{\sqrt{n}/\lambda} \ge 0\Bigr\}
+          \to 1 - \Phi(0) = \frac12.
+        \]
+        I valori del punto a) (0,368 per $n = 1$, 0,423 per $n = 3$)
+        si avvicinano infatti a $\frac12$.
+\end{enumerate}
+\end{soluzione}
+
+\begin{soluzione}{4.3}{dispensa}
+\begin{enumerate}[label=\alph*)]
+  \item La f.r.\ di $X_n$ è $F_n(x) = 0$ per $x < 0$,
+        $F_n(x) = 1 - \alpha_n$ per $0 \le x < n$ e $F_n(x) = 1$ per
+        $x \ge n$.
+
+        Se $\alpha_n \to 0$: per $x < 0$, $F_n(x) = 0$; per $x \ge 0$,
+        appena $n > x$ si ha $F_n(x) = 1 - \alpha_n \to 1$. Quindi $X_n$
+        converge in legge alla v.a.\ che vale 0 con probabilità 1.
+
+        Viceversa, sia $X_n \xrightarrow{\mathcal{L}} X$ con $X$ di f.r.\
+        $F$. I punti di discontinuità di $F$ sono al più un'infinità
+        numerabile, quindi esistono punti di continuità $x > 0$; per
+        ciascuno, appena $n > x$, $F_n(x) = 1 - \alpha_n$. Allora
+        $1 - \alpha_n$ converge, a un limite $1 - \alpha$, e
+        $F(x) = 1 - \alpha$ in tutti i punti di continuità $x > 0$.
+        Facendo tendere $x$ a $+\infty$ lungo tali punti, $F(x) \to 1$:
+        quindi $\alpha = 0$, cioè $\alpha_n \to 0$.
+  \item Con $\alpha_n = \frac{1}{n}$, per a) $X_n$ converge in legge
+        alla v.a.\ costante 0, di media e varianza nulle. Però
+        \[
+          \E[X_n] = n \cdot \frac{1}{n} = 1, \qquad
+          \Var(X_n) = n^2 \cdot \frac{1}{n} - 1 = n - 1 \to +\infty.
+        \]
+\end{enumerate}
+\end{soluzione}
+
+\begin{soluzione}{4.4}{libro}
+\begin{enumerate}[label=\alph*)]
+  \item Media\pag{271} e varianza di $\frac{1}{n} X_n$ suggeriscono il
+        limite e come calcolarlo, con la disuguaglianza di Chebychev.
+        \emph{(Calcoli non presenti nel libro.)} Una v.a.\ $\chi^2(n)$
+        ha media $n$ e varianza $2n$ (Esempio~3.35), quindi
+        $\E[\frac{1}{n} X_n] = 1$ e $\Var(\frac{1}{n} X_n) = \frac{2}{n}$.
+        Per la Proposizione~2.38
+        \[
+          \P\Bigl\{\Bigl|\frac{1}{n} X_n - 1\Bigr| > \eta\Bigr\} \le \frac{2}{n\eta^2} \to 0:
+        \]
+        $\frac{1}{n} X_n$ converge in probabilità, e quindi in legge,
+        alla costante 1.
+  \item \emph{(Non presente nel libro.)} $X_n$ ha la stessa legge di
+        $S_1 + \dots + S_n$ con $S_i$ indipendenti $\chi^2(1)$, di media
+        1 e varianza 2; per il Teorema~4.10
+        $U_n = \frac{X_n - n}{\sqrt{2n}} \xrightarrow{\mathcal{L}} N(0, 1)$.
+        Sia $G_n$ la f.r.\ di $U_n$. Fissato $x$, per $n$ grande
+        $x + \sqrt{2n - 1} > 0$ e
+        \[
+          \P\{\sqrt{2X_n} - \sqrt{2n - 1} \le x\}
+          = \P\Bigl\{X_n \le \frac{(x + \sqrt{2n - 1})^2}{2}\Bigr\}
+          = G_n(t_n),
+        \]
+        con
+        \[
+          t_n = \frac{(x + \sqrt{2n - 1})^2/2 - n}{\sqrt{2n}}
+          = \frac{x\sqrt{2n - 1} + \frac{x^2 - 1}{2}}{\sqrt{2n}} \to x.
+        \]
+        Fissato $\varepsilon > 0$, per $n$ grande
+        $x - \varepsilon \le t_n \le x + \varepsilon$, e poiché $G_n$ è
+        non decrescente
+        \[
+          G_n(x - \varepsilon) \le G_n(t_n) \le G_n(x + \varepsilon).
+        \]
+        Per $n \to \infty$ gli estremi tendono a $\Phi(x - \varepsilon)$
+        e $\Phi(x + \varepsilon)$ ($\Phi$ è continua), quindi i limiti
+        inferiore e superiore di $G_n(t_n)$ sono compresi fra questi due
+        valori; facendo tendere $\varepsilon$ a 0, $G_n(t_n) \to \Phi(x)$.
+  \Needspace{16\baselineskip}% il punto c) non si spezza
+  \item Siano $S_1, S_2, \dots$ v.a.\ di legge $\chi^2(1)$ tali che
+        $Z, S_1, S_2, \dots$ siano indipendenti. Allora
+        $W_n = S_1 + \dots + S_n$ è indipendente da $Z$ e ha legge
+        $\chi^2(n)$, quindi $\sqrt{n}\, Z / \sqrt{W_n}$ ha la stessa
+        legge di $Y_n$, cioè $t(n)$. Ma
+        \[
+          \frac{Z}{\sqrt{W_n}} \sqrt{n} = \frac{Z}{\sqrt{\frac{S_1 + \dots + S_n}{n}}},
+        \]
+        e $\frac{S_1 + \dots + S_n}{n} \xrightarrow{\text{q.c.}} 1$ per la
+        legge dei grandi numeri, quindi
+        \[
+          \frac{Z}{\sqrt{W_n}} \sqrt{n} \xrightarrow{\text{q.c.}} Z.
+        \]
+        Poiché la convergenza quasi certa implica quella in legge e le
+        v.a.\ $Y_n$ e $\sqrt{n}\, Z / \sqrt{W_n}$ hanno la stessa legge,
+        $Y_n \xrightarrow{\mathcal{L}} N(0, 1)$ (Osservazione~4.6).
+\end{enumerate}
+\end{soluzione}
+
+\begin{soluzione}{4.5}{libro}
+\begin{enumerate}[label=\alph*)]
+  \item \emph{(Non presente nel libro.)} Per $k = 1, 2$, con la (3.37)
+        applicata a $\alpha + k$ e $\beta$,
+        \[
+          \E[X^k] = \frac{\Gamma(\alpha + \beta)}{\Gamma(\alpha) \Gamma(\beta)}
+          \int_0^1 t^{\alpha + k - 1} (1 - t)^{\beta - 1} \,\dd t
+          = \frac{\Gamma(\alpha + \beta)\, \Gamma(\alpha + k)}{\Gamma(\alpha)\, \Gamma(\alpha + \beta + k)}.
+        \]
+        Per la (3.36), $\Gamma(\alpha + 1) = \alpha\Gamma(\alpha)$ e
+        $\Gamma(\alpha + 2) = (\alpha + 1)\alpha\Gamma(\alpha)$ (e
+        allo stesso modo per $\alpha + \beta$), quindi
+        \[
+          \E[X] = \frac{\alpha}{\alpha + \beta}, \qquad
+          \E[X^2] = \frac{\alpha(\alpha + 1)}{(\alpha + \beta)(\alpha + \beta + 1)},
+        \]
+        e
+        \[
+          \Var(X) = \frac{\alpha(\alpha + 1)(\alpha + \beta) - \alpha^2(\alpha + \beta + 1)}
+                         {(\alpha + \beta)^2 (\alpha + \beta + 1)}
+          = \frac{\alpha\beta}{(\alpha + \beta)^2 (\alpha + \beta + 1)}.
+        \]
+  \item Le $X_n$ hanno tutte la stessa media e varianza che tende a 0:
+        basta quindi applicare la disuguaglianza di Chebychev.
+        \emph{(Calcoli non presenti nel libro.)} Per a),
+        \[
+          \E[X_n] = \frac{n\alpha}{n\alpha + n\beta} = \frac{\alpha}{\alpha + \beta}, \qquad
+          \Var(X_n) = \frac{n^2 \alpha\beta}{n^2 (\alpha + \beta)^2 (n\alpha + n\beta + 1)} \to 0,
+        \]
+        e per la Proposizione~2.38
+        $\P\{|X_n - \frac{\alpha}{\alpha + \beta}| > \eta\} \le \frac{\Var(X_n)}{\eta^2} \to 0$:
+        $X_n$ converge in probabilità alla costante
+        $\frac{\alpha}{\alpha + \beta}$.
+\end{enumerate}
+\end{soluzione}
+
+\begin{soluzione}{4.6}{libro}
+Sia\pag{272} $X$ una v.a.\ $N(0, \sigma^2)$. Per $t > 0$, per il
+Teorema Limite Centrale (con $\mu = 0$)
+\begin{align*}
+  \P\{Z_n \le t\}
+  &= \P\Bigl\{-\frac{\sqrt t}{\sigma} \le \frac{X_1 + \dots + X_n}{\sigma\sqrt n} \le \frac{\sqrt t}{\sigma}\Bigr\}
+   \to \Phi\Bigl(\frac{\sqrt t}{\sigma}\Bigr) - \Phi\Bigl(-\frac{\sqrt t}{\sigma}\Bigr) \\
+  &= \P\{X^2 \le t\}.
+\end{align*}
+\emph{(Non presente nel libro.)} Il passaggio al limite si giustifica
+così. Con $S_n^* = \frac{X_1 + \dots + X_n}{\sigma\sqrt n}$ e
+$a = \frac{\sqrt t}{\sigma}$, la probabilità è
+$\P\{S_n^* \le a\} - \P\{S_n^* < -a\}$. Poiché $\Phi$ è continua,
+$\P\{S_n^* \le b\} \to \Phi(b)$ per ogni $b$; inoltre per ogni
+$\delta > 0$
+\[
+  \P\{S_n^* \le -a - \delta\} \le \P\{S_n^* < -a\} \le \P\{S_n^* \le -a\},
+\]
+e quindi anche $\P\{S_n^* < -a\} \to \Phi(-a)$. Per $t < 0$ entrambe
+le probabilità sono nulle; per $t = 0$,
+$\P\{Z_n \le 0\} \le \P\{|S_n^*| \le \varepsilon\} \to \Phi(\varepsilon) - \Phi(-\varepsilon)$
+per ogni $\varepsilon > 0$, quindi $\P\{Z_n \le 0\} \to 0 = \P\{X^2 \le 0\}$.
+
+Quindi $Z_n$ converge in legge verso $X^2$, che è una v.a.\
+$\Gamma(\frac12, \frac{1}{2\sigma^2})$ (Esempio~3.25).
+\end{soluzione}
+
+\begin{soluzione}{4.7}{dispensa}
+Sia $E_i$ l'errore dell'$i$-esima operazione: uniforme su $[-c, c]$ con
+$c = 0{,}5 \cdot 10^{-10}$, quindi di media 0 e varianza
+$\frac{(2c)^2}{12} = \frac{10^{-20}}{12}$. L'errore finale
+$E_1 + \dots + E_n$, con $n = 10^6$, ha varianza
+$\frac{10^{-14}}{12}$ e deviazione standard
+$\sigma\sqrt{n} = \frac{10^{-7}}{\sqrt{12}} \approx 2{,}89 \cdot 10^{-8}$.
+Con l'approssimazione normale (4.2)
+\[
+  \P\{|E_1 + \dots + E_n| < 0{,}5 \cdot 10^{-7}\}
+  \simeq 2\Phi\Bigl(\frac{0{,}5 \cdot 10^{-7}}{10^{-7}/\sqrt{12}}\Bigr) - 1
+  = 2\Phi(\sqrt3) - 1 \approx 2\Phi(1{,}73) - 1 \approx 0{,}92.
+\]
+\end{soluzione}
+
+\begin{soluzione}{4.8}{dispensa}
+\begin{enumerate}[label=\alph*)]
+  \item $X_i$ ha densità $\frac{1}{2a}$ su $[0, 2a]$, quindi
+        \[
+          \E[X_i] = a, \qquad
+          \E[X_i^2] = \frac{1}{2a} \int_0^{2a} x^2 \,\dd x = \frac{4a^2}{3}, \qquad
+          \Var(X_i) = \frac{4a^2}{3} - a^2 = \frac{a^2}{3}.
+        \]
+  \item Con $\mu = a$ e $\sigma = \frac{a}{\sqrt3}$,
+        \[
+          \P\{X_1 + \dots + X_n > na + x\sqrt{n}\}
+          = \P\Bigl\{S_n^* > \frac{x}{\sigma}\Bigr\}
+          \to 1 - \Phi\Bigl(\frac{\sqrt3\, x}{a}\Bigr)
+        \]
+        per il Teorema~4.10 ($\Phi$ è continua).
+\end{enumerate}
+\end{soluzione}
+
+\begin{soluzione}{4.9}{dispensa}
+\begin{enumerate}[label=\alph*)]
+  \item La f.r.\ è $F(x) = 1 - x^{-\lambda}$ per $x \ge 1$, quindi
+        $X_i$ ha densità $\lambda x^{-\lambda - 1}$ su $[1, +\infty[$ (è
+        una legge di Pareto, Esercizio~3.8 con $r = 1$, $s = \lambda$).
+        Per $\lambda > 1$
+        \[
+          \E[X_i] = \int_1^{+\infty} \lambda x^{-\lambda} \,\dd x = \frac{\lambda}{\lambda - 1}.
+        \]
+        $\E[X_i^2] = \int_1^{+\infty} \lambda x^{1 - \lambda} \,\dd x$ è
+        finito solo se $\lambda > 2$, e allora vale
+        $\frac{\lambda}{\lambda - 2}$ e
+        \[
+          \Var(X_i) = \frac{\lambda}{\lambda - 2} - \frac{\lambda^2}{(\lambda - 1)^2}
+          = \frac{\lambda}{(\lambda - 1)^2 (\lambda - 2)};
+        \]
+        per $1 < \lambda \le 2$ la varianza non è finita.
+  \item $Y_i \ge 0$ e per $y \ge 0$
+        $\P\{Y_i > y\} = \P\{X_i > e^y\} = e^{-\lambda y}$: $Y_i$ è
+        esponenziale di parametro $\lambda$.
+  \item Le $Y_i$ sono indipendenti (Proposizione~3.15), con media
+        $\frac{1}{\lambda}$ e varianza finita $\frac{1}{\lambda^2}$.
+        Per il Teorema~4.2
+        \[
+          \log (X_1 X_2 \cdots X_n)^{1/n} = \frac{1}{n} (Y_1 + \dots + Y_n)
+          \xrightarrow{\text{q.c.}} \frac{1}{\lambda},
+        \]
+        e poiché l'esponenziale è continua,
+        $(X_1 X_2 \cdots X_n)^{1/n} \xrightarrow{\text{q.c.}} e^{1/\lambda}$.
+\end{enumerate}
+\end{soluzione}
+
+\end{document}
