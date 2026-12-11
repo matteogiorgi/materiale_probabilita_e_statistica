@@ -1,0 +1,2541 @@
+% Dispensa del capitolo 2 di P. Baldi, Calcolo delle probabilita' e
+% statistica (pp. 21-72; esercizi pp. 69-72; soluzioni pp. 264-267).
+% Compilazione: latexmk -pdf cap02-variabili-aleatorie-discrete.tex
+% Le figure sono in figure/cap2-*.tex (generate da figure/figure2.py).
+\documentclass[11pt,a4paper,oneside,openany]{book}
+\input{preambolo}
+
+\begin{document}
+
+\capitolo{2}{Variabili aleatorie discrete}
+
+% =====================================================================
+\section{Variabili aleatorie e loro distribuzioni}
+% =====================================================================
+
+Nei\pag{21} problemi di probabilità interessano spesso quantità che sono
+\emph{funzioni} del risultato di un fenomeno casuale.
+
+\begin{esempio}{2.1}[capitale dopo tre giocate alla roulette]
+Si gioca alla roulette tre volte 1 milione sull'uscita del numero 29.
+Si sa già calcolare la probabilità di vincere 0, 1, 2 o 3 partite, ma
+interessa di più prevedere il capitale finale, cioè la quantità
+\[
+  X = \text{ammontare del capitale dopo le tre partite}.
+\]
+Domande naturali: a) qual è la probabilità che $X$ sia cresciuto dopo
+la scommessa? b) In media il capitale $X$ cresce o diminuisce?
+\end{esempio}
+
+\begin{definizione}{2.2}[variabile aleatoria]
+Dato uno spazio di probabilità $(\Omega, \A, \P)$, si dice
+\emph{variabile aleatoria} (v.a.) un'applicazione $X : \Omega \to \R$
+tale che per ogni $t \in \R$ l'insieme $\{\omega : X(\omega) \le t\}$
+sia in $\A$.
+\end{definizione}
+
+Una v.a.\ è quindi una funzione di $\omega$ per cui ha senso calcolare
+$\P\{\omega : X(\omega) \le t\}$, la probabilità che $X$ prenda valori
+$\le t$. Più in generale interessano le probabilità
+$\P\{\omega : X(\omega) \in A\}$ con $A \subseteq \R$ (è di questo tipo
+la domanda a) dell'Esempio~2.1), cioè l'applicazione
+\begin{equation}
+  A \mapsto \P\{\omega : X(\omega) \in A\}, \tag{2.1}
+\end{equation}
+che a ogni $A \subseteq \R$ associa la probabilità che $X$ prenda
+valori in $A$: è\pag{22} la \emph{legge} o \emph{distribuzione} di $X$.
+Non si può definirla per \emph{ogni} $A \subseteq \R$ (l'insieme
+$\{X \in A\}$ potrebbe non essere un evento), ma lo si può fare per una
+classe di sottoinsiemi abbastanza vasta. Per esempio:
+\begin{itemize}
+  \item $\{X > a\}$ è un evento, complementare di $\{X \le a\}$;
+  \item $\{a < X \le b\} = \{X \le b\} \cap \{X > a\}$ è un evento;
+  \item $\{X = x\} = \bigcap_n \{x - 1/n < X \le x\}$ è un evento.
+\end{itemize}
+
+Si studieranno separatamente due casi: $X$ assume al più un'infinità
+numerabile di valori (come nell'Esempio~2.1, dove $X$ ha 4 valori
+possibili), oppure i valori possibili sono tutto $\R$ o un suo
+intervallo (capitolo~3).
+
+L'altra nozione evocata dalla domanda b) è quella di \emph{media}:
+intuitivamente ci sono scommesse in cui ``in media'' si vince e altre in
+cui in media si perde o si resta in parità. La media di una v.a.\ (nel
+gergo probabilistico, \emph{speranza matematica}) verrà definita con
+rigore nel \S\ref{sec:speranza}, e dipende solo dalla legge.
+
+Da qui in avanti il modello di un fenomeno aleatorio è uno spazio
+$(\Omega, \A, \P)$, di cui spesso si ignora la natura, su cui sono
+definite v.a.\ con leggi assegnate: per questo lo studio delle v.a.\ e
+il calcolo delle loro leggi occupano i capitoli seguenti.
+
+\emph{Notazione}: si scrive $\{X \le t\}$, $\{X \in A\}$, \ldots\ invece
+di $\{\omega : X(\omega) \le t\}$, $\{\omega : X(\omega) \in A\}$, \ldots
+
+% =====================================================================
+\section{Variabili aleatorie discrete}
+% =====================================================================
+
+In\pag{23} tutto il capitolo si considerano v.a.\ $X$ che assumono al più
+un'infinità numerabile di valori $\{x_1, \dots, x_k, \dots\}$, senza
+punti di accumulazione.
+
+Gli insiemi
+\begin{equation}
+  \{X = x_i\}, \qquad i = 1, 2, \dots \tag{2.2}
+\end{equation}
+sono eventi. Viceversa, se gli insiemi (2.2) sono eventi, $X$ è una
+v.a., perché $\{X \le t\} = \bigcup_{x_i \le t} \{X = x_i\}$ è un'unione
+al più numerabile di eventi. Quindi un'applicazione discreta $X$ è una
+v.a.\ se e solo se gli insiemi (2.2) sono eventi.
+
+Data una v.a.\ discreta $X$, si considera la funzione
+$p : \R \to \R^+$, $p(x) = \P\{X = x\}$. Essa gode delle proprietà:
+\begin{enumerate}[label=\alph*)]
+  \item $p(x) = 0$ tranne al più per un'infinità numerabile di valori
+        (quelli assunti da $X$);
+  \item \begin{equation}
+          \sum_{x \in \R} p(x) = 1. \tag{2.3}
+        \end{equation}
+\end{enumerate}
+La a) è ovvia. Per la b): nella somma sono nulli tutti i termini tranne
+al più quelli corrispondenti a $x_1, x_2, \dots$; gli eventi
+$\{X = x_i\}$ sono a due a due disgiunti e la loro unione è $\Omega$,
+quindi
+\[
+  \sum_{i=1}^{\infty} p(x_i) = \sum_{i=1}^{\infty} \P\{X = x_i\}
+  = \P\Bigl(\bigcup_{i=1}^{\infty} \{X = x_i\}\Bigr) = \P(\Omega) = 1.
+\]
+Si chiama \emph{densità discreta} una funzione $p$ che soddisfa a) e b).
+
+La densità\pag{24} determina la legge di $X$: per $A \subseteq \R$,
+\begin{equation}
+  \{X \in A\} = \bigcup_{x_i \in A} \{X = x_i\}, \tag{2.4}
+\end{equation}
+unione al più numerabile di eventi disgiunti, quindi
+
+\begin{formula}[Legge di una v.a.\ discreta tramite la densità]
+\begin{equation}
+  \P\{X \in A\} = \sum_{x_i \in A} \P\{X = x_i\} = \sum_{x_i \in A} p(x_i). \tag{2.5}
+\end{equation}
+\end{formula}
+
+La (2.5) riconduce il calcolo di $\P\{X \in A\}$ a una serie o a una
+somma finita, secondo che $A$ contenga infiniti o finiti valori $x_i$.
+
+\begin{esempio}{2.3}[v.a.\ indicatrice]
+Sia $A \in \A$. La \emph{funzione indicatrice} $\ind_A : \Omega \to \R$
+vale 1 su $A$ e 0 su $A\cmp$. La sua densità è $p(1) = \P\{\ind_A = 1\} = \P(A)$,
+$p(0) = 1 - \P(A)$, e $p(x) = 0$ se $x \ne 0, 1$.
+\end{esempio}
+
+\subsection{Legge binomiale}
+
+\begin{esempio}{2.4}[numero di successi]
+Nello schema successo-insuccesso dell'Esempio~1.18, qual è la
+probabilità di ottenere $k$ successi in $n$ prove?
+
+Si cerca la densità della v.a.\ $X(\omega) = \omega_1 + \dots + \omega_n$.
+L'evento $\{X = k\}$ è l'insieme $A_k$ delle sequenze $\omega$ con
+esattamente $k$ simboli 1, ognuna con probabilità $p^k(1 - p)^{n-k}$
+per la (1.10). $A_k$ è in corrispondenza biunivoca con i sottoinsiemi
+di $k$ elementi di un insieme di $n$ elementi (le posizioni degli 1),
+quindi, per la Proposizione~1.21, $\card A_k = \binom{n}{k}$ e
+\[
+  \P\{X = k\} = \binom{n}{k} p^k (1 - p)^{n-k}.
+\]
+\end{esempio}
+
+\begin{formula}[Legge binomiale $B(n, p)$]
+Il numero di successi in $n$ prove indipendenti, ognuna con probabilità
+di successo $p$, ha densità
+\begin{equation}
+  p(x) =
+  \begin{cases}
+    \dbinom{n}{x} p^x (1 - p)^{n-x} & x = 0, 1, \dots, n, \\[0.6em]
+    0 & \text{altrimenti.}
+  \end{cases} \tag{2.6}
+\end{equation}
+\end{formula}
+
+La\pag{25} legge di densità (2.6) si chiama \emph{legge binomiale} di
+parametri $n$ e $p$ e si indica con $B(n, p)$. Per $n = 1$ si riduce
+alla densità di una v.a.\ che assume solo i valori 0 e 1, con
+$p(1) = p$, $p(0) = 1 - p$: $B(1, p)$ si chiama anche \emph{legge di
+Bernoulli} di parametro $p$.
+
+\begin{esempio}{2.5}[bulloni difettosi]
+I bulloni prodotti da una ditta sono difettosi con probabilità del
+$20\%$ e vengono venduti in confezioni da 3. Qual è la probabilità che
+in una confezione ci sia al più un bullone difettoso?
+
+Si può supporre che i difetti dei 3 bulloni siano indipendenti: si usa
+lo schema successo-insuccesso con $n = 3$, $p = 0{,}2$. Il numero $X$
+di bulloni difettosi ha legge $B(3; 0{,}2)$ e
+\[
+  \P\{X = 0\} + \P\{X = 1\}
+  = \binom{3}{0} 0{,}8^3 + \binom{3}{1} 0{,}2 \cdot 0{,}8^2 = 0{,}896.
+\]
+\end{esempio}
+
+\begin{esempio}{2.6}[estrazioni senza rimpiazzo]
+Un'urna contiene 8 palline rosse e 2 bianche; se ne estraggono 3 senza
+rimpiazzo. Qual è la probabilità di estrarre al più una bianca?
+
+Per l'Esempio~1.24, il numero $X$ di palline bianche estratte ha
+distribuzione ipergeometrica:
+\[
+  \P\{X = 0\} + \P\{X = 1\}
+  = \frac{\binom{2}{0}\binom{8}{3}}{\binom{10}{3}}
+  + \frac{\binom{2}{1}\binom{8}{2}}{\binom{10}{3}} = 0{,}933.
+\]
+\end{esempio}
+
+Gli Esempi~2.5 e 2.6 calcolano entrambi la legge del numero di volte in
+cui un fenomeno si verifica in una sequenza di prove ripetute, e in
+entrambi la probabilità del fenomeno in una singola prova è $0{,}2$.
+La differenza è che nel secondo le prove \emph{non} sono indipendenti
+(se lo fossero, i due esempi darebbero la stessa probabilità): se la
+prima estrazione dà una bianca, la probabilità di una bianca alla
+seconda è minore. La situazione dell'Esempio~2.6 si chiama \emph{schema
+successo-insuccesso senza rimpiazzo}.\pag{26}
+
+Appena si riconosce uno dei due schemi, il calcolo è immediato: se $X$
+è il numero di successi in $n$ prove indipendenti con probabilità $p$
+di successo in ogni prova, allora $X \sim B(n, p)$.
+
+\begin{esempio}{2.7}[prenotazioni aeree]
+Il $30\%$ dei passeggeri che prenotano non si presenta alla partenza;
+una compagnia accetta fino a 28 prenotazioni per un volo da 24 posti.
+Qual è la probabilità che almeno un passeggero regolarmente prenotato
+resti a terra?
+
+Supponendo indipendenti i comportamenti dei passeggeri, il numero $X$
+di passeggeri che si presentano è il numero di successi in 28 prove
+indipendenti con $p = 1 - 0{,}3 = 0{,}7$: $X \sim B(28; 0{,}7)$. La
+probabilità cercata è
+\[
+  \P\{X \ge 25\} = \sum_{k=25}^{28} \binom{28}{k} 0{,}7^k\, 0{,}3^{28-k}
+  = 0{,}0157 = 1{,}57\%.
+\]
+\end{esempio}
+
+\begin{esempio}{2.8}[accessi ai lettori di nastri]
+La memoria secondaria di un calcolatore è composta da 30 lettori di
+nastri con 100 registrazioni (\emph{file}) ciascuno. Un programma deve
+accedere a 28 di questi file, tutti diversi. Qual è la probabilità che
+non debba usare il lettore n.\,1?
+
+È uno schema successo-insuccesso senza rimpiazzo: 28 prove, in ognuna
+si sceglie un file fra 3000; ``successo'' è un file del lettore 1 (sono
+100), ``insuccesso'' un file degli altri (2900). Non c'è rimpiazzo
+perché un file già letto non viene richiamato. Con la densità
+ipergeometrica, la probabilità di 0 successi è
+\[
+  p = \frac{\binom{100}{0}\binom{2900}{28}}{\binom{3000}{28}} = 0{,}385.
+\]
+Se invece i 28 file fossero scelti a caso con possibilità di
+ripetizione,\pag{27} il numero di accessi al lettore 1 avrebbe legge
+$B(28, \frac{1}{30})$, e la probabilità che il lettore 1 non venga
+usato sarebbe
+\[
+  \binom{28}{0}\Bigl(1 - \frac{1}{30}\Bigr)^{28} = 0{,}387.
+\]
+I due risultati sono molto vicini (si veda l'Esercizio~2.10 per un
+problema simile).
+\end{esempio}
+
+Le figure mostrano alcune densità binomiali: al crescere di $k$ la
+densità cresce fino a un massimo, che si trova vicino al valore $np$,
+poi decresce.
+
+\begin{figure}[H]
+\centering
+\begin{tabular}{c@{\quad}c}
+\resizebox{0.47\linewidth}{!}{\input{figure/cap2-binom-8-05}} &
+\resizebox{0.47\linewidth}{!}{\input{figure/cap2-binom-8-02}} \\[0.2em]
+{\footnotesize\color{grigio}Figura 2.1: densità $B(8; 0{,}5)$} &
+{\footnotesize\color{grigio}Figura 2.2: densità $B(8; 0{,}2)$}
+\end{tabular}
+
+\medskip
+\resizebox{0.47\linewidth}{!}{\input{figure/cap2-binom-8-065}}\par
+{\footnotesize\color{grigio}Figura 2.3: densità $B(8; 0{,}65)$}
+\end{figure}
+
+\subsection{Legge geometrica}
+
+\begin{esempio}{2.9}[primo 6 con un dado]
+Un dado viene lanciato fino a ottenere 6. Qual è la probabilità che
+occorrano esattamente $k$ lanci?
+
+Siano $T$ il numero di lanci necessari e $X_k$ il numero di 6 nei primi
+$k$ lanci. L'evento ``nei primi $k$ lanci non è mai uscito 6'' si
+scrive\pag{28} indifferentemente $\{T > k\}$ o $\{X_k = 0\}$; poiché
+$X_k \sim B(k, p)$ con $p = \frac16$,
+\[
+  \P\{T > k\} = \binom{k}{0} p^0 (1 - p)^k = (1 - p)^k.
+\]
+Inoltre $\{T > k - 1\} = \{T = k\} \cup \{T > k\}$, unione disgiunta,
+quindi $\P\{T = k\} = \P\{T > k - 1\} - \P\{T > k\}$ e
+\begin{equation}
+  \P\{T = k\} = (1 - p)^{k-1} - (1 - p)^k = p(1 - p)^{k-1}
+  = \frac16 \Bigl(\frac56\Bigr)^{k-1}, \qquad k = 1, 2, \dots \tag{2.7}
+\end{equation}
+\end{esempio}
+
+\begin{formula}[Legge geometrica di parametro $p$]
+\begin{equation}
+  p(k) =
+  \begin{cases}
+    p(1 - p)^k & k = 0, 1, 2, \dots \\
+    0 & \text{altrimenti.}
+  \end{cases} \tag{2.8}
+\end{equation}
+Se $T$ è il tempo di primo successo in prove indipendenti con
+probabilità $p$, allora $T - 1$ ha legge geometrica di parametro $p$.
+\end{formula}
+
+La (2.3) si verifica con la serie geometrica:
+\[
+  \sum_{k=0}^{\infty} (1 - p)^k = \frac{1}{1 - (1 - p)} = \frac1p.
+\]
+Il legame con l'Esempio~2.9: per la (2.7),
+$\P\{T - 1 = k\} = \P\{T = k + 1\} = p(1 - p)^k$, quindi $T - 1$ (il
+numero di insuccessi prima del primo successo) è geometrica di
+parametro $p$.
+
+\begin{correzione}[legge geometrica, p.~28]
+Il libro ammette $0 \le p \le 1$, ma per $p = 0$ la (2.8) è
+identicamente nulla e non è una densità (la serie geometrica vale
+$1/p$): il parametro deve essere $0 < p \le 1$. Lo stesso vale per la
+binomiale negativa dell'Esempio~2.43.
+\end{correzione}
+
+\begin{osservazione}[2.10]
+Nell'Esempio\pag{29}~2.9 si è calcolata la legge di $T$ senza dire su quale
+spazio di probabilità $T$ fosse definita. Lo spazio dello schema
+successo-insuccesso dell'Esempio~1.18 non va bene, perché descrive un
+numero \emph{fissato} $n$ di prove, mentre per il tempo di primo
+successo serve un numero arbitrariamente grande di prove.
+
+Non è un problema grave: data una densità discreta $p$, esistono
+sempre uno spazio $(\Omega, \A, \P)$ e una v.a.\ $X$ su di esso che ha
+$p$ come densità. Per esempio, se $x_1, x_2, \dots$ sono i numeri con
+$p(x) > 0$, si sceglie $\Omega = \{x_1, x_2, \dots\}$,
+$\A = \parti(\Omega)$, $\P(\{x_i\}) = p(x_i)$ e $X(x_i) = x_i$. D'ora in
+avanti lo spazio sarà sempre meno esplicito: si supporrà che esista uno
+spazio su cui certe v.a.\ sono definite, e conterà la loro
+\emph{distribuzione}.
+\end{osservazione}
+
+\subsubsection{Mancanza di memoria}
+
+Se $X$ è geometrica di parametro $p$,
+\[
+  \P\{X \ge k\} = \sum_{i=k}^{\infty} p(1 - p)^i
+  = (1 - p)^k \underbrace{\sum_{j=0}^{\infty} p(1 - p)^j}_{=1}
+  = (1 - p)^k.
+\]
+Da qui, per $m \ge 0$,
+
+\begin{formula}[Mancanza di memoria della legge geometrica]
+\begin{equation}
+  \P\{X = k + m \cond X \ge k\}
+  = \frac{\P\{X = k + m\}}{\P\{X \ge k\}}
+  = \frac{p(1 - p)^{k+m}}{(1 - p)^k} = p(1 - p)^m = \P\{X = m\}. \tag{2.9}
+\end{equation}
+\end{formula}
+
+\begin{esempio}{2.11}[attesa dopo $k$ insuccessi]
+In\pag{30} uno schema successo-insuccesso non si è avuto alcun successo nelle
+prime $k$ prove. Qual è la probabilità di dover attendere ancora $m$
+prove per il primo successo?
+
+Se $T$ è il tempo di primo successo, si cerca
+$\P\{T = k + m \cond T > k\}$. Poiché $T - 1$ è geometrica, per la (2.9)
+\begin{align*}
+  \P\{T = k + m \cond T > k\}
+  &= \P\{T - 1 = k + m - 1 \cond T - 1 \ge k\} \\
+  &= \P\{T - 1 = m - 1\} = \P\{T = m\}.
+\end{align*}
+La probabilità di dover attendere ancora $m$ prove è la stessa che si
+avrebbe se le prime $k$ prove senza successo non avessero avuto luogo.
+È naturale: le prove sono indipendenti, e i risultati delle prime non
+influiscono sulle successive.
+\end{esempio}
+
+La mancanza di memoria caratterizza la legge geometrica: una v.a.\ a
+valori interi $\ge 0$ con questa proprietà è geometrica
+(Esercizio~2.11).
+
+\begin{osservazione}[2.12]
+In giochi a prove ripetute indipendenti (lotto, roulette, \ldots) molti
+giocano ``sui ritardi'': puntano su un numero che non esce da molte
+settimane. Per la mancanza di memoria la tecnica non ha fondamento: la
+probabilità di dover attendere un certo numero di estrazioni non
+dipende dal ritardo già accumulato. Chi la usa sostiene però che, se un
+numero ha un ritardo di 100 settimane, è molto improbabile che arrivi a
+101, perché un ritardo simile è già molto raro (Esercizio~2.9). Dov'è
+l'errore?
+\end{osservazione}
+
+\begin{approfondimento}[dov'è l'errore dell'Osservazione 2.12]
+Il ragionamento confonde due probabilità diverse. È vero che, \emph{prima}
+di cominciare, un ritardo di 101 settimane è molto improbabile:
+$\P\{T > 101\} = (1 - p)^{101}$ è piccola. Ma chi gioca sa già che il
+ritardo ha raggiunto 100: la probabilità che conta è quella
+\emph{condizionata}, $\P\{T > 101 \cond T > 100\} = 1 - p$, che è
+grande quanto la probabilità che il numero non esca in una qualsiasi
+estrazione. La rarità del ritardo di 100 settimane è già
+``consumata'': è un evento che si è verificato, e non rende meno
+probabile la prosecuzione del ritardo.
+\end{approfondimento}
+
+\begin{osservazione}[2.13]
+Negli esempi si sono fatte ipotesi che permettono di costruire un
+modello e calcolare probabilità. Nel caso delle prenotazioni aeree si
+è supposto\pag{31} che i passeggeri si comportino in modo
+indipendente: non è un'ipotesi ovvia, perché spesso viaggiano in gruppo
+(famiglie, squadre di calcio, \ldots) e i membri di un gruppo partono
+tutti o non parte nessuno. L'indipendenza va considerata una prima
+approssimazione, che permette un modello semplice.
+
+Resta il problema di verificare \emph{a posteriori} se il modello sia
+adeguato: è un problema rovesciato rispetto a quelli visti finora.
+Il Calcolo delle probabilità usa un modello per fare previsioni sul
+fenomeno; la Statistica matematica cerca di ricavare informazioni sul
+modello a partire dall'osservazione del fenomeno (capitolo~6).
+\end{osservazione}
+
+\subsection{Legge di Poisson}
+
+\begin{formula}[Legge di Poisson di parametro $\lambda > 0$]
+\[
+  p(x) =
+  \begin{cases}
+    e^{-\lambda} \dfrac{\lambda^x}{x!} & x = 0, 1, 2, \dots \\[0.6em]
+    0 & \text{altrimenti.}
+  \end{cases}
+\]
+\end{formula}
+
+È una densità perché $e^\lambda = \sum_{k=0}^{\infty} \lambda^k/k!$,
+quindi la (2.3) vale.
+
+\subsubsection{Approssimazione della binomiale}
+
+Le leggi di Poisson approssimano le binomiali. Sia
+$X \sim B(n, \lambda/n)$; per $n \to \infty$,
+\begin{align*}
+  \P\{X = k\}
+  &= \binom{n}{k}\Bigl(\frac{\lambda}{n}\Bigr)^k\Bigl(1 - \frac{\lambda}{n}\Bigr)^{n-k}
+   = \frac{n!}{k!\,(n - k)!}\,\frac{\lambda^k}{n^k}\Bigl(1 - \frac{\lambda}{n}\Bigr)^{n-k} \\
+  &= \frac{\lambda^k}{k!}\Bigl(1 - \frac{\lambda}{n}\Bigr)^n
+     \frac{n(n - 1) \cdots (n - k + 1)}{n^k}\Bigl(1 - \frac{\lambda}{n}\Bigr)^{-k}
+   \;\longrightarrow\; \frac{\lambda^k}{k!} e^{-\lambda},
+\end{align*}
+perché\pag{32}
+$\bigl(1 - \frac{\lambda}{n}\bigr)^n \to e^{-\lambda}$,
+$\bigl(1 - \frac{\lambda}{n}\bigr)^{-k} \to 1$ e
+$\frac{n(n - 1) \cdots (n - k + 1)}{n^k} \to 1$ (rapporto di due
+polinomi in $n$ dello stesso grado con coefficienti direttori uguali
+a 1).
+
+\begin{formula}[Approssimazione di Poisson]
+Se $X \sim B(n, p)$ con $n$ grande e $p$ piccolo, la legge di $X$ è
+approssimata dalla legge di Poisson di parametro $\lambda = np$.
+\end{formula}
+
+È molto utile, perché per $n$ grande i coefficienti binomiali sono
+scomodi da calcolare. Ne segue anche che le leggi di Poisson descrivono
+in modo naturale il numero di successi su un numero molto grande di
+prove indipendenti, ciascuna con probabilità di successo molto piccola.
+Esempi tipici:
+\begin{itemize}
+  \item il numero di telefonate che giungono a un centralino in un
+        periodo di tempo (molte persone potrebbero chiamare, ognuna lo
+        fa con piccola probabilità e indipendentemente dalle altre);
+  \item il numero di complicazioni postoperatorie per un intervento in
+        un dato periodo (purché gli interventi siano molti e la
+        probabilità di complicazione piccola);
+  \item il numero di piante di un infestante in una parcella di terreno;
+  \item il numero di clienti che si presentano a uno sportello in un
+        periodo di tempo.
+\end{itemize}
+
+\subsection{Funzione di ripartizione}
+
+Data una v.a.\ $X$ si chiama \emph{funzione di ripartizione} (f.r.) la
+funzione $F_X : \R \to [0, 1]$
+\[
+  F_X(t) = \P\{X \le t\}.
+\]
+È definita per ogni v.a.\ (discreta o no) ed è non decrescente: se $t$
+cresce, l'evento $\{X \le t\}$ si allarga. Le proprietà generali si
+vedranno nel capitolo~3.
+
+Se $x_1 < x_2 < \dots$ sono i valori di $X$, allora $F_X$ è
+costante\pag{33} su ogni intervallo $[x_i, x_{i+1}[$, perché per
+$x_i \le t < x_{i+1}$ si ha $\{X \le t\} = \{X \le x_i\}$. In
+particolare, se $X$ è a valori interi, $F_X$ è costante fra due interi
+successivi e può essere discontinua solo nei valori interi.
+
+\begin{figure}[H]
+\centering
+\begin{tabular}{c@{\qquad}c}
+\input{figure/cap2-fr-uniforme} & \input{figure/cap2-fr-binom-6} \\[0.2em]
+{\footnotesize\color{grigio}Figura 2.4: f.r.\ di una v.a.\ uniforme su $\{0, \dots, 6\}$} &
+{\footnotesize\color{grigio}Figura 2.5: f.r.\ di una v.a.\ di legge $B(6; 0{,}5)$}
+\end{tabular}
+\end{figure}
+
+\begin{correzione}[Figura 2.4, p.~33]
+Nel libro il grafico della Figura~2.4 ha solo 6 salti (in
+$0, 1, \dots, 5$), mentre la didascalia parla di una v.a.\ uniforme su
+$\{0, \dots, 6\}$, che ne ha 7, ciascuno di altezza $\frac17$. Qui la
+figura è ridisegnata secondo la didascalia.
+\end{correzione}
+
+La f.r.\ equivale alla legge. Per la (2.5)
+\[
+  F_X(t) = \sum_{x \le t} p(x),
+\]
+e viceversa, se $X$ è a valori interi,
+\begin{equation}
+  F_X(k) - F_X(k - 1) = \P\{k - 1 < X \le k\} = \P\{X = k\} = p(k). \tag{2.10}
+\end{equation}
+Talvolta\pag{34} conviene calcolare prima $F_X$ (o $1 - F_X$) e poi ricavare la
+densità con la (2.10): è quello che si è fatto nell'Esempio~2.9
+per il tempo di primo successo.
+
+% =====================================================================
+\section{Leggi congiunte, indipendenza}
+% =====================================================================
+
+\begin{definizione}{2.14}[v.a.\ $m$-dimensionale]
+Una \emph{v.a.\ $m$-dimensionale discreta} (o \emph{vettore aleatorio
+discreto}) è un'applicazione
+$X = (X_1, \dots, X_m) : \Omega \to \R^m$ tale che $X_1, \dots, X_m$
+siano v.a.\ reali discrete.
+\end{definizione}
+
+Se $x = (x_1, \dots, x_m) \in \R^m$,
+\[
+  \{X = x\} = \{X_1 = x_1\} \cap \dots \cap \{X_m = x_m\}:
+\]
+$x$ è un valore di $X$ solo se ogni $x_i$ è un valore di $X_i$, quindi
+$X$ assume al più un'infinità numerabile di valori, e $\{X = x\}$ è un
+evento.
+
+Siano $x^{(1)}, x^{(2)}, \dots$ i valori di $X$ e
+$\phi : \R^m \to \R^d$ una funzione. Anche $\phi(X) = \phi \circ X$ è
+una v.a.\ ($d$-dimensionale): assume i valori
+$\phi(x^{(1)}), \phi(x^{(2)}), \dots$ (non necessariamente distinti, se
+$\phi$ non è iniettiva), e se $y$ è uno di essi
+\[
+  \{\phi(X) = y\} = \{X \in \phi^{-1}(y)\} = \bigcup_{x \in \phi^{-1}(y)} \{X = x\}
+\]
+è un evento. Qui $\phi^{-1}(y)$ è l'insieme degli $x$ con $\phi(x) = y$
+(l'\emph{immagine inversa}), definito anche quando $\phi$ non è
+invertibile.
+
+Come nel caso reale, la \emph{densità discreta} di $X$ è\pag{35}
+\begin{equation}
+  p(x) = \P\{X = x\}, \tag{2.11}
+\end{equation}
+e verifica: 1) $p(x) \ge 0$ per ogni $x \in \R^m$; 2) $p(x) > 0$ al più
+per un'infinità numerabile di $x$; 3) $\sum_x p(x) = 1$. Ogni funzione
+con queste proprietà è la densità di una v.a.\ $m$-dimensionale su un
+opportuno spazio, e come per la (2.5), per $A \subseteq \R^m$,
+\begin{equation}
+  \P\{X \in A\} = \sum_{x \in A} p(x). \tag{2.12}
+\end{equation}
+
+Se $X = (X_1, \dots, X_m)$, la densità $p$ di $X$ si chiama
+\emph{densità congiunta} di $X_1, \dots, X_m$; le densità
+$p_1, \dots, p_m$ delle singole $X_i$ si chiamano \emph{densità
+marginali}.
+
+\begin{formula}[Densità marginali dalla congiunta ($m = 2$)]
+Se $x^{(i)} = (x_1^{(i)}, x_2^{(i)})$ sono i valori di $X = (X_1, X_2)$,
+\begin{align}
+  p_1(z) &= \P\{X_1 = z\}
+          = \P\Bigl(\bigcup_i \{X_1 = z, X_2 = x_2^{(i)}\}\Bigr)
+          = \sum_i p(z, x_2^{(i)}), \tag{2.13} \\
+  p_2(z) &= \sum_i p(x_1^{(i)}, z). \tag{2.14}
+\end{align}
+\end{formula}
+
+In generale \emph{non} si può ricostruire la densità congiunta dalle
+sole marginali: densità congiunte diverse possono avere le stesse
+marginali.
+
+\begin{esempio}{2.15}[estrazioni con e senza rimpiazzo]
+Da\pag{36} un'urna con 6 palline numerate da 1 a 6 se ne estraggono 2
+\emph{con rimpiazzo}; siano $X_1, X_2$ i risultati e $X = (X_1, X_2)$.
+I valori di $X$ sono le 36 coppie $(i, j)$ con $i, j = 1, \dots, 6$,
+equiprobabili: ognuna ha probabilità $\frac{1}{36}$ (Figura~2.6).
+Anche $X_1$ e $X_2$ hanno valori equiprobabili: le marginali sono
+entrambe uniformi su $\{1, \dots, 6\}$.
+
+Con due estrazioni \emph{senza rimpiazzo}, $Y_1, Y_2$ e
+$Y = (Y_1, Y_2)$, il risultato $(1, 1)$ non è più possibile: i valori
+sono le coppie $(i, j)$ con $i \ne j$, 30 valori equiprobabili, ognuno
+con probabilità $\frac{1}{30}$ (Figura~2.7). Ma anche $Y_1$ e $Y_2$
+sono uniformi su $\{1, \dots, 6\}$ (Esempio~1.25): le marginali sono
+le stesse del caso con rimpiazzo.\pag{37}
+Due densità congiunte diverse hanno quindi le stesse marginali.
+\end{esempio}
+
+\begin{figure}[H]
+\centering
+\begin{tabular}{c@{\qquad\qquad}c}
+\input{figure/cap2-griglia-con} & \input{figure/cap2-griglia-senza} \\[0.2em]
+{\footnotesize\color{grigio}Figura 2.6: valori di $(X_1, X_2)$, con rimpiazzo} &
+{\footnotesize\color{grigio}Figura 2.7: valori di $(Y_1, Y_2)$, senza rimpiazzo}
+\end{tabular}
+\end{figure}
+
+\begin{esempio}{2.16}[distribuzione multinomiale]
+Si fanno $n$ prove ripetute e indipendenti di un fenomeno con $m$
+risultati possibili, $1, \dots, m$, con probabilità $q_1, \dots, q_m$.
+Sia $Y_i$ il numero di prove con risultato $i$ (quindi
+$Y_1 + \dots + Y_m = n$). Qual è la legge di $Y = (Y_1, \dots, Y_m)$?
+
+Si prende $\Omega = \{1, \dots, m\}^n$, cioè le sequenze
+$\omega = (\omega_1, \dots, \omega_n)$ con $\omega_k \in \{1, \dots, m\}$,
+con $\A = \parti(\Omega)$, e le v.a.\ $X_k(\omega) = \omega_k$ (il
+risultato della $k$-esima prova). Le prove sono indipendenti e
+$\P\{X_k = i\} = q_i$, quindi
+\[
+  \P(\{\omega\}) = \P\{X_1 = \omega_1, \dots, X_n = \omega_n\}
+  = \P\{X_1 = \omega_1\} \cdots \P\{X_n = \omega_n\}
+  = q_1^{n_1} \cdots q_m^{n_m},
+\]
+dove\pag{38} $n_i$ è il numero di prove con risultato $i$ nella sequenza
+$\omega$.
+Se $n_1 + \dots + n_m = n$ e $x = (n_1, \dots, n_m)$, l'evento
+$\{Y = x\}$ è formato dalle sequenze in cui 1 compare $n_1$ volte, 2
+compare $n_2$ volte, \ldots, $m$ compare $n_m$ volte; hanno tutte
+probabilità $q_1^{n_1} \cdots q_m^{n_m}$, e sono in corrispondenza
+biunivoca con le partizioni $C(n_1, \dots, n_m)$ (Proposizione~1.26).
+Quindi
+\[
+  \P\{Y = x\} = \P\{Y_1 = n_1, \dots, Y_m = n_m\}
+  = \frac{n!}{n_1! \cdots n_m!}\, q_1^{n_1} \cdots q_m^{n_m}.
+\]
+\end{esempio}
+
+\subsection{Indipendenza di variabili aleatorie}
+
+\begin{definizione}{2.17}[v.a.\ indipendenti]
+Le v.a.\ (discrete) $X_1, \dots, X_m$ definite su uno stesso spazio di
+probabilità si dicono \emph{indipendenti} se e solo se per ogni scelta
+di $A_1, \dots, A_m \subseteq \R$
+\begin{equation}
+  \P\{X_1 \in A_1, \dots, X_m \in A_m\} = \P\{X_1 \in A_1\} \cdots \P\{X_m \in A_m\}. \tag{2.15}
+\end{equation}
+Le v.a.\ $X_1, \dots, X_n, \dots$ (un numero infinito) sono
+indipendenti se per ogni $m > 0$ lo sono $X_1, \dots, X_m$.
+\end{definizione}
+
+Intuitivamente, v.a.\ indipendenti sono tali che conoscere i valori di
+alcune non dà informazioni che modifichino la previsione dei valori
+delle altre. Per due v.a.\ la (2.15) diventa
+\begin{equation}
+  \P\{X_1 \in A_1, X_2 \in A_2\} = \P\{X_1 \in A_1\}\,\P\{X_2 \in A_2\}: \tag{2.16}
+\end{equation}
+gli eventi $\{X_1 \in A_1\}$ e $\{X_2 \in A_2\}$ sono indipendenti
+\emph{per ogni scelta} di $A_1, A_2$. Scegliendo
+$A_1 = \{x_1\}, \dots, A_m = \{x_m\}$ la (2.15) dà
+\begin{equation}
+  \P\{X_1 = x_1, \dots, X_m = x_m\} = \P\{X_1 = x_1\} \cdots \P\{X_m = x_m\}, \tag{2.17}
+\end{equation}
+cioè, con $p$ densità congiunta e $p_i$ marginali, per
+$x = (x_1, \dots, x_m)$:
+
+\begin{formula}[Indipendenza: la congiunta è il prodotto delle marginali]
+\begin{equation}
+  p(x) = p_1(x_1) \cdots p_m(x_m). \tag{2.18}
+\end{equation}
+\end{formula}
+
+Viceversa,\pag{39} se vale la (2.18) e $A = A_1 \times \dots \times A_m$,
+\begin{align*}
+  \P\{X_1 \in A_1, \dots, X_m \in A_m\} &= \P\{X \in A\} = \sum_{x \in A} p(x)
+  = \sum_{\substack{x_1 \in A_1 \\ \cdots \\ x_m \in A_m}} p_1(x_1) \cdots p_m(x_m) \\
+  &= \sum_{x_1 \in A_1} p_1(x_1) \cdots \sum_{x_m \in A_m} p_m(x_m)
+   = \P\{X_1 \in A_1\} \cdots \P\{X_m \in A_m\}.
+\end{align*}
+Quindi la (2.18) è \emph{equivalente} all'indipendenza. In particolare,
+per v.a.\ indipendenti la densità congiunta si calcola dalle marginali,
+cosa che in generale non è possibile.
+
+\begin{esempio}{2.18}[schema successo-insuccesso]
+Nello spazio dello schema successo-insuccesso (Esempio~1.18) le v.a.\
+$X_i(\omega) = \omega_i$ sono indipendenti. Ciascuna vale 0 con
+probabilità $1 - p$ e 1 con probabilità $p$ (legge $B(1, p)$), e la
+(2.17) è immediata:
+\[
+  \P\{X_1 = x_1, \dots, X_n = x_n\} = p^k (1 - p)^{n-k}
+  = \P\{X_1 = x_1\} \cdots \P\{X_n = x_n\},
+\]
+dove $k$ è il numero di $x_i$ uguali a 1. Del resto lo spazio
+dell'Esempio~1.18 era stato costruito proprio perché le $X_i$ fossero
+indipendenti.
+\end{esempio}
+
+Per decidere se due v.a.\ sono indipendenti basta conoscere la loro
+densità congiunta: da essa si calcolano le marginali con le (2.13),
+(2.14) e si verifica la (2.18). In particolare, se $(X_1, X_2)$ e
+$(Y_1, Y_2)$ hanno la stessa densità congiunta e $X_1, X_2$ sono
+indipendenti, lo sono anche $Y_1, Y_2$.
+
+\begin{esempio}{2.19}[Esempio 2.15, indipendenza]
+Con rimpiazzo, $p_1(z) = p_2(z) = \frac16$ per $z = 1, \dots, 6$ e 0
+altrimenti, mentre\pag{40} $p(x) = \frac{1}{36}$ se $x = (i, j)$ con
+$i, j = 1, \dots, 6$ e 0 altrimenti. La (2.18) vale: $X_1$ e $X_2$ sono
+indipendenti, come ci si aspetta (con il rimpiazzo, il risultato di
+un'estrazione non dice nulla sull'altra).
+
+Senza rimpiazzo le marginali sono le stesse, ma $p(x) = \frac{1}{30}$
+se $x = (i, j)$ con $i \ne j$ e 0 altrimenti. Per $x = (1, 1)$ si ha
+$p(x) = 0$, mentre $p_1(1)\,p_2(1) = \frac{1}{36}$: la (2.18) non vale
+e $Y_1$, $Y_2$ non sono indipendenti. Lo si vedeva anche più
+semplicemente: hanno le stesse marginali di $X_1, X_2$, e se fossero
+indipendenti avrebbero anche la stessa congiunta.
+\end{esempio}
+
+\subsubsection{Funzioni di v.a.\ indipendenti}
+
+Se $X$ e $Y$ sono indipendenti e $\phi, \psi : \R \to \R$, anche
+$\phi(X)$ e $\psi(Y)$ sono indipendenti: intuitivamente, se $X$ non dà
+informazioni su $Y$, non si vede come $\phi(X)$ possa darne su
+$\psi(Y)$. Lo si verifica con la (2.17): se $p$ è la congiunta e
+$p_1, p_2$ le marginali, per ogni $z, w \in \R$
+\begin{align*}
+  \P\{\phi(X) = z, \psi(Y) = w\}
+  &= \P\{X \in \phi^{-1}(z), Y \in \psi^{-1}(w)\}
+    = \sum_{\substack{x \in \phi^{-1}(z) \\ y \in \psi^{-1}(w)}} p(x, y) \\
+  &= \sum_{\substack{x \in \phi^{-1}(z) \\ y \in \psi^{-1}(w)}} p_1(x)\,p_2(y)
+   = \sum_{x \in \phi^{-1}(z)} p_1(x) \sum_{y \in \psi^{-1}(w)} p_2(y) \\
+  &= \P\{\phi(X) = z\}\,\P\{\psi(Y) = w\}.
+\end{align*}
+Con un calcolo simile, solo più complicato da scrivere, si dimostra:
+
+\begin{proposizione}{2.20}
+Siano\pag{41} $X_1, \dots, X_m, Y_1, \dots, Y_k$ v.a.\ indipendenti e
+$\phi : \R^m \to \R$, $\psi : \R^k \to \R$. Allora le v.a.\
+$\phi(X_1, \dots, X_m)$ e $\psi(Y_1, \dots, Y_k)$ sono indipendenti.
+\end{proposizione}
+
+In particolare $X_1 + \dots + X_m$ e $Y_1 + \dots + Y_k$ sono
+indipendenti.
+
+\subsection{Densità condizionale}
+
+Date due v.a.\ $X$ e $Y$ con densità congiunta $p$, si chiama
+\emph{densità condizionale di $X$ dato $Y = y$} la quantità
+\begin{equation}
+  \bar p_{X|Y}(x \cond y) = \frac{p(x, y)}{p_Y(y)} \tag{2.19}
+\end{equation}
+se $p_Y(y) > 0$, e $\bar p_{X|Y}(x \cond y) = 0$ altrimenti (il valore
+per $p_Y(y) = 0$ è irrilevante e non interviene mai). Analogamente si
+definisce la densità condizionale di $Y$ dato $X = x$. Per la (2.14),
+se $p_Y(y) > 0$,
+\[
+  \sum_{x \in \R} \bar p_{X|Y}(x \cond y) = 1:
+\]
+come funzione di $x$, la densità condizionale è una densità; è la
+densità di $X$ \emph{sapendo} che $Y$ ha assunto il valore $y$, cioè
+$\bar p_{X|Y}(x \cond y) = \P\{X = x \cond Y = y\}$. Se $X$ e $Y$ sono
+indipendenti, per la (2.18) $\bar p_{X|Y}(x \cond y) = p_X(x)$: la legge
+condizionale di $X$ dato $Y = y$ è la legge di $X$, in accordo con il
+significato intuitivo dell'indipendenza.
+
+% =====================================================================
+\section{Calcoli con densità}
+% =====================================================================
+
+Molti problemi si riducono al calcolo di $\P\{X \in A\}$ con $X$ v.a.\
+$m$-dimensionale e $A \subseteq \R^m$, e quindi, per la (2.12), al
+calcolo di una somma o di una serie.
+
+\begin{esempio}{2.21}[numeri estratti vicini]
+Da\pag{42} un'urna con 6 palline numerate da 1 a 6 se ne estraggono 2 senza
+rimpiazzo. Qual è la probabilità che i numeri estratti differiscano al
+più di 2?
+
+Con le notazioni dell'Esempio~2.15 si cerca $\P\{|Y_1 - Y_2| \le 2\}$,
+cioè $\P\{Y \in A\}$ con $A = \{(x_1, x_2) : |x_1 - x_2| \le 2\}$:
+\begin{equation}
+  \sum_{x \in A} p(x), \tag{2.20}
+\end{equation}
+con $p$ la densità di $Y$ dell'Esempio~2.15. $A$ è la striscia fra le
+rette $x_1 = x_2 + 2$ e $x_1 = x_2 - 2$ (Figura~2.8). Vi cadono 18
+valori di $Y$, contando quelli sul bordo, ciascuno con probabilità
+$\frac{1}{30}$: la somma (2.20) vale $\frac{18}{30} = \frac35$.
+\end{esempio}
+
+\begin{figure}[H]
+\centering
+\input{figure/cap2-griglia-striscia}\par
+{\footnotesize\color{grigio}Figura 2.8: in arancio i valori di $Y$ nella
+striscia $|x_1 - x_2| \le 2$}
+\end{figure}
+
+\begin{esempio}{2.22}[moneta e dado]
+Una moneta e un dado vengono lanciati insieme ripetutamente. Qual è la
+probabilità che la moneta dia testa prima che il dado dia 6?
+
+Siano $T$ il primo istante in cui il dado dà 6 e $S$ il primo istante
+in cui la moneta dà testa: $T - 1$ e $S - 1$ sono geometriche di
+parametri $\frac16$ e $\frac12$, e sono indipendenti. Si cerca
+$\P\{S < T\}$: se $p$ è la densità congiunta di $T$ e $S$,\pag{43}
+\begin{equation}
+  \P\{S < T\} = \P\{(T, S) \in A\} = \sum_{(x, y) \in A} p(x, y),
+  \qquad A = \{(x, y) : y < x\}. \tag{2.21}
+\end{equation}
+Bisogna a) calcolare la densità congiunta $p$ di $T, S$ e b) calcolare
+la somma (2.21). Per a), $S$ e $T$ sono indipendenti e per la (2.18)
+\[
+  p(h, k) = \frac16 \Bigl(\frac56\Bigr)^{h-1} \frac12 \Bigl(\frac12\Bigr)^{k-1},
+  \qquad h, k = 1, 2, \dots
+\]
+(e 0 altrimenti). La somma (2.21) è estesa ai punti $(h, k)$ con
+$k < h$:
+\[
+  \sum_{k=1}^{\infty} \sum_{h=k+1}^{\infty}
+  \frac16 \Bigl(\frac56\Bigr)^{h-1} \frac12 \Bigl(\frac12\Bigr)^{k-1}.
+\]
+Con le somme geometriche,
+\[
+  \sum_{h=k+1}^{\infty} \frac16 \Bigl(\frac56\Bigr)^{h-1}
+  = \Bigl(\frac56\Bigr)^k \frac16 \sum_{i=0}^{\infty} \Bigl(\frac56\Bigr)^i
+  = \Bigl(\frac56\Bigr)^k,
+\]
+e sostituendo
+\[
+  \P\{S < T\} = \frac12 \sum_{k=1}^{\infty} \Bigl(\frac12\Bigr)^{k-1}\Bigl(\frac56\Bigr)^k
+  = \frac{5}{12} \sum_{k=0}^{\infty} \Bigl(\frac{5}{12}\Bigr)^k
+  = \frac{5}{12} \cdot \frac{1}{1 - \frac{5}{12}} = \frac57.
+\]
+\end{esempio}
+
+\subsection{Leggi di funzioni di v.a.}
+
+Lo schema degli Esempi~2.21 e 2.22 permette di affrontare molte
+situazioni. Un problema frequente è calcolare la densità di una v.a.\
+della forma $\phi(X)$, con $X$ v.a.\ $m$-dimensionale di densità nota
+$p$ e $\phi : \R^m \to \R$. Se $z$ è un valore assunto da $\phi(X)$,
+
+\begin{formula}[Densità di $\phi(X)$]
+\begin{equation}
+  \P\{\phi(X) = z\} = \P\{X \in \phi^{-1}(z)\} = \sum_{x \in \phi^{-1}(z)} p(x). \tag{2.22}
+\end{equation}
+\end{formula}
+
+La (2.22) è importante anche in teoria: la densità di $\phi(X)$ dipende
+solo dalla densità di $X$. Se $Y$ è un'altra v.a.\ (anche definita su
+un altro spazio) con la stessa densità $p$, allora $\phi(Y)$ ha la
+stessa densità di $\phi(X)$.
+
+\begin{esempio}{2.23}[somma di v.a.\ di Bernoulli]
+Siano\pag{44} $U_1, \dots, U_m$ v.a.\ indipendenti di legge di Bernoulli
+$B(1, p)$. Allora $U_1 + \dots + U_m \sim B(m, p)$.
+
+Le v.a.\ $X_i(\omega) = \omega_i$ dell'Esempio~2.18 sono indipendenti
+di legge $B(1, p)$ e la loro somma $X$ è il numero di successi in $m$
+prove, di legge $B(m, p)$. Le $X_1, \dots, X_m$ e le
+$U_1, \dots, U_m$ hanno la stessa legge congiunta (sono indipendenti
+con le stesse marginali); con $\phi(x_1, \dots, x_m) = x_1 + \dots + x_m$,
+$X_1 + \dots + X_m = \phi(X_1, \dots, X_m)$ e
+$U_1 + \dots + U_m = \phi(U_1, \dots, U_m)$ hanno quindi la stessa legge.
+\end{esempio}
+
+In particolare la legge $B(n, p)$ si può definire come \emph{la legge
+della somma di $n$ v.a.\ di Bernoulli indipendenti di parametro $p$}.
+Ne segue subito una proprietà fondamentale delle binomiali.
+
+\begin{proposizione}{2.24}
+Siano $X_1, \dots, X_m$ v.a.\ indipendenti di leggi
+$B(n_1, p), \dots, B(n_m, p)$. Allora $X_1 + \dots + X_m \sim B(n, p)$
+con $n = n_1 + \dots + n_m$.
+\end{proposizione}
+
+\begin{proof}
+Per semplicità $m = 2$. Siano $Y_1, \dots, Y_n$ ($n = n_1 + n_2$) v.a.\
+indipendenti di legge $B(1, p)$. Allora
+$Z_1 = Y_1 + \dots + Y_{n_1} \sim B(n_1, p)$ e
+$Z_2 = Y_{n_1 + 1} + \dots + Y_n \sim B(n_2, p)$, e sono indipendenti
+per la Proposizione~2.20. Quindi $(Z_1, Z_2)$ ha la stessa legge
+congiunta di $(X_1, X_2)$, e $X_1 + X_2$ ha la stessa legge di
+$Z_1 + Z_2 = Y_1 + \dots + Y_n \sim B(n, p)$.
+\end{proof}
+
+\subsubsection{Legge della somma}
+
+\begin{proposizione}{2.25}
+Siano $U$ e $V$ v.a.\ (discrete) di densità congiunta $p$. Allora
+$U + V$ ha densità
+\begin{equation}
+  g(z) = \sum_{t \in \R} p(t, z - t). \tag{2.23}
+\end{equation}
+\end{proposizione}
+
+\begin{proof}
+Si applica la (2.22) a $X = (U, V)$ e a $\phi(u, v) = u + v$:
+$\phi^{-1}(z)$ è l'insieme dei vettori $(u, v)$ con $u + v = z$, cioè
+dei vettori della forma $(t, z - t)$ al variare di $t \in \R$.
+\end{proof}
+
+Se inoltre $U$ e $V$ sono indipendenti, di densità $p_1$ e $p_2$,
+allora\pag{45} $p(u, v) = p_1(u)\,p_2(v)$ e
+
+\begin{formula}[Densità della somma di v.a.\ indipendenti]
+\begin{equation}
+  g(z) = \sum_{t \in \R} p_1(t)\,p_2(z - t). \tag{2.24}
+\end{equation}
+\end{formula}
+
+\begin{esempio}{2.26}[somma di v.a.\ di Poisson]
+Siano $U$ e $V$ indipendenti di Poisson di parametri $\lambda$ e $\mu$.
+Qual è la legge di $U + V$?
+
+$U$ e $V$ assumono solo valori interi $\ge 0$, e così $U + V$: basta
+calcolare $g(k)$ per $k$ intero $\ge 0$. Nella (2.24),
+$p_1(t) \ne 0$ solo per $t$ intero $\ge 0$ e $p_2(k - t) \ne 0$ solo
+per $k - t$ intero $\ge 0$, cioè $t \le k$. Quindi
+\begin{align*}
+  g(k) &= \sum_{i=0}^{k} p_1(i)\,p_2(k - i)
+        = \sum_{i=0}^{k} e^{-\lambda} \frac{\lambda^i}{i!}\, e^{-\mu} \frac{\mu^{k-i}}{(k - i)!} \\
+       &= e^{-(\lambda + \mu)} \frac{1}{k!} \sum_{i=0}^{k} \binom{k}{i} \lambda^i \mu^{k-i}
+        = e^{-(\lambda + \mu)} \frac{(\lambda + \mu)^k}{k!},
+\end{align*}
+per lo sviluppo del binomio. $U + V$ è di Poisson di parametro
+$\lambda + \mu$.
+\end{esempio}
+
+Per calcolare la legge di una v.a.\ della forma $\phi(X)$ talvolta
+conviene determinarne prima la funzione di ripartizione.
+
+\begin{esempio}{2.27}[massimo e minimo di due geometriche]
+Due monete vengono lanciate fino a che entrambe hanno dato almeno una
+volta testa. Qual è la probabilità che occorrano $k$ lanci?
+
+Se $S$ e $T$ sono i numeri di lanci necessari perché la prima e la
+seconda moneta diano testa, si cerca la densità di $\max(S, T)$. Più in
+generale: se $U$ e $V$ sono indipendenti geometriche di parametri $q$ e
+$r$, qual è la legge di $Z = \max(U, V)$?\pag{46}
+
+$Z$ assume i valori $k = 0, 1, 2, \dots$; si calcola prima la f.r.:
+\[
+  F_Z(k) = \P\{\max(U, V) \le k\} = \P\{U \le k, V \le k\}
+         = \P\{U \le k\}\,\P\{V \le k\}.
+\]
+La f.r.\ di una geometrica di parametro $q$ è $F(k) = 1 - (1 - q)^{k+1}$
+per $k = 0, 1, \dots$, quindi
+\[
+  F_Z(k) = \bigl(1 - (1 - q)^{k+1}\bigr)\bigl(1 - (1 - r)^{k+1}\bigr)
+\]
+e
+\begin{align*}
+  \P\{Z = k\} &= F_Z(k) - F_Z(k - 1) \\
+  &= \bigl(1 - (1 - q)^{k+1}\bigr)\bigl(1 - (1 - r)^{k+1}\bigr)
+     - \bigl(1 - (1 - q)^k\bigr)\bigl(1 - (1 - r)^k\bigr) \\
+  &= q(1 - q)^k + r(1 - r)^k - (1 - q)^k (1 - r)^k (q + r - qr).
+\end{align*}
+Per il problema di partenza, $S - 1$ e $T - 1$ sono geometriche di
+parametro $\frac12$:
+\[
+  \P\{\max(S, T) = k\} = \P\{\max(S - 1, T - 1) = k - 1\}
+  = \frac{1}{2^{k-1}} - \frac34 \cdot \frac{1}{4^{k-1}},
+  \qquad k = 1, 2, \dots
+\]
+\end{esempio}
+
+\begin{esempio}{2.27}[continuazione, il minimo]
+Se invece si chiede la probabilità che servano $k$ lanci perché
+\emph{almeno una} delle monete dia testa, si deve studiare
+$Y = \min(U, V)$, e conviene calcolare $1 - F_Y(k) = \P\{Y > k\}$:
+\begin{align*}
+  \P\{\min(U, V) > k\} &= \P\{U > k, V > k\} = \P\{U > k\}\,\P\{V > k\} \\
+  &= (1 - q)^{k+1}(1 - r)^{k+1} = \bigl[(1 - q)(1 - r)\bigr]^{k+1}.
+\end{align*}
+Quindi $F_Y(k) = 1 - \bigl(1 - (r + q - rq)\bigr)^{k+1}$: è la f.r.\ di una
+geometrica di parametro $r + q - rq$. Poiché la f.r.\ determina la
+densità, $\min(U, V)$ è geometrica di parametro $r + q - rq$. In
+particolare $\min(S, T) = \min(U, V) + 1$ è il tempo di primo successo
+in uno schema di Bernoulli di parametro $p = r + q - rq$.
+\end{esempio}
+
+% =====================================================================
+\section{Speranza matematica}\label{sec:speranza}
+% =====================================================================
+
+Sia\pag{47} $X$ una v.a.\ (discreta) con valori $x_1, x_2, \dots$ e densità $p$.
+
+\begin{definizione}{2.28}[speranza matematica]
+$X$ ha \emph{speranza matematica finita} se
+$\sum_i |x_i|\,p(x_i) < +\infty$. In questo caso si chiama
+\emph{speranza matematica} di $X$ la quantità
+\end{definizione}
+\vspace{-1.2em}
+\begin{formula}[Speranza matematica]
+\begin{equation}
+  \E[X] = \sum_i x_i\,p(x_i) = \sum_i x_i\,\P\{X = x_i\}. \tag{2.25}
+\end{equation}
+\end{formula}
+
+La speranza matematica è quindi data dalla (2.25), purché la serie
+converga \emph{assolutamente}. Sinonimi: \emph{media}, \emph{valore
+medio}, \emph{attesa}, \emph{valore atteso}. I termini della (2.25) sono
+i valori di $X$ moltiplicati per la probabilità con cui vengono
+assunti: il significato intuitivo è quello di media dei valori di $X$.
+In meccanica, ponendo sulla retta nei punti $x_1, x_2, \dots$ masse
+proporzionali a $p(x_1), p(x_2), \dots$, $\E[X]$ è la coordinata del
+\emph{baricentro}. Se $\E[X] = 0$, si dice che $X$ è \emph{centrata}.
+
+La speranza matematica dipende solo dalla densità: se due v.a.\ hanno
+la stessa densità e una ha speranza finita, anche l'altra ce l'ha, e le
+due speranze sono uguali.
+
+Sia $X = (X_1, \dots, X_m)$ una v.a.\ $m$-dimensionale, $\phi : \R^m \to \R$
+e $Z = \phi(X)$. Per calcolare $\E[Z]$ con la definizione servirebbe la
+densità di $Z$. Non è necessario: siano $x^{(1)}, x^{(2)}, \dots$ i
+valori di $X$, e $p$, $g$ le densità di $X$ e $Z$.
+
+\begin{teorema}{2.29}
+$Z$ ha speranza matematica finita se e solo se
+\begin{equation}
+  \sum_i |\phi(x^{(i)})|\,p(x^{(i)}) < +\infty, \tag{2.26}
+\end{equation}
+e in\pag{48} questo caso
+\begin{equation}
+  \E[Z] = \sum_i \phi(x^{(i)})\,p(x^{(i)}) = \sum_i \phi(x^{(i)})\,\P\{X = x^{(i)}\}. \tag{2.27}
+\end{equation}
+\end{teorema}
+
+\begin{proof}
+Siano $z_1, z_2, \dots$ i valori di $Z$ e
+$A_j = \{x^{(i)} : \phi(x^{(i)}) = z_j\} = \phi^{-1}(z_j)$. Allora
+\[
+  \{Z = z_j\} = \bigcup_{x^{(i)} \in A_j} \{X = x^{(i)}\},
+  \qquad
+  \P\{Z = z_j\} = \sum_{x^{(i)} \in A_j} p(x^{(i)}),
+\]
+e poiché $\phi(x^{(i)}) = z_j$ se $x^{(i)} \in A_j$,
+\begin{align*}
+  \sum_j |z_j|\,\P\{Z = z_j\}
+  &= \sum_j |z_j| \sum_{x^{(i)} \in A_j} p(x^{(i)})
+   = \sum_j \sum_{x^{(i)} \in A_j} |z_j|\,p(x^{(i)}) \\
+  &= \sum_j \sum_{x^{(i)} \in A_j} |\phi(x^{(i)})|\,p(x^{(i)})
+   = \sum_i |\phi(x^{(i)})|\,p(x^{(i)}).
+\end{align*}
+Se la serie (2.26) converge, $Z$ ha quindi speranza finita. Per la
+(2.27) basta ripetere il calcolo senza valori assoluti:
+\[
+  \sum_j z_j\,\P\{Z = z_j\}
+  = \sum_j \sum_{x^{(i)} \in A_j} \phi(x^{(i)})\,p(x^{(i)})
+  \overset{(!)}{=} \sum_i \phi(x^{(i)})\,p(x^{(i)}).
+\]
+Il passaggio $(!)$, che riordina i termini, è lecito solo perché si sa
+già che la serie converge assolutamente.
+\end{proof}
+
+Il Teorema~2.29 ha molte applicazioni. Con $\phi(x) = |x|$: se $X$ ha
+speranza finita, anche $|X|$ ce l'ha, e $\E[|X|] = \sum_i |x_i|\,p(x_i)$.
+
+\begin{proposizione}{2.30}[linearità]
+Siano\pag{49} $X$ e $Y$ v.a.\ con speranza matematica finita. Allora
+\begin{enumerate}[label=\roman*)]
+  \item per ogni $c \in \R$, $cX$ ha speranza finita e $\E[cX] = c\,\E[X]$;
+  \item $X + Y$ ha speranza finita e $\E[X + Y] = \E[X] + \E[Y]$.
+\end{enumerate}
+\end{proposizione}
+
+\begin{proof}
+ii) Si applica il Teorema~2.29 al vettore $(X, Y)$ e a
+$\phi(x, y) = x + y$. Siano $x_1, x_2, \dots$ e $y_1, y_2, \dots$ i
+valori di $X$ e $Y$; $(X, Y)$ assume i valori $(x_i, y_j)$. Se $p_X$,
+$p_Y$ sono le densità di $X$ e $Y$ e $p$ quella di $(X, Y)$, per le
+(2.13), (2.14) $p_X(x_i) = \sum_j p(x_i, y_j)$ e
+$p_Y(y_j) = \sum_i p(x_i, y_j)$. Si verifica la (2.26):
+\begin{align*}
+  \sum_{i,j} |x_i + y_j|\,p(x_i, y_j)
+  &\le \sum_{i,j} (|x_i| + |y_j|)\,p(x_i, y_j)
+   = \sum_{i,j} |x_i|\,p(x_i, y_j) + \sum_{i,j} |y_j|\,p(x_i, y_j) \\
+  &= \sum_i |x_i|\,p_X(x_i) + \sum_j |y_j|\,p_Y(y_j)
+   = \E[|X|] + \E[|Y|] < +\infty.
+\end{align*}
+Ripetendo il calcolo senza valori assoluti si ottiene
+$\E[X + Y] = \sum_{i,j} (x_i + y_j)\,p(x_i, y_j) = \E[X] + \E[Y]$.
+Il punto i) si dimostra allo stesso modo.
+\end{proof}
+
+\begin{proposizione}{2.31}
+Siano\pag{50} $X$ e $Y$ v.a.\ con speranza matematica finita.
+\begin{enumerate}[label=\alph*)]
+  \item Se $\P\{X \ge Y\} = 1$, allora $\E[X] \ge \E[Y]$, con
+        l'uguaglianza se e solo se $\P\{X = Y\} = 1$.
+  \item $|\E[X]| \le \E[|X|]$.
+\end{enumerate}
+\end{proposizione}
+
+\begin{proof}
+a) Sia $Z = X - Y$, che ha speranza finita come somma di $X$ e $-Y$.
+$\P\{Z \ge 0\} = 1$ significa che tutti i valori $z_1, z_2, \dots$ di $Z$
+sono $\ge 0$, quindi
+\begin{equation}
+  \E[Z] = \sum_i z_i\,\P\{Z = z_i\} \ge 0, \tag{2.28}
+\end{equation}
+cioè $\E[X] - \E[Y] = \E[Z] \ge 0$. Se $\E[Z] = 0$, tutti i termini
+della (2.28) sono nulli: $z = 0$ è il solo valore di $Z$, cioè
+$\P\{X = Y\} = \P\{Z = 0\} = 1$.
+
+b) Da $-|X| \le X \le |X|$ e dal punto a),
+$-\E[|X|] \le \E[X] \le \E[|X|]$.
+\end{proof}
+
+\begin{osservazione}[2.32]
+Sia $X$ \emph{limitata}: esiste $M > 0$ con $\P\{|X| \le M\} = 1$ (tutti i
+valori di $X$ sono fra $-M$ e $M$). Allora $X$ ha speranza finita,
+perché $\sum_i |x_i|\,p(x_i) \le M \sum_i p(x_i) \le M$.
+\end{osservazione}
+
+\begin{proposizione}{2.33}
+Se $X$ e $Y$ sono indipendenti e hanno speranza finita, anche $XY$ ha
+speranza finita e
+\end{proposizione}
+\vspace{-1.2em}
+\begin{formula}[Speranza del prodotto di v.a.\ indipendenti]
+\[
+  \E[XY] = \E[X]\,\E[Y].
+\]
+\end{formula}
+
+\begin{proof}
+Siano $x_1, x_2, \dots$ e $y_1, y_2, \dots$ i valori di $X$ e $Y$, con
+densità $p_X$, $p_Y$; per l'indipendenza $(X, Y)$ ha densità
+$p(x_i, y_j) = p_X(x_i)\,p_Y(y_j)$. Il Teorema~2.29 con $\phi(x, y) = xy$
+dà
+\[
+  \sum_{i,j} |x_i y_j|\,p_X(x_i)\,p_Y(y_j)
+  = \sum_i |x_i|\,p_X(x_i) \sum_j |y_j|\,p_Y(y_j)
+  = \E[|X|]\,\E[|Y|] < +\infty,
+\]
+quindi\pag{51} $XY$ ha speranza finita; ripetendo il calcolo senza
+valori assoluti,
+\[
+  \E[XY] = \sum_{i,j} x_i y_j\,p_X(x_i)\,p_Y(y_j) = \E[X]\,\E[Y].
+\]
+\end{proof}
+
+\begin{esempio}{2.34}[medie delle leggi notevoli]
+\begin{enumerate}[label=\alph*)]
+  \item $X \sim B(1, p)$ assume i valori 0 e 1 con probabilità $1 - p$
+        e $p$: $\E[X] = 0 \cdot (1 - p) + 1 \cdot p = p$.
+  \item Se $A \in \A$, $\ind_A$ ha legge di Bernoulli di parametro
+        $\P(A)$: $\E[\ind_A] = \P(A)$.
+  \item $X \sim B(n, p)$. Per definizione
+        $\E[X] = \sum_{k=0}^{n} k \binom{n}{k} p^k (1 - p)^{n-k}$, somma
+        calcolabile con qualche sforzo. È più semplice osservare che, se
+        $X_1, \dots, X_n$ sono indipendenti $B(1, p)$, la somma
+        $X_1 + \dots + X_n$ è $B(n, p)$, quindi
+        $\E[X] = \E[X_1] + \dots + \E[X_n] = np$.
+  \item $X$ di Poisson di parametro $\lambda$:
+        \[
+          \E[X] = e^{-\lambda} \sum_{k=0}^{\infty} k \frac{\lambda^k}{k!}
+          = \lambda e^{-\lambda} \sum_{k=1}^{\infty} \frac{\lambda^{k-1}}{(k - 1)!}
+          = \lambda e^{-\lambda} \sum_{i=0}^{\infty} \frac{\lambda^i}{i!} = \lambda.
+        \]
+\end{enumerate}
+\end{esempio}
+
+\begin{esempio}{2.35}[media di una v.a.\ ipergeometrica]
+Un'urna\pag{52} contiene $b$ palline bianche e $r$ rosse; se ne estraggono $n$
+($n \le b + r$) senza rimpiazzo. Qual è il numero medio di palline
+rosse estratte?
+
+Il numero medio è
+$\sum_k k \binom{r}{k}\binom{b}{n-k} \big/ \binom{b+r}{n}$, con $k$ da 0
+al più piccolo fra $r$ e $n$: il calcolo diretto è sconsigliabile. Come
+per la binomiale, si pone
+\[
+  X_i = \begin{cases}
+    1 & \text{se l'$i$-esima estrazione dà una pallina rossa,} \\
+    0 & \text{altrimenti.}
+  \end{cases}
+\]
+Allora $X = X_1 + \dots + X_n$ è il numero di rosse estratte. Ogni
+$X_i$ vale 1 con probabilità $\frac{r}{b+r}$ (Esempio~1.25): è
+$B(1, p)$ con $p = \frac{r}{b+r}$, quindi $\E[X_i] = p$ e
+\[
+  \E[X] = np = \frac{nr}{b + r},
+\]
+lo stesso numero medio che si ha con le estrazioni con rimpiazzo. Sia
+la binomiale sia l'ipergeometrica sono somme di $n$ v.a.\ di Bernoulli
+di parametro $p$, indipendenti nel primo caso e non nel secondo: per
+l'additività della speranza le due medie sono uguali, anche se le leggi
+(che dipendono anche dalla legge congiunta degli addendi) sono diverse.
+\end{esempio}
+
+% =====================================================================
+\section{Momenti, varianza, covarianza}
+% =====================================================================
+
+\begin{definizione}{2.36}[momenti]
+Sia $X$ una v.a.\ e $k = 1, 2, \dots$ Si dice che $X$ ha \emph{momento
+di ordine $k$ finito} se $X^k$ ha speranza finita; in questo caso
+$\E[X^k]$ è il \emph{momento di ordine $k$}. Se $(X - \E[X])^k$ ha
+speranza finita, si dice che $X$ ha \emph{momento centrato di ordine
+$k$} finito, pari a $\E[(X - \E[X])^k]$.
+\end{definizione}
+
+Per il Teorema~2.29 con $\phi(x) = x^k$ e $\phi(x) = (x - \E[X])^k$,
+se $p$ è la densità di $X$ e $\mu = \E[X]$,\pag{53}
+\begin{equation}
+  \E[X^k] = \sum_i x_i^k\,p(x_i), \qquad
+  \E[(X - \mu)^k] = \sum_i (x_i - \mu)^k\,p(x_i), \tag{2.29}
+\end{equation}
+se le serie convergono assolutamente. Le (2.29) danno un modo pratico
+di calcolare i momenti e mostrano che dipendono solo dalla legge di $X$.
+
+\begin{proposizione}{2.37}
+\begin{enumerate}[label=\alph*)]
+  \item Se $X$ ha momento di ordine $k$ finito, ha momento di ordine
+        $r$ finito per ogni $r \le k$.
+  \item Se $X$ e $Y$ hanno momento di ordine $k$ finito, anche $X + Y$
+        ha momento di ordine $k$ finito.
+\end{enumerate}
+\end{proposizione}
+
+\begin{proof}
+a) Si deve mostrare che $\sum_i |x_i|^r p(x_i) < +\infty$. Se $|x| < 1$,
+$|x|^r \le 1$; se $|x| \ge 1$, $|x|^r \le |x|^k$. Quindi per ogni
+$x \in \R$ si ha $|x|^r \le 1 + |x|^k$ e
+\[
+  \sum_i |x_i|^r p(x_i) \le \sum_i (1 + |x_i|^k)\,p(x_i)
+  = 1 + \sum_i |x_i|^k p(x_i) < +\infty.
+\]
+b) Basta che $\sum_{i,j} |x_i + y_j|^k p(x_i, y_j) < +\infty$, con $p$
+la densità congiunta di $X$ e $Y$. Per ogni coppia di numeri reali vale
+$|x + y|^k \le 2^{k-1}(|x|^k + |y|^k)$, quindi
+\begin{align*}
+  \sum_{i,j} |x_i + y_j|^k p(x_i, y_j)
+  &\le 2^{k-1} \sum_{i,j} |x_i|^k p(x_i, y_j) + 2^{k-1} \sum_{i,j} |y_j|^k p(x_i, y_j) \\
+  &= 2^{k-1} \sum_i |x_i|^k p_X(x_i) + 2^{k-1} \sum_j |y_j|^k p_Y(y_j) < +\infty.
+  \qedhere
+\end{align*}
+\end{proof}
+
+\begin{approfondimento}[la disuguaglianza $|x + y|^k \le 2^{k-1}(|x|^k + |y|^k)$]
+Il libro la usa senza dimostrarla. La funzione $t \mapsto t^k$ è
+convessa su $[0, +\infty[$, quindi
+$\bigl(\frac{a + b}{2}\bigr)^k \le \frac{a^k + b^k}{2}$ per $a, b \ge 0$.
+Con $a = |x|$, $b = |y|$ e $|x + y| \le |x| + |y|$:
+$|x + y|^k \le (|x| + |y|)^k \le 2^k \frac{|x|^k + |y|^k}{2}$.
+\end{approfondimento}
+
+Come conseguenza,\pag{54} se $X$ ha momento di ordine $k$ finito ha
+anche momento centrato di ordine $k$ finito: $X - \E[X]$ è la somma di
+$X$ e della costante $-\E[X]$, e si applica il punto b).
+
+\subsection{Varianza}
+
+Il momento più importante è il momento centrato del secondo ordine. Se
+$X$ ha momento del secondo ordine finito, si chiama \emph{varianza} di
+$X$
+\begin{equation}
+  \Var(X) = \E[(X - \E[X])^2]. \tag{2.30}
+\end{equation}
+
+La speranza è la media dei valori di $X$; la varianza misura la loro
+\emph{dispersione} attorno alla media. Se $X$ prende valori lontani
+dalla media, $(X - \E[X])^2$ assume valori grandi e la varianza è
+grande; all'estremo opposto, se $X$ prende solo il valore $\E[X]$,
+$(X - \E[X])^2 = 0$ con probabilità 1 e la varianza è nulla.
+
+\begin{esempio}{}[stessa media, varianze diverse]
+$X$ vale $1$ e $-1$ con probabilità $\frac12$; $Y$ vale $100$ e $-100$
+con probabilità $\frac12$. Allora $\E[X] = \E[Y] = 0$, ma
+$(X - \E[X])^2 = 1$ e $\Var(X) = 1$, mentre $(Y - \E[Y])^2 = 10\,000$ e
+$\Var(Y) = 10\,000$.
+\end{esempio}
+
+\begin{proposizione}{2.38}[disuguaglianza di Chebychev]
+\end{proposizione}
+\vspace{-1.2em}
+\begin{formula}[Disuguaglianza di Chebychev]
+\[
+  \P\{|X - \E[X]| > \eta\} \le \frac{\Var(X)}{\eta^2}, \qquad \eta > 0.
+\]
+\end{formula}
+
+\begin{proof}
+Sia $Y = \eta^2 \ind_{\{|X - \E[X]| > \eta\}}$: vale $\eta^2$ se
+$|X - \E[X]| > \eta$ e 0 altrimenti. Allora $(X - \E[X])^2 \ge Y$:
+sull'evento $\{|X - \E[X]| > \eta\}$ si ha $Y = \eta^2 < (X - \E[X])^2$,
+e altrove $Y = 0 \le (X - \E[X])^2$. Prendendo la speranza
+(Proposizione~2.31)
+\[
+  \Var(X) = \E[(X - \E[X])^2] \ge \E[Y]
+  = \E\bigl[\eta^2 \ind_{\{|X - \E[X]| > \eta\}}\bigr]
+  = \eta^2\,\P\{|X - \E[X]| > \eta\}. \qedhere
+\]
+\end{proof}
+
+La disuguaglianza\pag{55} quantifica l'interpretazione della varianza
+come misura della dispersione: più $\Var(X)$ è piccola, più è piccola
+la probabilità che $X$ prenda valori lontani dalla media. È però una
+maggiorazione grossolana: per la $X$ di prima (valori $\pm 1$,
+$\Var(X) = 1$), con $\eta = 2$ si ha $\P\{|X - \E[X]| > \eta\} = 0$,
+mentre $\Var(X)/\eta^2 = \frac14$; per $\eta < 1$ il secondo membro è
+addirittura $> 1$. Più avanti si vedranno stime più precise, ma
+Chebychev resta preziosa in molte circostanze.
+
+Si indica con $\sigma^2$ la varianza (come con $\mu$ la speranza);
+$\sigma = \sqrt{\Var(X)}$ si chiama \emph{deviazione standard} di $X$.
+Sviluppando il quadrato nella (2.30):
+
+\begin{formula}[Varianza: formula di calcolo e proprietà]
+\begin{gather}
+  \Var(X) = \E[(X - \mu)^2] = \E[X^2 - 2\mu X + \mu^2]
+          = \E[X^2] - \E[X]^2, \tag{2.31} \\[0.3em]
+  \Var(aX) = a^2 \Var(X), \qquad \Var(a + X) = \Var(X). \tag{2.32}
+\end{gather}
+\end{formula}
+
+Secondo i casi conviene la (2.30) o la (2.31); dalla (2.30) è chiaro che
+la varianza è sempre $\ge 0$, cosa non evidente dalla (2.31). Le (2.32)
+sono quasi immediate; per la seconda,
+\[
+  \Var(a + X) = \E\bigl[(X + a - \E[X + a])^2\bigr]
+  = \E\bigl[(X + a - \E[X] - a)^2\bigr] = \Var(X).
+\]
+È coerente con l'idea di dispersione: aggiungendo una costante $a$ si
+spostano di $a$ sia la media sia i valori, e la dispersione resta la
+stessa.
+
+\subsection{Covarianza}
+
+Se $X$ e $Y$ hanno momento del secondo ordine finito, anche $X + Y$ ce
+l'ha (Proposizione~2.37).\pag{56}
+\begin{equation}
+\begin{aligned}
+  \Var(X + Y) &= \E\bigl[((X + Y) - \E[X + Y])^2\bigr]
+               = \E\bigl[((X - \E[X]) + (Y - \E[Y]))^2\bigr] \\
+  &= \E\bigl[(X - \E[X])^2\bigr] + \E\bigl[(Y - \E[Y])^2\bigr]
+     + 2\,\E\bigl[(X - \E[X])(Y - \E[Y])\bigr] \\
+  &= \Var(X) + \Var(Y) + 2\Cov(X, Y),
+\end{aligned} \tag{2.33}
+\end{equation}
+dove
+\begin{equation}
+  \Cov(X, Y) = \E\bigl[(X - \E[X])(Y - \E[Y])\bigr] \tag{2.34}
+\end{equation}
+si chiama \emph{covarianza} di $X$ e $Y$. Un modo alternativo per
+calcolarla:
+\begin{equation}
+  \Cov(X, Y) = \E\bigl[XY - X\E[Y] - Y\E[X] + \E[X]\E[Y]\bigr]
+             = \E[XY] - \E[X]\,\E[Y]. \tag{2.35}
+\end{equation}
+Se $X$ e $Y$ sono indipendenti, per la Proposizione~2.33
+\begin{equation}
+  \Cov(X, Y) = \E[XY] - \E[X]\,\E[Y] = 0. \tag{2.36}
+\end{equation}
+
+\begin{formula}[Varianza di una somma]
+\begin{gather}
+  \Var(X_1 + \dots + X_m) = \sum_{i=1}^{m} \Var(X_i) + \sum_{i \ne j} \Cov(X_i, X_j)
+  = \sum_{i=1}^{m} \Var(X_i) + 2 \sum_{i < j} \Cov(X_i, X_j); \tag{2.37} \\[0.3em]
+  \text{se } X_1, \dots, X_m \text{ sono indipendenti:}\quad
+  \Var(X_1 + \dots + X_m) = \Var(X_1) + \dots + \Var(X_m). \tag{2.38}
+\end{gather}
+\end{formula}
+
+La (2.37) si ottiene ripetendo i calcoli della (2.33) con $m$ v.a.; la
+(2.38) segue dalla (2.36): la varianza di una somma di v.a.\
+indipendenti è la somma delle varianze.
+
+\begin{correzione}[formula (2.37), p.~56]
+Il libro scrive la seconda somma come $\sum_{i,j=1}^{m} \Cov(X_i, X_j)$:
+così comprende anche i termini con $i = j$, che sono
+$\Cov(X_i, X_i) = \Var(X_i)$, e le varianze verrebbero contate due
+volte. La somma va fatta per $i \ne j$ (equivalentemente,
+$2 \sum_{i<j}$). Per $m = 2$ si ritrova la (2.33).
+\end{correzione}
+
+\begin{esempio}{2.39}[varianze delle leggi notevoli]
+\begin{enumerate}[label=\alph*)]
+  \item (Bernoulli)\pag{57} Se $X \sim B(1, p)$, $X^2 = X$ e
+        $\Var(X) = \E[X^2] - \E[X]^2 = p - p^2 = p(1 - p)$.
+  \item (Binomiale) Se $X \sim B(n, p)$, si scrive
+        $X = X_1 + \dots + X_n$ con $X_i$ indipendenti $B(1, p)$; per
+        la (2.38) $\Var(X) = np(1 - p)$.
+  \item (Poisson) Se $X$ è di Poisson di parametro $\lambda$,
+        \begin{align*}
+          \E[X^2] &= e^{-\lambda} \sum_{k=0}^{\infty} k^2 \frac{\lambda^k}{k!}
+          = e^{-\lambda}\lambda \sum_{k=1}^{\infty} k \frac{\lambda^{k-1}}{(k - 1)!} \\
+          &= e^{-\lambda}\lambda \sum_{i=0}^{\infty} (i + 1) \frac{\lambda^i}{i!}
+          = \lambda\,\E[X + 1] = \lambda(\lambda + 1),
+        \end{align*}
+        quindi $\Var(X) = \lambda(\lambda + 1) - \lambda^2 = \lambda$. Per
+        una v.a.\ di Poisson il parametro $\lambda$ è sia la media sia
+        la varianza: al crescere di $\lambda$ crescono entrambe.
+\end{enumerate}
+\end{esempio}
+
+\begin{formula}[Media e varianza delle leggi discrete notevoli]
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}lll@{}}
+Legge & $\E[X]$ & $\Var(X)$ \\ \hline
+Bernoulli $B(1, p)$ & $p$ & $p(1 - p)$ \\
+binomiale $B(n, p)$ & $np$ & $np(1 - p)$ \\
+Poisson di parametro $\lambda$ & $\lambda$ & $\lambda$ \\
+geometrica di parametro $p$ & $\dfrac{1 - p}{p}$ & $\dfrac{1 - p}{p^2}$ \quad (Esempio~2.49)
+\end{tabular}
+\end{formula}
+
+\subsection{Coefficiente di correlazione}
+
+Per la (2.36) la covarianza è spesso usata come \emph{misura
+dell'indipendenza} delle v.a.: se è vicina a zero, le v.a.\ sono
+considerate ``quasi'' indipendenti; valori grandi fanno pensare a una
+dipendenza ``forte''. Esistono però v.a.\ con covarianza nulla che non
+sono indipendenti. Se $\Cov(X, Y) = 0$, si dice che $X$ e $Y$ sono
+\emph{non correlate}. Come ``misura d'indipendenza'' è meglio il
+\emph{coefficiente di correlazione}
+\begin{equation}
+  \rho_{X,Y} = \frac{\Cov(X, Y)}{\sqrt{\Var(X)\Var(Y)}} = \frac{\Cov(X, Y)}{\sigma_X \sigma_Y}, \tag{2.39}
+\end{equation}
+che, rispetto alla covarianza, è invariante per cambiamenti di scala:
+se $a, b > 0$, $\rho_{aX,bY} = \rho_{X,Y}$. La proposizione seguente
+implica $-1 \le \rho_{X,Y} \le 1$.
+
+\begin{proposizione}{2.40}[disuguaglianza di Cauchy-Schwarz]
+Se\pag{58} $X$ e $Y$ hanno varianza finita,
+\[
+  \E[|XY|]^2 \le \E[X^2]\,\E[Y^2].
+\]
+\end{proposizione}
+
+\begin{proof}
+La speranza di una v.a.\ $\ge 0$ è $\ge 0$, quindi per ogni
+$\theta \in \R$
+\[
+  0 \le \E\bigl[(\theta|X| + |Y|)^2\bigr]
+  = \theta^2 \E[X^2] + 2\theta\,\E[|XY|] + \E[Y^2].
+\]
+Il trinomio in $\theta$ non assume valori negativi, quindi il suo
+discriminante è $\le 0$: $\E[|XY|]^2 - \E[X^2]\,\E[Y^2] \le 0$.
+\end{proof}
+
+Applicata a $X - \E[X]$ e $Y - \E[Y]$, la Proposizione~2.40 dà
+\[
+  \Cov(X, Y)^2 \le \E\bigl[|(X - \E[X])(Y - \E[Y])|\bigr]^2
+  \le \E[(X - \E[X])^2]\,\E[(Y - \E[Y])^2] = \Var(X)\Var(Y),
+\]
+cioè $\rho_{X,Y}^2 \le 1$.
+
+La non correlazione è molto più debole dell'indipendenza, ma è più
+facile da verificare: per questo è usata spesso, in pratica, come forma
+debole di indipendenza.
+
+\begin{approfondimento}[non correlate ma non indipendenti]
+Il libro afferma che esistono v.a.\ non correlate e non indipendenti
+senza darne un esempio. Sia $X$ uniforme su $\{-1, 0, 1\}$ e $Y = X^2$.
+Allora $\E[X] = 0$ e $\E[XY] = \E[X^3] = 0$, quindi
+$\Cov(X, Y) = 0$. Ma $Y$ è una funzione di $X$: per esempio
+$\P\{X = 0, Y = 1\} = 0$, mentre
+$\P\{X = 0\}\,\P\{Y = 1\} = \frac13 \cdot \frac23 \ne 0$.
+\end{approfondimento}
+
+\begin{esempio}{2.41}[correlazione fra due estrazioni]
+Un'urna contiene $b$ palline bianche e $r$ rosse; se ne estraggono 2
+senza rimpiazzo. Siano
+\[
+  X_1 = \begin{cases} 1 & \text{se la prima estratta è rossa,} \\ 0 & \text{altrimenti,} \end{cases}
+  \qquad
+  X_2 = \begin{cases} 1 & \text{se la seconda estratta è rossa,} \\ 0 & \text{altrimenti.} \end{cases}
+\]
+Si calcola il coefficiente di correlazione di $X_1$ e $X_2$. La v.a.\
+$X_1 X_2$ vale solo 1 o 0, e vale 1 solo se $X_1 = 1$ e $X_2 = 1$:
+\[
+  \P\{X_1 X_2 = 1\} = \P\{X_1 = 1, X_2 = 1\}
+  = \frac{r}{b + r} \cdot \frac{r - 1}{b + r - 1} =: p.
+\]
+Quindi\pag{59} $X_1 X_2 \sim B(1, p)$ e
+$\E[X_1 X_2] = \frac{r(r - 1)}{(b + r)(b + r - 1)}$. Sia $X_1$ sia $X_2$
+sono $B(1, \frac{r}{b+r})$ (Esempio~1.25), quindi
+\begin{align*}
+  \Cov(X_1, X_2) &= \E[X_1 X_2] - \E[X_1]\,\E[X_2] \\
+  &= \frac{r(r - 1)}{(b + r)(b + r - 1)} - \frac{r^2}{(b + r)^2}
+  = \frac{-br}{(b + r)^2 (b + r - 1)}.
+\end{align*}
+Poiché
+$\Var(X_1) = \Var(X_2) = \frac{r}{b+r}\bigl(1 - \frac{r}{b+r}\bigr) = \frac{br}{(b+r)^2}$,
+\[
+  \rho_{X_1,X_2} = -\frac{1}{b + r - 1}.
+\]
+Il coefficiente è tanto più piccolo in valore assoluto quanto più è
+grande il numero totale $b + r$ di palline, in accordo con
+l'intuizione: $X_1$ e $X_2$ non sono mai indipendenti, ma la dipendenza
+si indebolisce quando le palline sono molte, perché allora il risultato
+della prima estrazione influisce poco sulla seconda (la differenza fra
+estrazioni con e senza rimpiazzo tende a svanire, Esercizio~2.10).
+\end{esempio}
+
+% =====================================================================
+\sezionefacoltativa{Funzioni generatrici}
+% =====================================================================
+
+Sia $X$ una v.a.\ a valori interi $\ge 0$; per $z \in \R$ si pone
+\begin{equation}
+  \psi_X(z) = \E[z^X]. \tag{2.40}
+\end{equation}
+La funzione $\psi$ si chiama \emph{funzione generatrice delle
+probabilità} (f.g.). Se $p$ è la densità di $X$, per il Teorema~2.29
+
+\begin{formula}[Funzione generatrice]
+\begin{equation}
+  \psi_X(z) = \E[z^X] = \sum_{n=0}^{\infty} z^n p(n). \tag{2.41}
+\end{equation}
+\end{formula}
+
+La\pag{60} f.g.\ dipende quindi solo dalla densità: v.a.\ con la stessa
+densità hanno la stessa f.g. Perché la (2.40) abbia senso serve che
+$z^X$ abbia speranza finita, cioè che la serie (2.41) converga
+assolutamente. Se $|z| \le 1$ la serie è maggiorata termine a termine
+da $\sum_n p(n) = 1$: $\psi_X$ è definita almeno per $-1 \le z \le 1$,
+qualunque sia $X$. Il raggio di convergenza può essere più grande: per
+esempio, se $X$ prende solo un numero finito di valori, la (2.41) è
+una somma finita e la f.g.\ è un polinomio.
+
+\begin{esempio}{2.42}[f.g.\ delle leggi notevoli]
+\begin{enumerate}[label=\alph*)]
+  \item (Binomiale) Se $X \sim B(n, p)$, per lo sviluppo del binomio
+        \[
+          \psi_X(z) = \sum_{k=0}^{n} z^k \binom{n}{k} p^k (1 - p)^{n-k}
+          = \sum_{k=0}^{n} \binom{n}{k} (zp)^k (1 - p)^{n-k} = (1 - p + zp)^n.
+        \]
+  \item (Poisson) Se $X$ è di Poisson di parametro $\lambda$,
+        \[
+          \psi_X(z) = e^{-\lambda} \sum_{n=0}^{\infty} z^n \frac{\lambda^n}{n!}
+          = e^{-\lambda} \sum_{n=0}^{\infty} \frac{(z\lambda)^n}{n!}
+          = e^{-\lambda} e^{\lambda z} = e^{\lambda(z - 1)}.
+        \]
+  \item (Geometrica) Se $X$ è geometrica di parametro $p$, per la serie
+        geometrica
+        \[
+          \psi_X(z) = \sum_{n=0}^{\infty} z^n p(1 - p)^n
+          = \sum_{n=0}^{\infty} p\,\bigl(z(1 - p)\bigr)^n = \frac{p}{1 - z(1 - p)},
+        \]
+        a condizione che $|z(1 - p)| < 1$: la f.g.\ è definita per
+        $|z| < \frac{1}{1 - p}$.
+\end{enumerate}
+\end{esempio}
+
+\begin{esempio}{2.43}[distribuzioni binomiali negative]
+Per\pag{61} ogni $\beta \in \R$ e $k$ intero $\ge 0$ si definisce il
+coefficiente binomiale
+\[
+  \binom{\beta}{k} = \frac{\beta(\beta - 1) \cdots (\beta - k + 1)}{k!}.
+\]
+Per $\alpha > 0$ e $0 < p \le 1$ si pone
+\begin{equation}
+  p(x) =
+  \begin{cases}
+    p^\alpha \dbinom{\alpha + x - 1}{x} (1 - p)^x & x = 0, 1, 2, \dots \\[0.6em]
+    0 & \text{altrimenti.}
+  \end{cases} \tag{2.42}
+\end{equation}
+È una densità: $p(x) \ge 0$, e per lo sviluppo in serie di potenze
+\begin{equation}
+  \frac{1}{(1 - t)^\alpha} = \sum_{k=0}^{\infty} \binom{\alpha + k - 1}{k} t^k \tag{2.43}
+\end{equation}
+si ha
+$\sum_{k=0}^{\infty} \binom{\alpha + k - 1}{k}(1 - p)^k = \frac{1}{(1 - (1 - p))^\alpha} = p^{-\alpha}$,
+cioè $\sum_k p(k) = 1$. La legge (2.42) si chiama \emph{binomiale
+negativa} di parametri $\alpha$ e $p$. Per la (2.43) la sua f.g.\ è
+\[
+  \psi(z) = p^\alpha \sum_{k=0}^{\infty} \binom{\alpha + k - 1}{k} \bigl(z(1 - p)\bigr)^k
+  = \frac{p^\alpha}{(1 - z(1 - p))^\alpha}.
+\]
+La legge geometrica è il caso particolare $\alpha = 1$.
+\end{esempio}
+
+\subsection{La f.g.\ determina la legge}
+
+Se $X$ e $Y$ hanno la stessa densità hanno la stessa f.g.; più
+importante è il viceversa. La (2.41) definisce $\psi_X$ come serie di
+potenze, e lo sviluppo in serie di potenze è unico: se
+$\sum_n a_n z^n = \sum_n b_n z^n$ per $z$ in un intervallo con parte
+interna non vuota, allora\pag{62} $a_n = b_n$ per ogni $n$. Quindi, se
+per ogni $z \in \,]-1, 1[$
+\[
+  \sum_{n=0}^{\infty} z^n p_Y(n) = \psi_Y(z) = \psi_X(z) = \sum_{n=0}^{\infty} z^n p_X(n),
+\]
+allora $p_X(n) = p_Y(n)$ per ogni $n$: la f.g.\ individua la densità.
+Poiché le $p(n)$ sono i coefficienti dello sviluppo in serie di
+potenze di $\psi_X$,
+\begin{equation}
+  p(n) = \frac{1}{n!} \frac{\dd^n \psi_X}{\dd z^n}(z)\Big|_{z=0}. \tag{2.44}
+\end{equation}
+
+\begin{correzione}[formula (2.44), p.~62]
+Il libro scrive la derivata come $\frac{d^n \psi_X}{dx^n}$: la variabile
+di derivazione è $z$.
+\end{correzione}
+
+La (2.44) può essere inutilizzabile quando le derivate successive
+diventano complicate e calcolarle per $n$ grande è laborioso: è solo uno
+dei metodi possibili, e va bene qualunque metodo per ottenere lo
+sviluppo in serie di potenze.
+
+\begin{esempio}{2.44}[densità da una f.g.]
+Sia $X$ con f.g.\ $\psi_X(z) = e^{\lambda(z^2 - 1)}$. Qual è la densità
+di $X$?
+
+Con la (2.44) si incontrano subito difficoltà: la derivata $n$-esima è
+della forma $P_n(z)\psi(z)$, con $P_n$ polinomio di grado $n$, e il
+calcolo diventa sempre più laborioso. Basta invece osservare che
+\[
+  e^{\lambda(z - 1)} = e^{-\lambda} e^{\lambda z} = e^{-\lambda} \sum_{n} z^n \frac{\lambda^n}{n!},
+\]
+e sostituire $z^2$ a $z$:
+$\psi_X(z) = e^{-\lambda} \sum_n z^{2n} \frac{\lambda^n}{n!}$. La
+densità di $X$ è quindi\pag{63}
+\[
+  p(k) =
+  \begin{cases}
+    e^{-\lambda} \dfrac{\lambda^n}{n!} & \text{se } k = 2n,\ n = 0, 1, \dots \\[0.6em]
+    0 & \text{altrimenti:}
+  \end{cases}
+\]
+guardando meglio, $X = 2Y$ con $Y$ di Poisson di parametro $\lambda$.
+\end{esempio}
+
+\subsection{F.g.\ di una somma}
+
+\begin{proposizione}{2.45}
+Se $X$ e $Y$ sono indipendenti, per ogni $z$
+\end{proposizione}
+\vspace{-1.2em}
+\begin{formula}[F.g.\ della somma di v.a.\ indipendenti]
+\[
+  \psi_{X+Y}(z) = \psi_X(z)\,\psi_Y(z).
+\]
+\end{formula}
+
+\begin{proof}
+$z^X$ e $z^Y$ sono indipendenti per la Proposizione~2.20, e per la
+Proposizione~2.33
+\[
+  \psi_{X+Y}(z) = \E[z^{X+Y}] = \E[z^X z^Y] = \E[z^X]\,\E[z^Y]
+  = \psi_X(z)\,\psi_Y(z). \qedhere
+\]
+\end{proof}
+
+La f.g.\ di una somma di v.a.\ indipendenti è quindi molto semplice da
+calcolare. Ne viene un altro metodo per la densità della somma di due
+v.a.\ indipendenti, talvolta più agevole della serie della
+Proposizione~2.25: si calcolano le f.g.\ di $X$ e $Y$, con la
+Proposizione~2.45 quella di $X + Y$, e la si sviluppa in serie con uno
+dei metodi visti. Non sempre funziona (lo sviluppo in serie di
+$\psi_{X+Y}$ può essere complicato), ma talvolta è efficace.
+
+\begin{esempio}{2.46}[somma di Poisson, con le f.g.]
+Siano $X$ e $Y$ indipendenti di Poisson di parametri $\lambda$ e $\mu$.
+Allora
+\[
+  \psi_{X+Y}(z) = e^{\lambda(z - 1)} e^{\mu(z - 1)} = e^{(\lambda + \mu)(z - 1)},
+\]
+la f.g.\ di una Poisson di parametro $\lambda + \mu$. Poiché la f.g.\
+individua la legge, $X + Y$ è di Poisson di parametro $\lambda + \mu$
+(come nell'Esempio~2.26).
+\end{esempio}
+
+\begin{esempio}{2.47}[somma di due geometriche]
+Siano\pag{64} $X$ e $Y$ indipendenti, entrambe geometriche di parametro $p$.
+Per l'Esempio~2.42~c) e la Proposizione~2.45
+\[
+  \psi_{X+Y}(z) = \frac{p^2}{(1 - z(1 - p))^2}:
+\]
+$X + Y$ è binomiale negativa con $\alpha = 2$, e per la (2.42)
+\[
+  \P\{X + Y = k\} = \binom{k + 1}{k} p^2 (1 - p)^k = (k + 1)\,p^2 (1 - p)^k.
+\]
+\end{esempio}
+
+\begin{esempio}{2.48}[somma di tre dadi]
+Un dado viene lanciato 3 volte. Qual è la probabilità che la somma dei
+risultati sia 11?
+
+Si può usare il calcolo combinatorio contando i risultati possibili,
+oppure procedere così. I risultati $X_1, X_2, X_3$ dei tre lanci sono
+indipendenti e uniformi su $\{1, \dots, 6\}$:
+\[
+  \psi_{X_i}(z) = \frac16 (z + z^2 + \dots + z^6) = \frac{z}{6}\,\frac{1 - z^6}{1 - z}.
+\]
+La somma $X$ ha quindi f.g.
+$\psi_X(z) = \dfrac{z^3}{6^3}\,\dfrac{(1 - z^6)^3}{(1 - z)^3}$. Per il
+binomio e la (2.43) con $\alpha = 3$,
+\[
+  (1 - z^6)^3 = 1 - 3z^6 + 3z^{12} - z^{18}, \qquad
+  \frac{1}{(1 - z)^3} = \sum_{n=0}^{\infty} \frac{(n + 1)(n + 2)}{2} z^n,
+\]
+quindi
+\begin{equation}
+\begin{aligned}
+  \psi_X(z) = \frac{1}{6^3}\Bigl(
+    &\sum_{n} \tfrac{(n + 1)(n + 2)}{2} z^{3+n}
+    - 3 \sum_{n} \tfrac{(n + 1)(n + 2)}{2} z^{9+n} \\
+    &+ 3 \sum_{n} \tfrac{(n + 1)(n + 2)}{2} z^{15+n}
+    - \sum_{n} \tfrac{(n + 1)(n + 2)}{2} z^{21+n}\Bigr).
+\end{aligned} \tag{2.45}
+\end{equation}
+Il coefficiente\pag{65} di $z^{11}$ vale $\frac{9 \cdot 10}{2} = 45$
+nella prima serie ($n = 8$) e $\frac{3 \cdot 4}{2} = 6$ nella seconda
+($n = 2$); le ultime due contengono solo potenze a partire da $z^{15}$
+e da $z^{21}$, e non danno contributo. Quindi
+\[
+  \P\{X = 11\} = \frac{1}{6^3}(45 - 3 \cdot 6) = \frac{27}{216}.
+\]
+Il calcolo combinatorio avrebbe richiesto conti di lunghezza simile, ma
+questo procedimento dà tutta la densità di $X$: per esempio, dalla
+(2.45), $\P\{X = 8\} = \frac{21}{216}$ ($n = 5$ nella prima serie),
+mentre con il calcolo combinatorio si sarebbe dovuto ripetere tutto da
+capo.
+\end{esempio}
+
+\subsection{Momenti dalle f.g.}
+
+Derivando la (2.41), $\psi_X'(z) = \sum_{n=1}^{\infty} n z^{n-1} p(n)$
+e $\psi_X''(z) = \sum_{n=2}^{\infty} n(n - 1) z^{n-2} p(n)$. Se il
+raggio di convergenza della serie (2.41) è $> 1$, per $z = 1$:
+
+\begin{formula}[Media e varianza dalla f.g.]
+\begin{gather}
+  \psi_X'(1) = \sum_{n=1}^{\infty} n\,p(n) = \E[X], \tag{2.46} \\
+  \psi_X''(1) = \sum_{n=0}^{\infty} (n^2 - n)\,p(n) = \E[X^2] - \E[X], \notag \\
+  \Var(X) = \E[X^2] - \E[X]^2 = \psi_X''(1) + \psi_X'(1) - \psi_X'(1)^2. \tag{2.47}
+\end{gather}
+\end{formula}
+
+Allo stesso modo, se il raggio di convergenza della (2.41) è $> 1$
+(cioè la f.g.\ è definita anche un po' oltre $z = 1$), $X$ ha momenti
+finiti di tutti gli ordini, che si ottengono dalle derivate successive
+in $z = 1$.
+
+\begin{esempio}{2.49}[media e varianza di una geometrica]
+Se\pag{66} $X$ è geometrica di parametro $p$,
+\[
+  \psi_X'(z) = \frac{p(1 - p)}{(1 - z(1 - p))^2}, \qquad
+  \psi_X''(z) = \frac{2p(1 - p)^2}{(1 - z(1 - p))^3},
+\]
+quindi
+\[
+  \E[X] = \frac{1 - p}{p}, \qquad
+  \Var(X) = \frac{2p(1 - p)^2}{p^3} + \frac{1 - p}{p} - \frac{(1 - p)^2}{p^2}
+          = \frac{1 - p}{p^2}.
+\]
+\end{esempio}
+
+% =====================================================================
+\sezionefacoltativa{Somme aleatorie}
+% =====================================================================
+
+Siano $X_1, X_2, \dots$ v.a.\ indipendenti e identicamente distribuite
+e $N$ un'altra v.a.\ a valori interi $\ge 0$, con $N, X_1, X_2, \dots$
+indipendenti. Si pone $S_n = X_1 + \dots + X_n$ per $n > 0$ e
+\[
+  S_N(\omega) = X_1(\omega) + \dots + X_{N(\omega)}(\omega):
+\]
+si calcola prima il valore $N(\omega)$, poi la somma delle $X_i$ per
+$i = 1, \dots, N(\omega)$; se $N(\omega) = 0$, $S_N(\omega) = 0$.
+
+Somme di questo tipo compaiono in fenomeni casuali che dipendono a loro
+volta da altri fenomeni casuali. Per esempio, in una colonia di
+batteri ogni individuo, suddividendosi, dà luogo a un numero aleatorio
+$Z_1$ di discendenti, di densità $p$; la seconda generazione è composta
+da $Z_2$ individui, somma di $Z_1$ v.a.\ indipendenti ancora di densità
+$p$: $Z_2$ è una somma aleatoria.
+
+Per la legge di $S_N$ si condiziona agli eventi $\{N = i\}$, che formano
+una partizione di $\Omega$ (\S1.5):
+\[
+  \P\{S_N = x\} = \sum_{i=0}^{\infty} \P\{S_N = x, N = i\}.
+\]
+Su $\{N = i\}$ si ha\pag{67} $S_N = S_i$, e $S_i$ e $N$ sono
+indipendenti, quindi
+\begin{equation}
+  \P\{S_N = x\} = \sum_{i=0}^{\infty} \P\{S_i = x, N = i\}
+  = \sum_{i=0}^{\infty} \P\{S_i = x\}\,\P\{N = i\}. \tag{2.48}
+\end{equation}
+
+Se $N, X_1, X_2, \dots$ hanno speranza finita (e le $X_i$, avendo la
+stessa densità, hanno la stessa speranza $\E[X_1]$),
+
+\begin{formula}[Media di una somma aleatoria (formula di Wald)]
+\begin{equation}
+\begin{aligned}
+  \E[S_N] &= \sum_x x\,\P\{S_N = x\}
+           = \sum_x x \sum_{i=0}^{\infty} \P\{S_i = x\}\,\P\{N = i\} \\
+          &= \sum_{i=0}^{\infty} \P\{N = i\} \sum_x x\,\P\{S_i = x\}
+           = \sum_{i=0}^{\infty} \P\{N = i\}\,\E[S_i] \\
+          &
+           = \sum_{i=0}^{\infty} i\,\P\{N = i\}\,\E[X_1] = \E[N]\,\E[X_1].
+\end{aligned} \tag{2.49}
+\end{equation}
+\end{formula}
+
+A rigore, prima del calcolo (2.49) bisognerebbe mostrare che $S_N$ ha
+speranza finita: non è difficile, basta ripetere i passaggi della
+(2.49) con $|x|$ al posto di $x$ (è lasciato come esercizio). Conviene
+ricordare che è una verifica da fare sempre.
+
+\begin{approfondimento}[il nome ``formula di Wald'']
+Il libro non dà un nome alla (2.49); è nota come \emph{identità} (o
+formula) \emph{di Wald}. La media di una somma aleatoria è il numero
+medio di addendi per la media di ciascun addendo.
+\end{approfondimento}
+
+La legge di $S_N$ si calcola talvolta facilmente con il risultato
+seguente.
+
+\begin{proposizione}{2.50}
+Siano $X_1, X_2, \dots$ a valori interi $\ge 0$ e siano
+$\psi, \psi_N, \psi_X$ le f.g.\ di $S_N$, $N$ e $X_i$. Allora
+\end{proposizione}
+\vspace{-1.2em}
+\begin{formula}[F.g.\ di una somma aleatoria]
+\[
+  \psi(z) = \psi_N\bigl(\psi_X(z)\bigr).
+\]
+\end{formula}
+
+\begin{proof}
+Per la Proposizione~2.45, $\psi_{S_i}(z) = \psi_X(z)^i$; dalla (2.48)\pag{68}
+\begin{align*}
+  \psi(z) &= \sum_{k=0}^{\infty} z^k\,\P\{S_N = k\}
+           = \sum_{k=0}^{\infty} z^k \sum_{i=0}^{\infty} \P\{S_i = k\}\,\P\{N = i\}
+           = \sum_{i=0}^{\infty} \P\{N = i\} \sum_{k=0}^{\infty} z^k\,\P\{S_i = k\} \\
+          &= \sum_{i=0}^{\infty} \bigl(\psi_X(z)\bigr)^i\,\P\{N = i\}
+           = \psi_N\bigl(\psi_X(z)\bigr). \qedhere
+\end{align*}
+\end{proof}
+
+\begin{esempio}{2.51}[eliminazione di monete]
+Si lanciano insieme 50 monete. Quelle che danno croce vengono eliminate
+e si rilanciano le rimanenti; si continua così, eliminando ogni volta le
+monete che danno croce, finché tutte sono eliminate. Sia $Z_i$ il
+numero di monete ancora in gioco dopo $i$ lanci: qual è la legge di
+$Z_i$? Sia $T$ il numero di lanci necessari per eliminare tutte le
+monete ($T = i$ se $Z_i = 0$ ma $Z_{i-1} > 0$): qual è la legge di $T$?
+
+$Z_1 \sim B(50, \frac12)$, perché $Z_1$ è la somma di 50 v.a.\
+indipendenti $B(1, \frac12)$. $Z_2$ è a sua volta la somma di $Z_1$
+v.a.\ indipendenti $B(1, \frac12)$: è una somma aleatoria. La f.g.\ di
+$B(n, p)$ è $z \mapsto (1 - p + pz)^n$, quella di $B(1, \frac12)$ è
+$z \mapsto \frac12 + \frac{z}{2}$, e per la Proposizione~2.50
+\[
+  \psi_{Z_2}(z) = \Bigl(1 - \frac12 + \frac12\Bigl(\frac12 + \frac{z}{2}\Bigr)\Bigr)^{50}
+  = \Bigl(1 - \frac14 + \frac{z}{4}\Bigr)^{50}:
+\]
+è la f.g.\ di $B(50, \frac14)$, quindi $Z_2 \sim B(50, \frac14)$.
+Ripetendo il ragionamento ($Z_3$ è somma di $Z_2$ v.a.\ indipendenti
+$B(1, \frac12)$) si ha $Z_3 \sim B(50, \frac18)$ e, per induzione,
+$Z_n \sim B(50, 2^{-n})$.
+
+Per la legge di $T$ conviene calcolare la f.r.\ (come spesso con i
+tempi di attesa): $\{T \le i\} = \{Z_i = 0\}$, quindi
+\[
+  \P\{T \le i\} = \P\{Z_i = 0\}
+  = \binom{50}{0}\Bigl(\frac{1}{2^i}\Bigr)^0\Bigl(1 - \frac{1}{2^i}\Bigr)^{50}
+  = \Bigl(1 - \frac{1}{2^i}\Bigr)^{50}
+\]
+e
+\[
+  \P\{T = i\} = \P\{T \le i\} - \P\{T \le i - 1\}
+  = \Bigl(1 - \frac{1}{2^i}\Bigr)^{50} - \Bigl(1 - \frac{1}{2^{i-1}}\Bigr)^{50}.
+\]
+\end{esempio}
+
+\begin{approfondimento}[una verifica diretta di $Z_n \sim B(50, 2^{-n})$]
+Il risultato si capisce anche senza f.g.: una moneta è ancora in gioco
+dopo $n$ lanci se ha dato testa $n$ volte di fila, il che accade con
+probabilità $2^{-n}$, indipendentemente dalle altre monete. $Z_n$ è
+quindi il numero di ``successi'' in 50 prove indipendenti con
+probabilità $2^{-n}$. Allo stesso modo, $T$ è il massimo dei 50 tempi
+di eliminazione delle singole monete, ognuno uguale a 1 più una
+geometrica di parametro $\frac12$: è la generalizzazione a 50 v.a.\ del
+massimo dell'Esempio~2.27.
+\end{approfondimento}
+
+% =====================================================================
+\sezionesn{Esercizi}
+% =====================================================================
+
+\begin{esercizio}{2.1}\pag{69}
+\begin{enumerate}[label=\alph*)]
+  \item Un dado viene lanciato 3 volte. Qual è la probabilità che il 6
+        sia uscito esattamente 2 volte?
+  \item Qual è la probabilità che in $n$ lanci il 6 sia uscito
+        esattamente 2 volte? Per quale valore di $n$ questa probabilità
+        è massima?
+\end{enumerate}
+\end{esercizio}
+
+\begin{esercizio}{2.2}
+Un'urna contiene 112 dadi, di cui 56 (la metà) equilibrati, mentre gli
+altri sono stati manipolati in modo che, per ciascuno di essi, la
+probabilità di ottenere 1 sia $\frac12$, mentre ogni altro risultato
+si verifica con probabilità $\frac{1}{10}$.
+\begin{enumerate}[label=\alph*)]
+  \item Un dado viene estratto a caso e lanciato; sia $X$ il risultato.
+        Qual è la probabilità di ottenere 3? Quanto vale $\E[X]$?
+  \item Un dado viene estratto a caso e lanciato due volte, ottenendo 2
+        e 3. Qual è la probabilità che si tratti di uno dei dadi
+        truccati?
+  \item Un dado viene estratto a caso e lanciato due volte; siano $X$ e
+        $Y$ i due risultati. Sono v.a.\ indipendenti?
+\end{enumerate}
+\end{esercizio}
+
+\begin{esercizio}{2.3}
+Due dadi equilibrati vengono lanciati separatamente più volte. Sia $X$
+il numero di lanci necessario a ottenere 1 con il primo dado, $Y$ il
+numero di lanci necessario a ottenere 5 oppure 6 con il secondo.
+\begin{enumerate}[label=\alph*)]
+  \item Qual è la legge di $X$? Qual è la legge di $Y$?
+  \item Calcolare la densità di $Z = \max(X, Y)$.
+  \item Calcolare $\P\{X \ge Y\}$.
+\end{enumerate}
+\end{esercizio}
+
+\begin{esercizio}{2.4}
+Due centralini, fra loro indipendenti, ricevono nell'unità di tempo un
+numero di telefonate $X$ e $Y$ di leggi di Poisson di parametri
+$\lambda$ e $\mu$.
+\begin{enumerate}[label=\alph*)]
+  \item Qual è la probabilità che nell'unità di tempo i due centralini
+        ricevano insieme non più di tre telefonate, con $\lambda = 2$ e
+        $\mu = 4$?
+  \item Calcolare la legge condizionale di $X$ dato $X + Y = n$. Si
+        tratta di una densità nota?
+  \item Con $\lambda = 2$ e $\mu = 4$, sapendo che nell'unità di tempo i
+        due centralini hanno ricevuto 8 telefonate, qual è la
+        probabilità che il primo ne abbia ricevute $k$? Per quali
+        valori di $k$ questa probabilità è massima?
+\end{enumerate}
+\end{esercizio}
+
+\begin{esercizio}{2.5}
+Data la funzione $g(z) = c \log\bigl(1 - \frac{z}{2}\bigr)$,
+determinare $c$ in modo che $g$ sia la funzione generatrice di una legge
+di probabilità. Calcolarne poi esplicitamente la densità e la media.
+\end{esercizio}
+
+\begin{esercizio}{2.6}
+Una\pag{70} scatola contiene 4 palline numerate $0, 1, 1, 2$. Si fanno $n$
+estrazioni con rimpiazzo; sia $X_i$ il numero della pallina $i$-esima
+estratta.
+\begin{enumerate}[label=\alph*)]
+  \item Calcolare la funzione generatrice di $X_i$.
+  \item Posto $Y = X_1 + \dots + X_n$, determinare la legge di $Y$.
+\end{enumerate}
+\end{esercizio}
+
+\begin{esercizio}{2.7}
+Calcolare media e varianza di una v.a.\ binomiale negativa di parametri
+$p, \alpha$. Calcolare la legge della somma di due v.a.\ indipendenti
+binomiali negative di parametri $p, \alpha$ e $p, \beta$.
+\end{esercizio}
+
+\begin{esercizio}{2.8}
+Una moneta dà testa con probabilità $p$ e viene lanciata $N$ volte,
+con $N$ v.a.\ di Poisson di parametro $\lambda$. Siano $X$ e $Y$ il
+numero di teste e di croci ottenute.
+\begin{enumerate}[label=\alph*)]
+  \item Calcolare le leggi di $X$ e $Y$.
+  \item (Più difficile) Dimostrare che $X$ e $Y$ sono indipendenti.
+\end{enumerate}
+\end{esercizio}
+
+\begin{esercizio}{2.9}
+Nel gioco del lotto a ogni estrazione cinque numeri vengono estratti
+simultaneamente da un'urna con 90 palline numerate da 1 a 90. Si fissa
+un numero, per esempio il 67, e sia $p$ la probabilità che esso
+compaia in una singola estrazione.
+\begin{enumerate}[label=\alph*)]
+  \item Quanto vale $p$?
+  \item Qual è la probabilità che dopo 30 estrazioni il 67 non sia
+        ancora uscito? Quante settimane occorrono in media perché il 67
+        venga estratto?
+  \item Supponiamo che nelle prime 100 estrazioni il 67 non sia uscito.
+        Qual è la probabilità che esca alla 101-esima? Qual è la
+        probabilità che non esca prima della 130-esima?
+  \item Qual è la probabilità che esca almeno 5 volte nelle prime 50
+        estrazioni?
+\end{enumerate}
+\end{esercizio}
+
+\begin{esercizio}{2.10}
+Un'urna contiene $mb$ palline bianche e $mr$ rosse; si fanno $n$
+estrazioni senza rimpiazzo. Sia $X$ il numero di palline rosse
+estratte. Mostrare che, per $m \to \infty$,
+\[
+  \P\{X = k\} \to \binom{n}{k}\Bigl(\frac{r}{b + r}\Bigr)^k\Bigl(\frac{b}{b + r}\Bigr)^{n-k}
+\]
+(cioè, quando il numero di palline è grande, le probabilità delle
+estrazioni senza rimpiazzo differiscono poco da quelle con rimpiazzo).
+\end{esercizio}
+
+\begin{esercizio}{2.11}
+Sia $T$ una v.a.\ a valori interi $\ge 0$ con la proprietà di mancanza
+di memoria
+\[
+  \P\{T \ge k + m \cond T \ge k\} = \P\{T \ge m\}.
+\]
+Mostrare che $T$ è una v.a.\ geometrica.
+\end{esercizio}
+
+\begin{esercizio}{2.12}
+La\pag{71} memoria secondaria di un calcolatore è composta da 40 unità disco,
+in ognuna delle quali sono archiviate 100 registrazioni (\emph{file}).
+Durante l'esecuzione di un programma bisogna accedere a 40 di questi
+file, tutti diversi.
+\begin{enumerate}[label=\alph*)]
+  \item Qual è la probabilità che sia necessario usare l'unità n.\,1
+        (cioè che fra i 40 file ce ne sia uno contenuto nell'unità
+        n.\,1)?
+  \item Qual è la probabilità che si debbano usare sia la n.\,1 sia la
+        n.\,2?
+  \item Sia $Y_i = 1$ se l'unità $i$-esima è utilizzata e $Y_i = 0$
+        altrimenti, $i = 1, \dots, 40$. Qual è la legge di $Y_i$? Le
+        $Y_i$ sono indipendenti? Sono a due a due indipendenti? Sono non
+        correlate?
+  \item Sia $X$ il numero di unità disco necessarie per l'esecuzione del
+        programma. Quanto vale $\E[X]$?
+\end{enumerate}
+\end{esercizio}
+
+\begin{esercizio}{2.13}
+Un'urna $A$ contiene $n$ palline, tutte rosse. Un'urna $B$ contiene $n$
+palline, di cui $r$ rosse ($1 \le r < n$) e le altre $n - r$ bianche. Si
+sceglie a caso una delle urne e da essa si fa una successione di
+estrazioni con rimpiazzo.
+\begin{enumerate}[label=\alph*)]
+  \item Qual è la probabilità che la prima pallina estratta sia rossa?
+  \item Qual è la probabilità che le prime due palline estratte abbiano
+        colori diversi?
+  \item Quante estrazioni servono in media per veder comparire per la
+        prima volta una pallina rossa?
+  \item Sapendo che le prime $k$ palline estratte sono rosse, qual è la
+        probabilità che l'urna da cui sono state estratte sia l'urna
+        $A$? Con $n = 12$ e $r = 4$, quanto grande deve essere $k$ per
+        concludere che le palline vengono dall'urna $A$ con probabilità
+        almeno del $90\%$?
+\end{enumerate}
+\end{esercizio}
+
+\begin{esercizio}{2.14}
+Da un'urna con $n$ palline numerate da 1 a $n$ si estrae un primo
+gruppo di $k$ palline ($k \le n$) senza rimpiazzo; se ne prende nota
+del numero, poi vengono rimesse nell'urna.
+\begin{enumerate}[label=\alph*)]
+  \item Si estraggono altre $k$ palline con le stesse regole. Qual è la
+        probabilità che fra esse ce ne siano esattamente $r$ ($r \le k$)
+        del primo gruppo? Quale sarebbe la risposta se queste ultime
+        palline fossero estratte con rimpiazzo?
+  \item L'operazione viene ripetuta (un numero $m$ di volte) finché fra
+        le palline estratte ne figurano $r$ del primo gruppo. Quanti
+        gruppi di $k$ estrazioni servono in media?
+\end{enumerate}
+\end{esercizio}
+
+\begin{esercizio}{2.15}
+Le\pag{72} carte di un mazzo da 52, regolarmente mischiato, vengono girate una
+dopo l'altra fino a che appare un asso. Qual è la probabilità che ciò
+accada alla $k$-esima carta?
+\end{esercizio}
+
+\begin{esercizio}{2.16}
+$n$ palline sono distribuite a caso in $r$ scatole.
+\begin{enumerate}[label=\alph*)]
+  \item Qual è la probabilità che la scatola n.\,1 abbia $i$ palline?
+  \item Qual è la probabilità che le scatole n.\,1 e n.\,2 contengano
+        rispettivamente $i$ e $j$ palline?
+\end{enumerate}
+\end{esercizio}
+
+\begin{esercizio}{2.17}
+Una compagnia aerea dispone di due tipi di aerei, uno da 20 e uno da 10
+posti. Poiché il $10\%$ dei passeggeri che prenotano poi non si
+presenta, vengono sempre accettate 22 prenotazioni sui voli da 20 posti
+e 11 su quelli da 10. In quale dei due tipi di aereo è maggiore il
+rischio di lasciare a terra almeno un passeggero regolarmente
+prenotato?
+\end{esercizio}
+
+\begin{esercizio}{2.18}
+Sia $F_\lambda$ la f.r.\ di una v.a.\ di Poisson di parametro
+$\lambda$. Mostrare che, per ogni $t$ fissato, $\lambda \mapsto F_\lambda(t)$
+è una funzione decrescente di $\lambda$.
+\end{esercizio}
+
+\begin{esercizio}{2.19}
+Per correggere gli errori in un testo (o in un programma informatico
+\ldots) si susseguono vari revisori. Il primo, davanti a un errore, lo
+individua con probabilità $p$. Segue un secondo revisore, che individua
+ciascuno degli errori lasciati dal primo con probabilità $p$, e così
+via per i revisori successivi.
+\begin{enumerate}[label=\alph*)]
+  \item All'inizio ci sono $N$ errori; sia $X_k$ il numero di errori
+        rimasti dopo il lavoro di $k$ revisori. Qual è la legge di
+        $X_k$? Qual è la probabilità che restino ancora errori?
+  \item Rispondere alle stesse domande supponendo che il numero $N$ di
+        errori iniziali sia una v.a.\ di Poisson di parametro $\lambda$.
+        Qual è la probabilità che restino errori dopo 3 revisori, con
+        $p = 0{,}9$ e $\lambda = 300$?
+\end{enumerate}
+\end{esercizio}
+
+% =====================================================================
+\sezionesn{Soluzioni}
+% =====================================================================
+
+\begin{soluzione}{2.1}{libro}
+Il\pag{264} numero di 6 in $n$ lanci ha legge $B(n, \frac16)$.
+\begin{enumerate}[label=\alph*)]
+  \item $\binom{3}{2}\frac{1}{6^2}\cdot\frac56 = \frac{15}{216} = \frac{5}{72} = 0{,}069$.
+  \item $p_n = \binom{n}{2}\frac{1}{6^2}\bigl(\frac56\bigr)^{n-2}
+        = \frac{n(n - 1)}{72}\bigl(\frac56\bigr)^{n-2}$. Per trovare il
+        massimo si confrontano due termini consecutivi:
+        \[
+          \frac{p_{n+1}}{p_n} = \frac{(n + 1)\,n}{n\,(n - 1)} \cdot \frac56
+          = \frac{5(n + 1)}{6(n - 1)} \ge 1
+          \iff 5n + 5 \ge 6n - 6 \iff n \le 11.
+        \]
+        Quindi $p_n$ cresce fino a $n = 11$, $p_{12} = p_{11}$, e poi
+        decresce: il massimo, $p_{11} = p_{12} = 0{,}296$, è raggiunto
+        per $n = 11$ e $n = 12$.
+\end{enumerate}
+Il libro trova lo stesso risultato numericamente (con un programma) o
+studiando la funzione $t \mapsto t(t - 1)(5/6)^{t-2}$, che cresce fino
+a $t = 11{,}49$ e poi decresce; il confronto fra termini consecutivi è
+più rapido.
+\end{soluzione}
+
+\begin{soluzione}{2.2}{libro}
+Siano $A$ l'evento ``viene scelto uno dei dadi equilibrati'' e $B$ il
+suo complementare (dado truccato): $\P(A) = \P(B) = \frac12$.
+\begin{enumerate}[label=\alph*)]
+  \item Per la formula delle probabilità totali
+        \[
+          \P\{X = 3\} = \P\{X = 3 \cond A\}\P(A) + \P\{X = 3 \cond B\}\P(B)
+          = \frac16 \cdot \frac12 + \frac{1}{10} \cdot \frac12 = \frac{2}{15},
+        \]
+        \[
+          \E[X] = \sum_k k\,\P\{X = k\}
+          = \frac12 \cdot \frac{1 + \dots + 6}{6}
+          + \frac12 \Bigl(\frac12 + \frac{2 + \dots + 6}{10}\Bigr)
+          = \frac74 + \frac54 = 3.
+        \]
+  \item Siano $X$, $Y$ i risultati del primo e del secondo lancio e
+        $C = \{X = 2, Y = 3\}$. Dato il dado, i due lanci sono
+        indipendenti:
+        \[
+          \P(C) = \P(C \cond A)\P(A) + \P(C \cond B)\P(B)
+          = \frac12\Bigl(\frac{1}{36} + \frac{1}{100}\Bigr) = \frac{17}{900},
+        \]
+        e per\pag{265} la formula di Bayes la probabilità che il dado sia
+        truccato è
+        \[
+          \P(B \cond C) = \P(C \cond B)\frac{\P(B)}{\P(C)}
+          = \frac{1/200}{17/900} = \frac{9}{34}.
+        \]
+  \item No: per esempio, come in a), $\P\{X = 2\} = \P\{Y = 3\} = \frac{2}{15}$,
+        e $\P\{X = 2\}\P\{Y = 3\} = \bigl(\frac{2}{15}\bigr)^2 = \frac{16}{900}$
+        è diverso da $\P\{X = 2, Y = 3\} = \frac{17}{900}$ calcolato in b).
+        I lanci sono indipendenti \emph{dato} il dado, ma non lo sono
+        incondizionatamente: il primo risultato dà informazioni sul
+        dado, e quindi sul secondo.
+\end{enumerate}
+\end{soluzione}
+
+\begin{correzione}[Soluzione 2.2, pp.~264--265]
+Il libro chiama $A$ l'evento ``viene scelto uno dei dadi truccati'', ma
+poi usa $\P\{X = 3 \cond A\} = \frac16$, il valore per un dado
+\emph{equilibrato}: in a) i ruoli di $A$ e $B$ sono scambiati (i
+risultati sono corretti). In b) la probabilità $\frac{9}{34}$ è quella
+del dado truccato. In c) il libro scrive $\P\{X_1 = 2, Y = 3\}$ per
+$\P\{X = 2, Y = 3\}$. Qui $A$ è il dado equilibrato, in modo coerente.
+\end{correzione}
+
+\begin{soluzione}{2.3}{dispensa}
+\begin{enumerate}[label=\alph*)]
+  \item Come nell'Esempio~2.9, $X$ è il tempo di primo successo in
+        prove indipendenti con probabilità $\frac16$, e $Y$ con
+        probabilità $\frac26 = \frac13$:
+        \[
+          \P\{X = k\} = \frac16\Bigl(\frac56\Bigr)^{k-1}, \qquad
+          \P\{Y = k\} = \frac13\Bigl(\frac23\Bigr)^{k-1}, \qquad k = 1, 2, \dots;
+        \]
+        $X - 1$ e $Y - 1$ sono geometriche di parametri $\frac16$ e $\frac13$.
+  \item $X$ e $Y$ sono indipendenti. Con l'Esempio~2.27 ($U = X - 1$,
+        $V = Y - 1$, $q = \frac16$, $r = \frac13$,
+        $q + r - qr = \frac49$) e $Z = \max(U, V) + 1$:
+        \[
+          \P\{Z = k\} = \frac16\Bigl(\frac56\Bigr)^{k-1}
+          + \frac13\Bigl(\frac23\Bigr)^{k-1}
+          - \frac49\Bigl(\frac59\Bigr)^{k-1}, \qquad k = 1, 2, \dots
+        \]
+        (per esempio $\P\{Z = 1\} = \frac16 + \frac13 - \frac49 = \frac{1}{18}$,
+        che è $\P\{X = 1\}\P\{Y = 1\}$, come deve).
+  \item Per l'indipendenza, condizionando al valore di $Y$ e usando
+        $\P\{X \ge k\} = (5/6)^{k-1}$:
+        \[
+          \P\{X \ge Y\} = \sum_{k=1}^{\infty} \P\{Y = k\}\,\P\{X \ge k\}
+          = \sum_{k=1}^{\infty} \frac13\Bigl(\frac23\Bigr)^{k-1}\Bigl(\frac56\Bigr)^{k-1}
+          = \frac13 \cdot \frac{1}{1 - \frac{10}{18}} = \frac34.
+        \]
+\end{enumerate}
+\end{soluzione}
+
+\begin{soluzione}{2.4}{libro}
+\begin{enumerate}[label=\alph*)]
+  \item \emph{(Non presente nel libro.)} Per l'Esempio~2.26, $X + Y$ è
+        di Poisson di parametro $\lambda + \mu = 6$:
+        \[
+          \P\{X + Y \le 3\} = e^{-6}\Bigl(1 + 6 + \frac{6^2}{2} + \frac{6^3}{6}\Bigr)
+          = 61\,e^{-6} = 0{,}151.
+        \]
+  \item Per la (2.19), con $X + Y$ di Poisson di parametro $\lambda + \mu$
+        e $X$, $Y$ indipendenti, per $k = 0, \dots, n$:
+        \begin{align*}
+          \bar p_X(k \cond X + Y = n)
+          &= \frac{\P\{X = k, X + Y = n\}}{\P\{X + Y = n\}}
+           = \frac{\P\{X = k\}\,\P\{Y = n - k\}}{\P\{X + Y = n\}} \\
+          &= \frac{e^{-\lambda}\frac{\lambda^k}{k!}\,e^{-\mu}\frac{\mu^{n-k}}{(n - k)!}}
+                  {e^{-(\lambda + \mu)}\frac{(\lambda + \mu)^n}{n!}}
+           = \binom{n}{k}\Bigl(\frac{\lambda}{\lambda + \mu}\Bigr)^k
+             \Bigl(\frac{\mu}{\lambda + \mu}\Bigr)^{n-k}.
+        \end{align*}
+        La legge condizionale è binomiale $B\bigl(n, \frac{\lambda}{\lambda + \mu}\bigr)$.
+  \item \emph{(Non presente nel libro.)} Con $n = 8$ e
+        $\frac{\lambda}{\lambda + \mu} = \frac13$ la legge è
+        $B(8, \frac13)$:
+        $\P\{X = k \cond X + Y = 8\} = \binom{8}{k}\frac{2^{8-k}}{3^8}$.
+        Il rapporto fra termini consecutivi è
+        $\frac{8 - k}{k + 1} \cdot \frac12 \ge 1 \iff k \le 2$: la
+        probabilità cresce fino a $k = 2$, è uguale per $k = 2$ e $k = 3$
+        ($\frac{1792}{6561} = 0{,}273$) e poi decresce. Il massimo si ha
+        per $k = 2$ e $k = 3$.
+\end{enumerate}
+\end{soluzione}
+
+\begin{soluzione}{2.5}{libro}
+Ogni f.g.\ vale 1 in $z = 1$ (è $\sum_n p(n)$). Quindi, se $c$ esiste,
+$c \log\frac12 = 1$, cioè $c = -\frac{1}{\log 2}$. Con questo valore,
+dallo sviluppo $\log(1 - t) = -\sum_{n \ge 1} t^n/n$,
+\[
+  g(z) = \sum_{n=1}^{\infty} \frac{1}{n\,2^n \log 2}\, z^n,
+\]
+che ha coefficienti positivi con somma $g(1) = 1$: $g$ è la f.g.\ della
+densità
+\[
+  p(n) = \frac{1}{n\,2^n \log 2}, \qquad n = 1, 2, \dots
+\]
+La media è $g'(1)$: $g'(z) = -c \cdot \frac{1/2}{1 - z/2} = \frac{1}{\log 2}\cdot\frac{1}{2 - z}$,
+quindi $\E[X] = g'(1) = \frac{1}{\log 2} = 1{,}443$ (la serie di $g$ ha
+raggio di convergenza 2, quindi la (2.46) si può usare).
+\end{soluzione}
+
+\begin{soluzione}{2.6}{dispensa}
+\begin{enumerate}[label=\alph*)]
+  \item $X_i$ vale 0, 1, 2 con probabilità $\frac14, \frac12, \frac14$:
+        \[
+          \psi_{X_i}(z) = \frac14 + \frac12 z + \frac14 z^2 = \Bigl(\frac{1 + z}{2}\Bigr)^2.
+        \]
+  \item Le $X_i$ sono indipendenti (estrazioni con rimpiazzo), e per la
+        Proposizione~2.45
+        \[
+          \psi_Y(z) = \Bigl(\frac{1 + z}{2}\Bigr)^{2n} = \Bigl(1 - \frac12 + \frac12 z\Bigr)^{2n},
+        \]
+        la f.g.\ di $B(2n, \frac12)$ (Esempio~2.42~a): $Y \sim B(2n, \frac12)$.
+        Del resto $\bigl(\frac{1+z}{2}\bigr)^2$ è la f.g.\ di $B(2, \frac12)$:
+        ogni $X_i$ ha la legge del numero di teste in due lanci di una
+        moneta equilibrata.
+\end{enumerate}
+\end{soluzione}
+
+\begin{soluzione}{2.7}{dispensa}
+Dall'Esempio~2.43, $\psi(z) = p^\alpha (1 - z(1 - p))^{-\alpha}$, definita
+per $|z| < \frac{1}{1 - p}$ (raggio $> 1$ se $p > 0$). Allora
+\[
+  \psi'(z) = \frac{\alpha p^\alpha (1 - p)}{(1 - z(1 - p))^{\alpha + 1}}, \qquad
+  \psi''(z) = \frac{\alpha(\alpha + 1) p^\alpha (1 - p)^2}{(1 - z(1 - p))^{\alpha + 2}},
+\]
+e in $z = 1$, con le (2.46), (2.47):
+\[
+  \E[X] = \frac{\alpha(1 - p)}{p}, \qquad
+  \Var(X) = \frac{\alpha(\alpha + 1)(1 - p)^2}{p^2} + \frac{\alpha(1 - p)}{p}
+            - \frac{\alpha^2 (1 - p)^2}{p^2} = \frac{\alpha(1 - p)}{p^2}.
+\]
+Per $\alpha = 1$ si ritrova la geometrica (Esempio~2.49). Se $X$ e $Y$
+sono indipendenti binomiali negative di parametri $(p, \alpha)$ e
+$(p, \beta)$, per la Proposizione~2.45
+\[
+  \psi_{X+Y}(z) = \frac{p^\alpha}{(1 - z(1 - p))^\alpha} \cdot \frac{p^\beta}{(1 - z(1 - p))^\beta}
+  = \frac{p^{\alpha + \beta}}{(1 - z(1 - p))^{\alpha + \beta}}:
+\]
+$X + Y$ è binomiale negativa di parametri $p$ e $\alpha + \beta$
+(l'Esempio~2.47 è il caso $\alpha = \beta = 1$).
+\end{soluzione}
+
+\begin{soluzione}{2.8}{libro}
+\begin{enumerate}[label=\alph*)]
+  \item $X$ è la somma aleatoria di $N$ v.a.\ indipendenti $B(1, p)$.
+        Per la Proposizione~2.50,
+        $\psi_X(z) = \psi_N(\psi_{B(1,p)}(z)) = e^{\lambda(1 - p + pz - 1)} = e^{\lambda p(z - 1)}$:
+        $X$ è di Poisson di parametro $\lambda p$. Allo stesso modo $Y$
+        è di Poisson di parametro $\lambda(1 - p)$.
+  \item Dato $N = k$, $X$ è il numero di teste in $k$ lanci
+        indipendenti: la sua densità condizionale è binomiale
+        $B(k, p)$. Poiché $Y = N - X$,
+        \begin{align*}
+          \P\{X = k, Y = m\} &= \P\{X = k, N = m + k\}
+           = \P\{X = k \cond N = m + k\}\,\P\{N = m + k\} \\
+          &= \binom{m + k}{k} p^k (1 - p)^m\, e^{-\lambda} \frac{\lambda^{m+k}}{(m + k)!} \\
+          &= e^{-\lambda p}\frac{(p\lambda)^k}{k!}\; e^{-\lambda(1 - p)}\frac{((1 - p)\lambda)^m}{m!} \\
+          &= \P\{X = k\}\,\P\{Y = m\},
+        \end{align*}
+        e $X$, $Y$ sono indipendenti.
+\end{enumerate}
+\end{soluzione}
+
+\begin{soluzione}{2.9}{dispensa}
+\begin{enumerate}[label=\alph*)]
+  \item Il 67 compare se è fra i 5 numeri estratti su 90:
+        $p = \frac{\binom{89}{4}}{\binom{90}{5}} = \frac{5}{90} = \frac{1}{18}$.
+  \item Le estrazioni sono indipendenti. La probabilità che il 67 non
+        esca in 30 estrazioni è $(1 - p)^{30} = \bigl(\frac{17}{18}\bigr)^{30} = 0{,}180$.
+        Il numero $T$ di estrazioni necessarie è il tempo di primo
+        successo, e $T - 1$ è geometrica di parametro $p$: per
+        l'Esempio~2.49 $\E[T] = 1 + \frac{1 - p}{p} = \frac1p = 18$.
+        Con un'estrazione a settimana servono in media 18 settimane.
+  \item Per la mancanza di memoria (Esempio~2.11) le prime 100
+        estrazioni senza il 67 non contano: la probabilità che esca alla
+        101-esima è $p = \frac{1}{18} = 0{,}056$, e quella che non esca
+        prima della 130-esima (cioè in nessuna delle estrazioni dalla
+        101-esima alla 129-esima) è $\bigl(\frac{17}{18}\bigr)^{29} = 0{,}191$.
+        È quanto osservato nell'Osservazione~2.12: il ritardo accumulato
+        non cambia la probabilità di uscita.
+  \item Il numero di uscite in 50 estrazioni ha legge
+        $B(50, \frac{1}{18})$:
+        \[
+          \P\{\text{almeno 5 uscite}\}
+          = 1 - \sum_{k=0}^{4} \binom{50}{k}\Bigl(\frac{1}{18}\Bigr)^k\Bigl(\frac{17}{18}\Bigr)^{50-k}
+          = 0{,}143.
+        \]
+\end{enumerate}
+\end{soluzione}
+
+\begin{soluzione}{2.10}{libro}
+Per\pag{266} la legge ipergeometrica (le rosse sono $mr$, le bianche $mb$):
+\begin{align*}
+  \P\{X = k\} &= \frac{\binom{mr}{k}\binom{mb}{n - k}}{\binom{m(b + r)}{n}}
+  \\
+  &= \binom{n}{k} \frac{mr(mr - 1) \cdots (mr - k + 1)\cdot mb(mb - 1) \cdots (mb - n + k + 1)}
+                         {m(b + r)\bigl(m(b + r) - 1\bigr) \cdots \bigl(m(b + r) - n + 1\bigr)} \\
+  &\xrightarrow[m \to \infty]{} \binom{n}{k}\frac{r^k b^{n-k}}{(b + r)^n}
+   = \binom{n}{k}\Bigl(\frac{r}{b + r}\Bigr)^k\Bigl(\frac{b}{b + r}\Bigr)^{n-k}.
+\end{align*}
+Al numeratore ci sono $k + (n - k) = n$ fattori, al denominatore $n$:
+dividendo ciascuno per $m$, i fattori tendono a $r$ ($k$ volte), $b$
+($n - k$ volte) e $b + r$ ($n$ volte).
+\end{soluzione}
+
+\begin{correzione}[Soluzione 2.10, p.~266]
+Nei passaggi intermedi il libro scambia $b$ e $r$: scrive il prodotto
+$mb \cdots (mb - k + 1)$ per le $k$ palline e arriva al limite
+$\binom{n}{k}\frac{b^k r^{n-k}}{(b+r)^n}$, che è la probabilità di $k$
+palline \emph{bianche}. Poiché $X$ conta le rosse, il limite corretto è
+$\binom{n}{k}\frac{r^k b^{n-k}}{(b+r)^n}$, come nel testo
+dell'esercizio.
+\end{correzione}
+
+\begin{soluzione}{2.11}{libro}
+Se $T$ gode della mancanza di memoria,
+\[
+  \P\{T \ge m\} = \P\{T \ge k + m \cond T \ge k\} = \frac{\P\{T \ge k + m\}}{\P\{T \ge k\}}.
+\]
+La funzione $f(m) = \P\{T \ge m\}$ soddisfa quindi $f(m + k) = f(m)f(k)$.
+Allora $f(2) = f(1)^2$ e, per induzione, $f(n) = q^n$ con $q = f(1)$.
+Poiché $\P\{T \ge n\} \to 0$ per $n \to \infty$, necessariamente $q < 1$.
+Quindi
+\[
+  \P\{T = n\} = \P\{T \ge n\} - \P\{T \ge n + 1\} = q^n (1 - q),
+\]
+e $T$ è geometrica di parametro $p = 1 - q$.
+\end{soluzione}
+
+\begin{soluzione}{2.12}{dispensa}
+I file sono $40 \cdot 100 = 4000$; i 40 da leggere formano un
+sottoinsieme uniforme di $C_{40}^{4000}$.
+\begin{enumerate}[label=\alph*)]
+  \item L'unità 1 non serve se i 40 file sono tutti fra i 3900 delle
+        altre unità (legge ipergeometrica con 0 successi):
+        \[
+          \P\{Y_1 = 1\} = 1 - \frac{\binom{3900}{40}}{\binom{4000}{40}} = 0{,}639.
+        \]
+  \item Per la (1.6) applicata ai complementari,
+        \[
+          \P\{Y_1 = 1, Y_2 = 1\}
+          = 1 - 2\frac{\binom{3900}{40}}{\binom{4000}{40}} + \frac{\binom{3800}{40}}{\binom{4000}{40}}
+          = 0{,}404.
+        \]
+  \item Ogni $Y_i$ ha legge di Bernoulli $B(1; 0{,}639)$ (per simmetria
+        tutte le unità sono equivalenti). Non sono a due a due
+        indipendenti: $\P\{Y_1 = 1, Y_2 = 1\} = 0{,}404$ mentre
+        $\P\{Y_1 = 1\}\P\{Y_2 = 1\} = 0{,}408$; quindi non sono nemmeno
+        indipendenti. Sono correlate:
+        $\Cov(Y_1, Y_2) = 0{,}4044 - 0{,}6386^2 = -0{,}0034 < 0$ (se si usa
+        un'unità, restano meno file per le altre).
+  \item $X = Y_1 + \dots + Y_{40}$ e, per l'additività della speranza
+        (che non richiede indipendenza), $\E[X] = 40 \cdot 0{,}639 = 25{,}5$.
+\end{enumerate}
+\end{soluzione}
+
+\begin{soluzione}{2.13}{dispensa}
+Siano $A$ e $B$ gli eventi ``si sceglie l'urna $A$ / $B$'', con
+probabilità $\frac12$; data l'urna, le estrazioni sono indipendenti, e
+una pallina è rossa con probabilità 1 dall'urna $A$ e $\frac{r}{n}$
+dall'urna $B$.
+\begin{enumerate}[label=\alph*)]
+  \item $\P(\text{prima rossa}) = \frac12 \cdot 1 + \frac12 \cdot \frac{r}{n} = \frac{n + r}{2n}$.
+  \item Dall'urna $A$ escono solo rosse; dall'urna $B$ due colori diversi
+        hanno probabilità $2\frac{r}{n}\frac{n - r}{n}$. Quindi la
+        probabilità è $\frac12 \cdot 2\frac{r(n - r)}{n^2} = \frac{r(n - r)}{n^2}$.
+  \item Dall'urna $A$ serve 1 estrazione; dall'urna $B$ il tempo di
+        prima rossa $T$ ha $T - 1$ geometrica di parametro $\frac{r}{n}$,
+        con $\E[T] = \frac{n}{r}$. In media servono
+        $\frac12\bigl(1 + \frac{n}{r}\bigr)$ estrazioni.
+  \item Per la formula di Bayes
+        \[
+          \P(A \cond \text{prime $k$ rosse})
+          = \frac{\frac12 \cdot 1}{\frac12 \cdot 1 + \frac12 (r/n)^k}
+          = \frac{1}{1 + (r/n)^k}.
+        \]
+        Con $n = 12$, $r = 4$: $\frac{1}{1 + 3^{-k}} \ge 0{,}9 \iff 3^{-k} \le \frac19 \iff k \ge 2$.
+        Bastano 2 palline rosse (con $k = 2$ la probabilità è
+        esattamente $0{,}9$).
+\end{enumerate}
+\end{soluzione}
+
+\begin{soluzione}{2.14}{dispensa}
+\begin{enumerate}[label=\alph*)]
+  \item Le $n$ palline si dividono in due gruppi: le $k$ del primo
+        gruppo e le altre $n - k$. Il numero di palline del primo gruppo
+        fra le $k$ nuove ha legge ipergeometrica:
+        \[
+          q_r = \frac{\binom{k}{r}\binom{n - k}{k - r}}{\binom{n}{k}}.
+        \]
+        Con rimpiazzo, ogni estrazione dà una pallina del primo gruppo
+        con probabilità $\frac{k}{n}$, indipendentemente dalle altre:
+        la legge è $B(k, \frac{k}{n})$, e la probabilità è
+        $\binom{k}{r}\bigl(\frac{k}{n}\bigr)^r\bigl(1 - \frac{k}{n}\bigr)^{k-r}$.
+  \item Si interpreta la domanda così: si estraggono gruppi successivi
+        di $k$ palline (ogni gruppo senza rimpiazzo, rimettendo poi le
+        palline nell'urna) finché in un gruppo figurano esattamente $r$
+        palline del primo gruppo. I gruppi sono indipendenti e ognuno ha
+        ``successo'' con probabilità $q_r$; il numero $m$ di gruppi
+        necessari è il tempo di primo successo, con $m - 1$ geometrica
+        di parametro $q_r$, quindi $\E[m] = \frac{1}{q_r}$.
+\end{enumerate}
+\end{soluzione}
+
+\begin{soluzione}{2.15}{libro}
+Sia $T$ il numero di carte necessario perché appaia il primo asso. La
+f.r.\ di $T$ si ottiene da $\P\{T > k\}$, la probabilità di non trovare
+nessun asso fra le prime $k$ carte, che con la legge ipergeometrica
+vale
+\[
+  \P\{T > k\} = \frac{\binom{4}{0}\binom{48}{k}}{\binom{52}{k}}.
+\]
+Dalla f.r.\ si ricava la densità:
+\[
+  \P\{T = k\} = \P\{T > k - 1\} - \P\{T > k\}
+  = \frac{\binom{48}{k - 1}}{\binom{52}{k - 1}} \cdot \frac{4}{53 - k},
+  \qquad k = 1, \dots, 49,
+\]
+dove l'ultima forma (svolta per la dispensa) si legge così: le prime
+$k - 1$ carte non sono assi, e la $k$-esima è uno dei 4 assi fra le
+$53 - k$ carte rimaste. Per esempio $\P\{T = 1\} = \frac{4}{52} = 0{,}077$.
+\end{soluzione}
+
+\begin{soluzione}{2.16}{dispensa}
+Ogni pallina finisce in una delle $r$ scatole con probabilità
+$\frac1r$, indipendentemente dalle altre.
+\begin{enumerate}[label=\alph*)]
+  \item Il numero di palline nella scatola 1 è il numero di successi in
+        $n$ prove con probabilità $\frac1r$:
+        $\binom{n}{i}\bigl(\frac1r\bigr)^i\bigl(1 - \frac1r\bigr)^{n-i}$.
+  \item È una distribuzione multinomiale (Esempio~2.16) con tre
+        risultati: scatola 1, scatola 2, altre scatole, con probabilità
+        $\frac1r, \frac1r, 1 - \frac2r$. Per $i + j \le n$:
+        \[
+          \frac{n!}{i!\,j!\,(n - i - j)!}\Bigl(\frac1r\Bigr)^{i+j}\Bigl(1 - \frac2r\Bigr)^{n-i-j}.
+        \]
+\end{enumerate}
+\end{soluzione}
+
+\begin{soluzione}{2.17}{libro}
+Il numero di passeggeri che si presentano è $X_1 \sim B(22; 0{,}9)$ per
+il primo tipo di aereo e $X_2 \sim B(11; 0{,}9)$ per il secondo. La
+probabilità di lasciare a terra almeno un passeggero sul volo da 20
+posti è
+\[
+  p_1 = \P\{X_1 \ge 21\} = \binom{22}{21}0{,}9^{21} \cdot 0{,}1 + \binom{22}{22}0{,}9^{22} = 0{,}339,
+\]
+e per l'altro tipo di aereo
+$p_2 = \P\{X_2 = 11\} = \binom{11}{11}0{,}9^{11} = 0{,}314$. Il rischio
+è maggiore per il volo da 20 posti.
+\end{soluzione}
+
+\begin{soluzione}{2.18}{libro}
+Siano\pag{267} $\lambda < \mu$: si mostra che $F_\lambda(t) \ge F_\mu(t)$. Siano
+$X$ e $Y$ indipendenti di Poisson di parametri $\lambda$ e
+$\mu - \lambda$. Per l'Esempio~2.26, $Z = X + Y$ è di Poisson di
+parametro $\mu$, quindi
+\[
+  F_\mu(t) = \P\{Z \le t\} = \P\{X + Y \le t\} \le \P\{X \le t\} = F_\lambda(t),
+\]
+dove nella disuguaglianza si usa $Y \ge 0$ (se $X + Y \le t$ allora
+$X \le t$).
+\end{soluzione}
+
+\begin{soluzione}{2.19}{dispensa}
+Ogni errore sopravvive a un revisore con probabilità $1 - p$,
+indipendentemente dagli altri errori e dagli altri revisori: sopravvive
+a $k$ revisori con probabilità $(1 - p)^k$.
+\begin{enumerate}[label=\alph*)]
+  \item $X_k \sim B\bigl(N, (1 - p)^k\bigr)$, e la probabilità che
+        restino errori è
+        $\P\{X_k > 0\} = 1 - \bigl(1 - (1 - p)^k\bigr)^N$.
+  \item $X_k$ è la somma aleatoria di $N$ v.a.\ indipendenti
+        $B\bigl(1, (1 - p)^k\bigr)$; come nell'Esercizio~2.8, per la
+        Proposizione~2.50 $X_k$ è di Poisson di parametro
+        $\lambda(1 - p)^k$. La probabilità che restino errori è
+        $1 - e^{-\lambda(1 - p)^k}$. Con $p = 0{,}9$, $\lambda = 300$,
+        $k = 3$: $\lambda(1 - p)^3 = 300 \cdot 0{,}001 = 0{,}3$, e
+        \[
+          \P\{X_3 > 0\} = 1 - e^{-0{,}3} = 0{,}259.
+        \]
+\end{enumerate}
+\end{soluzione}
+
+\end{document}

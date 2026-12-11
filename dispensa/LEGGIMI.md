@@ -15,7 +15,9 @@ esercizi di fine capitolo con soluzione.
 
 Rimandi al libro: i numeri di definizioni, teoremi, esempi, formule ed
 esercizi sono quelli del libro; nel margine c'è la pagina del libro
-(numerazione stampata: nel PDF del libro è la pagina + 6).
+(numerazione stampata: nel PDF del libro è la pagina + 6 fino a p. 146,
+la pagina + 5 da p. 147 in poi, perché nella scansione manca la p. 146,
+bianca).
 
 Riquadri: blu formule fondamentali, grigio esempi del libro, verde
 approfondimenti (non nel libro), arancio correzioni di errori del libro,
@@ -27,10 +29,14 @@ Per compilare: `make` (tutti i capitoli) oppure
 `latexmk -pdf cap01-spazi-di-probabilita.tex`. Quando un capitolo è
 fatto, aggiornarne la scheda in `introduzione.tex`.
 
+Figure: i file TikZ in `figure/` sono generati da script Python
+(`figure/figure2.py` per il capitolo 2: `python3 figure2.py` dentro
+`figure/`); vanno rigenerati solo se si cambia lo script.
+
 | Capitolo | File | Stato |
 |---|---|---|
 | 1 Spazi di probabilità (pp. 1-20) | `cap01-spazi-di-probabilita.tex` | fatto |
-| 2 Variabili aleatorie discrete (pp. 21-72) | | da fare |
+| 2 Variabili aleatorie discrete (pp. 21-72) | `cap02-variabili-aleatorie-discrete.tex` | fatto |
 | 3 Variabili aleatorie continue (pp. 73-130) | | da fare |
 | 4 Convergenza e approssimazione (pp. 131-146) | | da fare |
 | 5 Catene di Markov (pp. 147-188) | | da fare |

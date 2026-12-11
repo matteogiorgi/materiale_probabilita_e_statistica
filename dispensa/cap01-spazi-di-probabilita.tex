@@ -9,10 +9,10 @@
 \capitolo{1}{Spazi di probabilità}
 
 % =====================================================================
-\section{Fenomeni deterministici e casuali}\pag{1}
+\section{Fenomeni deterministici e casuali}
 % =====================================================================
 
-Nei problemi di previsione si incontrano due tipi di situazioni.
+Nei\pag{1} problemi di previsione si incontrano due tipi di situazioni.
 \begin{itemize}
   \item \emph{Fenomeni deterministici}: se si conoscono le condizioni
         iniziali, si può prevedere lo stato del sistema a ogni istante
@@ -34,7 +34,7 @@ sottoinsieme di $\Omega$: ``esce un numero dispari'' è $\{1, 3, 5\}$,
 \end{esempio}
 
 Identificando gli eventi con sottoinsiemi di $\Omega$, le operazioni
-insiemistiche diventano operazioni sugli eventi:
+insiemistiche diventano operazioni sugli eventi:\pag{2}
 \begin{center}
 \renewcommand{\arraystretch}{1.25}
 \begin{tabular}{@{}ll@{}}
@@ -58,7 +58,7 @@ ragionevole chiedere che, se $A$ e $B$ sono disgiunti
   \P(A \cup B) = \P(A) + \P(B). \tag{1.1}
 \end{equation}
 
-\begin{esempio}{1.2}[guasto di un componente]\pag{2}
+\begin{esempio}{1.2}[guasto di un componente]
 Si considera l'istante in cui un componente elettronico si guasta:
 $\Omega = \R^+$, e al sottoinsieme $[1, 2]$ corrisponde l'evento ``il
 componente si guasta in un istante $t$ fra 1 e 2''. Qui $\Omega$ ha
@@ -71,7 +71,7 @@ queste operazioni.
 \end{esempio}
 
 % =====================================================================
-\section{Spazi di probabilità}\pag{2}
+\section{Spazi di probabilità}
 % =====================================================================
 
 Nello studio di un fenomeno casuale si hanno sempre:
@@ -80,14 +80,14 @@ Nello studio di un fenomeno casuale si hanno sempre:
   \item una famiglia $\A$ di sottoinsiemi di $\Omega$ tale che
         \begin{enumerate}[label=b\arabic*)]
           \item se $A, B \in \A$, allora $A \cup B \in \A$;
-          \item se $A, B \in \A$, allora $A \cap B \in \A$;
+          \item se\pag{3} $A, B \in \A$, allora $A \cap B \in \A$;
           \item se $A \in \A$, allora $A\cmp \in \A$.
         \end{enumerate}
 \end{enumerate}
 Per induzione, da b1) e b2) le unioni e le intersezioni \emph{finite}
 di elementi di $\A$ stanno in $\A$.
 
-\begin{definizione}{1.3}[$\sigma$-algebra]\pag{3}
+\begin{definizione}{1.3}[$\sigma$-algebra]
 Una famiglia $\A$ di parti di un insieme $\Omega$ si dice una
 \emph{$\sigma$-algebra} (o \emph{tribù}) se
 \begin{enumerate}[label=\roman*)]
@@ -142,7 +142,7 @@ sotto l'ipotesi, soggettiva anche se ragionevole, che il fenomeno abbia
 certe proprietà. Verificare a posteriori la bontà di un modello è uno
 dei compiti della Statistica matematica.
 
-\begin{esempio}{1.1}[continuazione]\pag{4}
+\begin{esempio}{1.1}[continuazione]
 È ragionevole scegliere $\Omega = \{1, \dots, 6\}$ e
 $\A = \parti(\Omega)$ (tutte le parti di $\Omega$). Le palline sono
 indistinguibili, quindi i risultati sono equiprobabili:
@@ -160,7 +160,7 @@ e in generale, per ogni evento $A \subseteq \Omega$,
 \[
   \P(A) = \frac{\card A}{6} = \frac{\card A}{\card\Omega},
 \]
-dove $\card A$ indica la cardinalità di $A$.
+dove $\card A$\pag{5} indica la cardinalità di $A$.
 \end{esempio}
 
 \begin{correzione}[p.~4]
@@ -169,7 +169,7 @@ $A = \{1, 3, 5\}$; gli addendi corretti sono
 $\P(\{1\}) + \P(\{3\}) + \P(\{5\})$ (il risultato $\frac12$ non cambia).
 \end{correzione}
 
-\begin{esempio}{1.2}[continuazione]\pag{5}
+\begin{esempio}{1.2}[continuazione]
 La scelta ovvia è $\Omega = \R^+$. Si vedrà che, sotto certe ipotesi, è
 ragionevole imporre
 \begin{equation}
@@ -208,10 +208,10 @@ concettualmente diverse:
 \end{itemize}
 
 % =====================================================================
-\section{Spazi di probabilità uniformi}\pag{6}
+\section{Spazi di probabilità uniformi}
 % =====================================================================
 
-È facile costruire uno spazio ragionevole quando, per la natura del
+È\pag{6} facile costruire uno spazio ragionevole quando, per la natura del
 problema, si può supporre che tutti i risultati abbiano la stessa
 probabilità (come nell'Esempio~1.1).
 
@@ -256,7 +256,7 @@ dopo l'Esempio~1.24, con la legge ipergeometrica.
 \end{esempio}
 
 % =====================================================================
-\section{Proprietà degli spazi di probabilità}\pag{7}
+\section{Proprietà degli spazi di probabilità}
 % =====================================================================
 
 Sia $(\Omega, \A, \P)$ uno spazio di probabilità. Se $A \in \A$, anche
@@ -349,9 +349,9 @@ via.
 
 \subsection{Continuità della probabilità}
 
-\begin{teorema}{1.9}\pag{9}
+\begin{teorema}{1.9}
 \begin{enumerate}[label=\roman*)]
-  \item Sia $\{A_n\}_n$ una successione \emph{crescente} di eventi
+  \item Sia\pag{9} $\{A_n\}_n$ una successione \emph{crescente} di eventi
         ($A_1 \subseteq A_2 \subseteq A_3 \subseteq \dots$) e
         $A = \bigcup_n A_n$. Allora
         $\displaystyle \P(A) = \lim_{n \to \infty} \P(A_n)$.
@@ -396,10 +396,10 @@ successione $\{A_n\cmp\}_n$ è crescente. Per il punto i)
 \end{proof}
 
 % =====================================================================
-\section{Probabilità condizionale, indipendenza}\pag{10}
+\section{Probabilità condizionale, indipendenza}
 % =====================================================================
 
-Sia $(\Omega, \A, \P)$ uno spazio di probabilità.
+Sia\pag{10} $(\Omega, \A, \P)$ uno spazio di probabilità.
 
 \subsection{Probabilità condizionale}
 
@@ -535,8 +535,8 @@ mentre si trova una partizione $A_1, \dots, A_n$ di $\Omega$ (una
 $\P(B \cond A_i)$ è facile; intuitivamente, si scompone $B$ in parti
 più semplici.
 
-\begin{esempio}{1.15}[seconda estrazione da un'urna]\pag{13}
-Da un'urna con $b$ palline bianche e $r$ rosse se ne estrae una, che
+\begin{esempio}{1.15}[seconda estrazione da un'urna]
+Da\pag{13} un'urna con $b$ palline bianche e $r$ rosse se ne estrae una, che
 viene messa da parte senza guardarla. Qual è la probabilità che la
 seconda estratta sia bianca?
 
@@ -636,14 +636,14 @@ loro posizione:
 \end{equation}
 \end{formula}
 
-Lo spazio dell'Esempio~1.18 descrive una situazione molto frequente:
-una successione di esperimenti casuali indipendenti,\pag{15} ognuno dei
+Lo spazio\pag{15} dell'Esempio~1.18 descrive una situazione molto frequente:
+una successione di esperimenti casuali indipendenti, ognuno dei
 quali può dare due soli risultati, detti convenzionalmente
 \emph{successo} (1) e \emph{insuccesso} (0). Si parla di \emph{schema
 successo-insuccesso} o \emph{schema di Bernoulli}.
 
 % =====================================================================
-\section{Calcolo combinatorio}\label{sec:combinatorio}\pag{15}
+\section{Calcolo combinatorio}\label{sec:combinatorio}
 % =====================================================================
 
 Il calcolo combinatorio calcola le cardinalità di insiemi finiti, e
@@ -672,8 +672,8 @@ $n = k$ si può supporre $K = N$: un'applicazione iniettiva di $N$ in sé
 Sia $C_k^n$ l'insieme dei sottoinsiemi di $N$ di cardinalità $k$
 (\emph{combinazioni}).
 
-\begin{proposizione}{1.21}\pag{16}
-$C_k^n$ ha cardinalità
+\begin{proposizione}{1.21}
+$C_k^n$\pag{16} ha cardinalità
 $\displaystyle \binom{n}{k} = \frac{n!}{k!\,(n - k)!}$.
 \end{proposizione}
 
@@ -748,8 +748,8 @@ $1 - \frac{364}{365} \cdots \frac{316}{365} = 0{,}970$ (quello per
 $n = 23$, $0{,}507$, è corretto).
 \end{correzione}
 
-\begin{esempio}{1.24}[legge ipergeometrica]\pag{17}
-Da un'urna con $b$ palline bianche e $r$ rosse se ne estraggono $n$
+\begin{esempio}{1.24}[legge ipergeometrica]
+Da\pag{17} un'urna con $b$ palline bianche e $r$ rosse se ne estraggono $n$
 ($n \le b + r$) senza reimbussolamento. Qual è la probabilità che
 esattamente $k$ siano rosse?
 
@@ -856,7 +856,7 @@ l'$i$-esimo a dover avere $k_i$ elementi).
 \end{approfondimento}
 
 % =====================================================================
-\sezionesn{Esercizi}\pag{18}
+\sezionesn{Esercizi}
 % =====================================================================
 
 \begin{esercizio}{1.1}
@@ -872,8 +872,8 @@ almeno una volta? Quante volte deve essere lanciato il dado perché la
 probabilità di ottenere 6 almeno una volta sia almeno $90\%$?
 \end{esercizio}
 
-\begin{esercizio}{1.3}\pag{19}
-Volendo impedire telefonate interurbane ai suoi dipendenti, un
+\begin{esercizio}{1.3}
+Volendo\pag{19} impedire telefonate interurbane ai suoi dipendenti, un
 capoufficio decide di mettere un lucchetto sui dischi dei telefoni, sul
 9, in modo che si possa formare solo lo 0. Così si possono fare
 telefonate urbane, ma se un numero urbano contiene uno 0 non si può
@@ -936,8 +936,8 @@ al $k$-esimo tentativo?
 \end{enumerate}
 \end{esercizio}
 
-\begin{esercizio}{1.10}\pag{20}
-Dieci urne contengono tutte 4 palline rosse ($R$) e un numero variabile
+\begin{esercizio}{1.10}
+Dieci\pag{20} urne contengono tutte 4 palline rosse ($R$) e un numero variabile
 di palline bianche ($B$): l'urna $i$-esima contiene 4 palline $R$ e $i$
 palline $B$. Si sceglie un'urna a caso e se ne estraggono due palline.
 \begin{enumerate}[label=\alph*)]
@@ -957,11 +957,11 @@ nero. Qual è la probabilità che anche l'altro lato sia nero?
 \end{esercizio}
 
 % =====================================================================
-\sezionesn{Soluzioni}\pag{263}
+\sezionesn{Soluzioni}
 % =====================================================================
 
 \begin{soluzione}{1.1}{dispensa}
-Sia $\P(A) > 0$ e $Q(B) = \P(B \cond A) = \P(A \cap B)/\P(A)$.
+Sia\pag{263} $\P(A) > 0$ e $Q(B) = \P(B \cond A) = \P(A \cap B)/\P(A)$.
 \begin{itemize}
   \item $Q(B) \ge 0$ e $Q(\Omega) = \P(A)/\P(A) = 1$.
   \item Se i $B_n$ sono a due a due disgiunti, lo sono anche gli
@@ -1132,7 +1132,7 @@ e tutti i valori di $k$ sono equiprobabili.
         L'urna più probabile è quella con $q_i$ massimo, cioè $i = 3$
         oppure $i = 4$ ($q_3 = q_4 = \frac47$); per questi valori
         $\P(A_i \cond B) = 0{,}113$ (il libro arrotonda a $0{,}112$).
-  \item Ora le urne sono le nove $i = 1, \dots, 9$ di prima e due urne
+  \item Ora\pag{264} le urne sono le nove $i = 1, \dots, 9$ di prima e due urne
         con 4 $B$ e 10 $R$. Per ciascuna delle due urne nuove la
         probabilità di estrarre una $B$ e una $R$ è
         $\frac{4 \cdot 10}{\binom{14}{2}} = \frac{40}{91} = q_{10}$, la
