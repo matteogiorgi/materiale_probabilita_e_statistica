@@ -689,7 +689,7 @@ $= 0$) se $f_Y(y) = 0$. Scambiando $X$ e $Y$ si definisce la densità
 condizionale di $Y$ dato $X = x$.
 \end{formula}
 
-Per la (3.12), se $f_Y(y) > 0$
+Per la (3.13), se $f_Y(y) > 0$
 \[
   \int_{-\infty}^{+\infty} \bar f_{X|Y}(x \cond y) \,\dd x = 1,
 \]
@@ -699,6 +699,12 @@ preso il valore $y$. Se $X$ e $Y$ sono indipendenti, per la (3.16)
 $\bar f_{X|Y}(x \cond y) = f_X(x)$: conoscere il valore di $Y$ non
 cambia la previsione su $X$, in accordo con il significato intuitivo
 dell'indipendenza.
+
+\begin{correzione}[p.~89]
+Il libro scrive ``grazie a (3.12)'', ma l'integrale in $x$ di $f(x, y)$
+è la densità marginale di $Y$, cioè la (3.13): è questo che dà
+$\int \bar f_{X|Y}(x \cond y) \,\dd x = \frac{f_Y(y)}{f_Y(y)} = 1$.
+\end{correzione}
 
 \begin{esempio}{3.16}[densità condizionale nel cerchio]
 Se $X$ e $Y$ sono uniformi sul cerchio come nell'Esempio~3.9, per

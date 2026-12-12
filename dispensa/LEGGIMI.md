@@ -33,7 +33,8 @@ Figure: i file TikZ in `figure/` sono generati da script Python
 (`figure/figureN.py` per il capitolo N, dal 2 in poi: `python3
 figureN.py` dentro `figure/`); vanno rigenerati solo se si cambia lo
 script. Gli istogrammi del capitolo 4 sono simulazioni nuove con seme
-fisso, non quelle del libro.
+fisso, non quelle del libro. Nel capitolo 5 `figure5.py` genera i
+grafi delle catene, il diagramma di flusso e la passeggiata a caso.
 
 | Capitolo | File | Stato |
 |---|---|---|
@@ -41,5 +42,5 @@ fisso, non quelle del libro.
 | 2 Variabili aleatorie discrete (pp. 21-72) | `cap02-variabili-aleatorie-discrete.tex` | fatto |
 | 3 Variabili aleatorie continue (pp. 73-130) | `cap03-variabili-aleatorie-continue.tex` | fatto |
 | 4 Convergenza e approssimazione (pp. 131-146) | `cap04-convergenza-e-approssimazione.tex` | fatto |
-| 5 Catene di Markov (pp. 147-188) | | da fare |
+| 5 Catene di Markov (pp. 147-188) | `cap05-catene-di-markov.tex` | fatto |
 | 6 Statistica matematica (pp. 189-262) | | da fare |

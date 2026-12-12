@@ -1,0 +1,2884 @@
+% Dispensa del capitolo 5 di P. Baldi, Calcolo delle probabilita' e
+% statistica (pp. 147-188; esercizi pp. 184-188; soluzioni pp. 272-273).
+% Compilazione: latexmk -pdf cap05-catene-di-markov.tex
+% Le figure sono in figure/cap5-*.tex (generate da figure/figure5.py).
+\documentclass[11pt,a4paper,oneside,openany]{book}
+\input{preambolo}
+
+\begin{document}
+
+\capitolo{5}{Catene di Markov}
+
+% =====================================================================
+\section{Definizione e generalità}
+% =====================================================================
+
+Si\pag{147} chiama \emph{processo stocastico} una famiglia $\{X_t\}_t$
+di v.a.\ definite su uno stesso spazio di probabilità, dove $t$ varia
+in un sottoinsieme $T \subset \R^+$. I processi stocastici sono modelli
+matematici di fenomeni aleatori che evolvono nel tempo; la varietà dei
+processi, e dei problemi che li riguardano, è grande quanto quella dei
+fenomeni di cui sono i modelli.
+
+\begin{esempio}{5.1}[due giocatori]
+Due giocatori $A$ e $B$ hanno un capitale iniziale di $a$ e $b$ unità
+rispettivamente, e giocano una serie di partite: in ciascuna $A$ cede a
+$B$ una unità con probabilità $q$ e ne riceve una con probabilità
+$p = 1 - q$. Il gioco si ferma non appena uno dei due giocatori resta
+con capitale 0. Si vedrà come costruire un processo stocastico che sia
+un buon modello di questa situazione; qui la scelta naturale per
+l'insieme dei tempi è $T = \N$.
+\end{esempio}
+
+Ci sono fenomeni aleatori il cui modello naturale è un processo con
+insieme dei tempi $T$ continuo; qui però si considerano solo processi
+con insieme dei tempi discreto, cioè $\N$ o un suo sottoinsieme.
+
+\begin{definizione}{5.2}[catena di Markov]
+Si chiama \emph{catena di Markov} un processo stocastico tale che
+\begin{enumerate}[label=\alph*)]
+  \item $T = \N$ oppure $T$ è un sottointervallo di $\N$;
+  \item le v.a.\ $X_n$ prendono tutte valori nello stesso insieme
+        discreto $E$; si supporrà sempre $E \subset \N$;
+  \item (\emph{proprietà di Markov}) esistono dei numeri
+        $p_{ij}(n) \ge 0$, con $i, j \in E$ e $n \in \N$, tali che,
+        ogni volta che le probabilità condizionali hanno senso,
+        \begin{equation}
+          \begin{aligned}
+            \P\{X_{n+1} = j \cond X_n = i, X_{n-1} = i_{n-1}, \dots, X_1 = i_1\}
+            &= \P\{X_{n+1} = j \cond X_n = i\} \\
+            &= p_{ij}(n).
+          \end{aligned} \tag{5.1}
+        \end{equation}
+\end{enumerate}
+Gli elementi di $E$ si chiamano gli \emph{stati} della catena.
+\end{definizione}
+
+Intuitivamente\pag{148} la proprietà di Markov dice questo: le $X_n$
+in generale non sono indipendenti, quindi il valore di $X_n$ dà
+informazioni sul valore di $X_{n+1}$; però conoscere \emph{anche} i
+valori di $X_{n-1}, X_{n-2}, \dots$ non dà informazioni ulteriori.
+Le catene di Markov sono il modello matematico naturale di molti
+fenomeni.
+
+Si considera qui una classe particolare di catene: quelle in cui
+$p_{ij}(n)$ non dipende da $n$. Si dice allora che la catena è
+\emph{omogenea nel tempo}, e
+\[
+  \P\{X_{n+1} = j \cond X_n = i\} = p_{ij}.
+\]
+Se l'insieme $E$ degli stati è finito, i numeri $p_{ij}$ formano una
+matrice quadrata $P$, di ordine pari alla cardinalità di $E$, che si
+chiama \emph{funzione} (o \emph{matrice}) \emph{di transizione} e ha le
+proprietà
+\begin{enumerate}[label=\alph*)]
+  \item tutti i suoi elementi sono $\ge 0$;
+  \item $\sum_j p_{ij} = 1$: la somma degli elementi di ogni riga vale
+        1. Infatti
+        \[
+          \begin{aligned}
+            \sum_j p_{ij} &= \sum_j \P\{X_{n+1} = j \cond X_n = i\}
+            = \P\Bigl(\bigcup_{j \in E} \{X_{n+1} = j\} \Bigm| X_n = i\Bigr) \\
+            &= \P\{X_{n+1} \in E \cond X_n = i\} = 1.
+          \end{aligned}
+        \]
+\end{enumerate}
+Come funzione di $j$, $p_{ij}$ è la densità condizionale (discreta) di
+$X_{n+1}$ dato $X_n = i$.
+
+A ogni catena di Markov (C.M.)\ si associa quindi una funzione di
+transizione $P$ con le proprietà a) e b). Viceversa, si vedrà che, data
+una funzione di transizione $P$ e una legge iniziale $v$, esiste sempre
+una catena di Markov associata.
+
+\begin{esempio}{5.3}[la rovina del giocatore]
+Si riprende l'Esempio~5.1. È ragionevole usare un modello con la
+proprietà di Markov: se $X_n$ è il capitale del giocatore $A$ dopo $n$
+partite, il valore di $X_n$ dipende da quello di $X_{n-1}$, ma, noto
+$X_{n-1}$, per prevedere $X_n$ non serve sapere come il capitale di $A$
+è evoluto prima della $(n-1)$-esima partita. Come spazio degli stati si
+prende l'insieme $E$ degli interi compresi fra 0 e $a + b$. Se $i$ è
+diverso da 0 e da $a + b$,
+\[
+  \P\{X_{n+1} = j \cond X_n = i\} =
+  \begin{cases}
+    p & \text{se } j = i + 1 \\
+    q & \text{se } j = i - 1 \\
+    0 & \text{altrimenti;}
+  \end{cases}
+\]
+d'altra\pag{149} parte
+\[
+  \P\{X_{n+1} = j \cond X_n = 0\} =
+  \begin{cases}
+    1 & \text{se } j = 0 \\
+    0 & \text{altrimenti,}
+  \end{cases}
+\]
+\[
+  \P\{X_{n+1} = j \cond X_n = a + b\} =
+  \begin{cases}
+    1 & \text{se } j = a + b \\
+    0 & \text{altrimenti}
+  \end{cases}
+\]
+(quando $X_n$ arriva in 0 o in $a + b$ il gioco si ferma, perché uno
+dei giocatori è rimasto senza capitale). La matrice di transizione è
+quindi
+\[
+  P =
+  \begin{pmatrix}
+    1 & 0 & 0 & \dots & & 0 \\
+    q & 0 & p & \dots & & 0 \\
+    0 & q & 0 & p & \dots & 0 \\
+    \vdots & & \ddots & \ddots & \ddots & \vdots \\
+    0 & \dots & & q & 0 & p \\
+    0 & \dots & & 0 & 0 & 1
+  \end{pmatrix}.
+\]
+Questa catena è abbastanza celebre e si chiama \emph{rovina del
+giocatore} (\emph{gambler's ruin}). Sarebbe interessante rispondere a
+domande come:
+\begin{enumerate}[label=\arabic*)]
+  \item qual è la legge di $X_n$?
+  \item qual è la probabilità che $A$ vinca?
+  \item sia $\tau = \inf\{n;\ X_n = 0 \text{ oppure } X_n = a + b\}$
+        (con $\tau = +\infty$ se l'insieme è vuoto), l'istante in cui
+        il gioco finisce perché uno dei giocatori è rimasto senza
+        capitale. Quanto vale $\P\{\tau < \infty\}$, cioè qual è la
+        probabilità che il gioco non duri all'infinito? Quanto vale
+        $\E[\tau]$, la durata media del gioco?
+\end{enumerate}
+Questi e altri problemi saranno risolti più avanti; le risposte
+dipendono solo dalla matrice di transizione $P$.
+\end{esempio}
+
+% =====================================================================
+\section{Calcolo delle leggi congiunte}
+% =====================================================================
+
+Si vede ora come la proprietà di Markov, da sola, permetta di
+determinare quantità del tipo
+\begin{equation}
+  \P\{X_{n_1} = i_1, X_{n_2} = i_2, \dots, X_{n_k} = i_k\}, \tag{5.2}
+\end{equation}
+con $i_1, \dots, i_k \in E$, a partire dalla funzione di transizione
+$P$: cioè come si calcola la legge congiunta di
+$(X_{n_1}, X_{n_2}, \dots, X_{n_k})$. Si pone
+\[
+  p_{ij}^{(m)} = \P\{X_{n+m} = j \cond X_n = i\}.
+\]
+I\pag{150} numeri $p_{ij}^{(m)}$ formano la \emph{funzione} (o
+\emph{matrice}) \emph{di transizione in $m$ passi}. Condizionando al
+valore $h$ di $X_{n+m-1}$ e usando la proprietà di Markov:
+\begin{align*}
+  p_{ij}^{(m)} &= \frac{\P\{X_{m+n} = j, X_n = i\}}{\P\{X_n = i\}}
+   = \sum_{h \in E} \frac{\P\{X_{m+n} = j, X_{n+m-1} = h, X_n = i\}}{\P\{X_n = i\}} \\
+  &= \sum_{h \in E} \frac{\P\{X_{m+n} = j, X_{n+m-1} = h, X_n = i\}}{\P\{X_{n+m-1} = h, X_n = i\}}
+     \cdot \frac{\P\{X_{n+m-1} = h, X_n = i\}}{\P\{X_n = i\}} \\
+  &= \sum_{h \in E} \P\{X_{m+n} = j \cond X_{n+m-1} = h, X_n = i\}\,
+     \P\{X_{n+m-1} = h \cond X_n = i\}
+   = \sum_{h \in E} p_{hj}\, p_{ih}^{(m-1)}.
+\end{align*}
+Se $P_m$ è la matrice di elementi $p_{ij}^{(m)}$, questo dice che
+$P_m = P_{m-1} P$, nel senso del prodotto righe per colonne di matrici
+(eventualmente di dimensione infinita). Quindi $P_2 = P \cdot P = P^2$
+e, per ricorrenza,
+\[
+  P_m = \underbrace{P \cdots P}_{m \text{ volte}} = P^m.
+\]
+
+Sia $E = \{1, 2, \dots\}$ oppure $E = \{1, \dots, n\}$, secondo che $E$
+sia infinito o finito di cardinalità $n$. La legge di $X_n$ è
+individuata dai numeri $v_1, v_2, \dots$, con $v_k = \P\{X_n = k\}$. Il
+vettore riga $v = (v_1, v_2, \dots)$ ha dimensione pari alla
+cardinalità di $E$ (eventualmente infinita) e
+\begin{enumerate}[label=\alph*)]
+  \item $v_i \ge 0$ per ogni $i = 1, 2, \dots$;
+  \item $\sum_{i \in E} v_i = 1$.
+\end{enumerate}
+Viceversa, un vettore di dimensione pari alla cardinalità di $E$ che
+soddisfa a) e b) è una densità discreta su $E$. Se $X_0$ ha legge $v$,
+la legge $w$ di $X_n$ è
+\[
+  w_k = \P\{X_n = k\} = \sum_{h \in E} \P\{X_n = k \cond X_0 = h\}\,\P\{X_0 = h\}
+  = \sum_{h \in E} p_{hk}^{(n)} v_h,
+\]
+cioè\pag{151}
+
+\begin{formula}[Legge di $X_n$]
+\begin{equation}
+  w = v P^n. \tag{5.3}
+\end{equation}
+\end{formula}
+
+Se $0 < n_1 < n_2 < \dots < n_k$, la legge congiunta si calcola
+condizionando all'ultimo istante:
+\begin{align*}
+  \P\{X_{n_1} = i_1, \dots, X_{n_k} = i_k\}
+  &= \P\{X_{n_1} = i_1, \dots, X_{n_{k-1}} = i_{k-1}\} \\
+  &\qquad \times \P\{X_{n_k} = i_k \cond X_{n_{k-1}} = i_{k-1}, \dots, X_{n_1} = i_1\} \\
+  &= \P\{X_{n_1} = i_1, \dots, X_{n_{k-1}} = i_{k-1}\}\,
+     p_{i_{k-1} i_k}^{(n_k - n_{k-1})}.
+\end{align*}
+Ripetendo il ragionamento,
+\[
+  \P\{X_{n_1} = i_1, \dots, X_{n_k} = i_k\}
+  = \P\{X_{n_1} = i_1\}\, p_{i_1 i_2}^{(n_2 - n_1)} \cdots p_{i_{k-1} i_k}^{(n_k - n_{k-1})},
+\]
+e, se $v$ è la legge di $X_0$, per la (5.3)
+
+\begin{formula}[Leggi congiunte di una catena di Markov]
+\begin{equation}
+  \P\{X_{n_1} = i_1, X_{n_2} = i_2, \dots, X_{n_k} = i_k\}
+  = \sum_{j \in E} v_j\, p_{j i_1}^{(n_1)}\, p_{i_1 i_2}^{(n_2 - n_1)}
+    \cdots p_{i_{k-1} i_k}^{(n_k - n_{k-1})}. \tag{5.4}
+\end{equation}
+\end{formula}
+
+Le leggi congiunte (5.4) sono quindi determinate \emph{solo dalla
+funzione di transizione $P$ e dalla legge iniziale $v$}: due catene di
+Markov, anche definite su spazi di probabilità diversi, con la stessa
+funzione di transizione e la stessa legge iniziale hanno le stesse
+leggi congiunte.
+
+Un caso particolare è $\P\{X_0 = i\} = 1$, cioè $v_k = 1$ se $k = i$ e
+$v_k = 0$ se $k \ne i$: si dice allora che la catena \emph{parte dallo
+stato $i$}. Data una funzione di transizione $P$ e una legge $v$ su
+$E$, esiste sempre una catena di Markov associata a $P$ e di legge
+iniziale $v$. Più precisamente, si può dimostrare che esistono
+\begin{enumerate}[label=\alph*)]
+  \item un insieme $\Omega$;
+  \item una $\sigma$-algebra $\A$ di parti di $\Omega$;
+  \item una famiglia di probabilità $\{\P^i\}_{i \in E}$ su $\A$;
+  \item una successione $\{X_n\}_n$ di v.a.\ definite su $\Omega$ a
+        valori in $E$, tali che per ogni $i \in E$, sullo spazio
+        $(\Omega, \A, \P^i)$, $\{X_n\}_n$ è una catena di Markov di
+        matrice di transizione $P$ che parte dallo stato $i$.
+\end{enumerate}
+
+% =====================================================================
+\section{Classificazione degli stati}
+% =====================================================================
+
+Se\pag{152} $i, j \in E$, si dice che $i$ \emph{comunica} con $j$
+($i \to j$) se esiste $n > 0$ tale che $p_{ij}^{(n)} > 0$.
+
+\begin{definizione}{}[classi chiuse e irriducibili, stati assorbenti]
+Un sottoinsieme $C \subset E$ è una \emph{classe chiusa} se gli stati
+di $C$ non comunicano con gli stati del complementare di $C$. Una
+classe chiusa $C$ si dice \emph{irriducibile} se tutti i suoi stati
+comunicano fra loro. Uno stato che forma da solo una classe
+irriducibile si dice \emph{assorbente}.
+
+Una catena di Markov si dice \emph{irriducibile} se tutti gli stati
+comunicano fra loro, cioè se $E$ è l'unica classe irriducibile.
+\end{definizione}
+
+Per ogni $j \in E$ si pone
+\[
+  \tau_j(\omega) = \min\{n > 0;\ X_n(\omega) = j\}:
+\]
+$\tau_j$ è il primo istante in cui la catena visita lo stato $j$, e
+può prendere il valore $+\infty$ (quando l'insieme
+$\{n > 0;\ X_n(\omega) = j\}$ è vuoto). Poiché
+$\{\tau_j > n\} = \{X_1 \ne j, \dots, X_n \ne j\}$ è un'intersezione di
+eventi, $\{\tau_j > n\}$ è un evento per ogni $n$, e $\tau_j$ è una
+variabile aleatoria. Si può quindi porre
+\[
+  \rho_{ij} = \P^i\{\tau_j < +\infty\}:
+\]
+$\rho_{ij}$ è la probabilità che la catena, partendo da $i$, visiti
+prima o poi lo stato $j$.
+
+\begin{definizione}{}[stati transitori e ricorrenti]
+Uno stato $i$ si dice \emph{transitorio} se $\rho_{ii} < 1$ e
+\emph{ricorrente} se $\rho_{ii} = 1$.
+\end{definizione}
+
+Se uno stato $i$ è transitorio, con probabilità strettamente positiva
+la catena che parte da $i$ non vi ritorna più. Uno stato assorbente è
+ricorrente, perché $\P^i\{\tau_i = 1\} = 1$.
+
+Si vedrà nel \S5.7 che, se l'insieme $E$ degli stati è finito, vale il
+criterio seguente: \emph{uno stato $i$ è transitorio se e solo se
+esiste uno stato $j$ tale che $i$ comunica con $j$ ma $j$ non comunica
+con $i$}.
+
+\begin{osservazione}[5.4]
+Se $i \to j$ e $j \to h$, allora $i \to h$. Infatti per ipotesi
+esistono $n, m > 0$ tali che $p_{ij}^{(n)} > 0$ e $p_{jh}^{(m)} > 0$,
+quindi
+\[
+  p_{ih}^{(n+m)} = \sum_k p_{ik}^{(n)} p_{kh}^{(m)} \ge p_{ij}^{(n)} p_{jh}^{(m)} > 0.
+\]
+\end{osservazione}
+
+\begin{esempio}{5.5}[classificazione degli stati]
+Si\pag{153} classificano gli stati della catena con la matrice di
+transizione seguente, dove i puntini indicano 0 e gli asterischi
+numeri $> 0$.
+\[
+  \setlength{\arraycolsep}{4pt}
+  \begin{array}{c@{\quad}cccccccccc}
+       & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 \\
+    1  & \cdot & \cdot & \cdot & \cdot & \cdot & \cdot & * & \cdot & * & \cdot \\
+    2  & \cdot & * & \cdot & * & \cdot & \cdot & \cdot & \cdot & \cdot & \cdot \\
+    3  & \cdot & \cdot & \cdot & \cdot & * & \cdot & \cdot & * & \cdot & \cdot \\
+    4  & \cdot & * & \cdot & \cdot & \cdot & \cdot & \cdot & \cdot & \cdot & \cdot \\
+    5  & \cdot & * & * & * & * & \cdot & \cdot & \cdot & \cdot & * \\
+    6  & * & \cdot & \cdot & \cdot & * & \cdot & \cdot & \cdot & \cdot & \cdot \\
+    7  & * & \cdot & \cdot & \cdot & \cdot & \cdot & \cdot & \cdot & * & \cdot \\
+    8  & \cdot & \cdot & * & \cdot & \cdot & \cdot & \cdot & \cdot & \cdot & \cdot \\
+    9  & \cdot & \cdot & \cdot & \cdot & \cdot & \cdot & * & \cdot & * & \cdot \\
+    10 & \cdot & \cdot & \cdot & \cdot & \cdot & \cdot & \cdot & \cdot & \cdot & *
+  \end{array}
+\]
+\end{esempio}
+
+\begin{esempio}{5.5}[continuazione]
+Si esaminano gli stati uno alla volta.
+\begin{enumerate}[label=\arabic*)]
+  \item 1 comunica con 7 e 9, 7 con 1 e 9, 9 con 7 e 9: questi tre
+        stati comunicano fra loro e $\{1, 7, 9\}$ è una classe
+        irriducibile.
+  \item 2 comunica con 2 e 4, 4 con 2: $\{2, 4\}$ è una classe
+        irriducibile.
+  \item $3 \to 5$, $5 \to 2$, ma 2 non comunica né con 3 né con 5: 3
+        e 5 sono transitori.
+  \item $6 \to 1$ ma $1 \not\to 6$: 6 è transitorio.
+  \item $8 \to 3$, $3 \to 5$, $5 \to 2$, quindi 8 comunica con 2, che
+        non comunica con 8: 8 è transitorio.
+  \item 10 comunica solo con se stesso: è assorbente.
+\end{enumerate}
+L'insieme degli stati si decompone dunque in 3 classi irriducibili,
+$\{1, 7, 9\}$, $\{2, 4\}$, $\{10\}$, e in un insieme di stati
+transitori, $\{3, 5, 6, 8\}$.
+\end{esempio}
+
+Si può dimostrare che l'insieme degli stati di una catena di Markov ha
+una decomposizione unica
+\[
+  E = T \cup C_1 \cup C_2 \cup \dots,
+\]
+dove $C_1, C_2, \dots$ sono classi irriducibili e $T$ è l'insieme degli
+stati transitori. Si vedrà che, se $E$ è finito, esiste sempre almeno
+uno stato ricorrente, mentre se $E$ è infinito può accadere che tutti
+gli stati siano transitori.
+
+\begin{esempio}{5.6}[stati della rovina del giocatore]
+Si classificano gli stati della rovina del giocatore (Esempio~5.3),
+supponendo $0 < p < 1$. Se $0 < i < a + b$, $i$ comunica con tutti gli
+altri stati. Infatti $p_{i,i-1} = q > 0$, quindi $i \to i - 1$; per lo
+stesso motivo $i - 1 \to i - 2$, $i - 2 \to i - 3$,
+eccetera,\pag{154} e per l'Osservazione~5.4 $i$ comunica con
+$i - 1, i - 2, \dots, 0$. Allo stesso modo $i$ comunica con
+$i + 1, i + 2, \dots, a + b$.
+
+$\{0\}$ e $\{a + b\}$ sono invece classi irriducibili: $p_{00}^{(n)} = 1$
+per ogni $n > 0$, quindi 0 comunica solo con se stesso, e lo stesso
+vale per $a + b$. Gli stati 0 e $a + b$ sono quindi assorbenti. Tutti
+gli altri stati sono transitori: $i \to 0$ ma $0 \not\to i$.
+\end{esempio}
+
+\begin{esempio}{5.7}[catene di nascita e morte]
+Si considera la catena su $E = \{0, \dots, m\}$ con matrice di
+transizione
+\[
+  \begin{pmatrix}
+    r_0 & p_0 & 0 & & & & 0 \\
+    q_1 & r_1 & p_1 & 0 & & & 0 \\
+    \vdots & & \ddots & \ddots & \ddots & & \vdots \\
+    0 & \dots & q_n & r_n & p_n & & 0 \\
+    \vdots & & & \ddots & \ddots & \ddots & \vdots \\
+    0 & & \dots & 0 & q_{m-1} & r_{m-1} & p_{m-1} \\
+    0 & & & \dots & 0 & q_m & r_m
+  \end{pmatrix},
+\]
+dove i numeri $q_i, r_i, p_i$, $i = 0, \dots, m$, sono $\ge 0$ e
+$q_i + r_i + p_i = 1$. La rovina del giocatore è un caso particolare di
+catena di nascita e morte. Ripetendo gli argomenti degli esempi
+precedenti si vede che 0 è assorbente se e solo se $p_0 = 0$, e $m$ se
+e solo se $q_m = 0$; tutti gli stati comunicano fra loro se i numeri
+$p_0, \dots, p_{m-1}, q_1, \dots, q_m$ sono strettamente positivi.
+\end{esempio}
+
+\begin{osservazione}[5.8]
+Le $\tau_j$ considerate sopra non sono, a rigore, v.a.\ nel senso del
+capitolo 2, perché possono prendere il valore $+\infty$; anzi, uno
+stato $j$ è ricorrente o transitorio proprio secondo che
+$\P^j\{\tau_j = +\infty\}$ sia $= 0$ oppure $> 0$. Quasi tutte le
+proprietà delle v.a.\ discrete del capitolo 2 restano però valide per
+queste, che si chiamano \emph{v.a.\ estese}. In particolare la
+speranza matematica di una v.a.\ estesa $\tau$ è
+\[
+  \E[\tau] = 1 \cdot \P\{\tau = 1\} + 2 \cdot \P\{\tau = 2\} + \dots,
+\]
+dove nella somma compare anche il termine $+\infty \cdot \P\{\tau = +\infty\}$.
+Si conviene che se $\P\{\tau = +\infty\} > 0$ allora
+$\E[\tau] = +\infty$; se invece $\P\{\tau = +\infty\} = 0$, $\tau$ è
+una v.a.\ nel senso del capitolo 2, e $\E[\tau]$ è finita o infinita
+secondo che la serie converga o no.
+\end{osservazione}
+
+% =====================================================================
+\section{Problemi di assorbimento}
+% =====================================================================
+
+In\pag{155} questo paragrafo la catena ha un numero finito di stati.
+Sia $C \subset E$ una classe chiusa: se $X_k \in C$, allora $X_n \in C$
+per ogni $n \ge k$, cioè la catena, raggiunta $C$, vi resta per sempre.
+Si vuole calcolare la probabilità, partendo da $i$, di arrivare in
+$C$:
+\[
+  \lambda_i = \P^i\{X_n \in C \text{ per qualche } n > 0\}.
+\]
+Se $i \in C$, $\lambda_i = 1$. Se $i$ appartiene a un'altra classe
+chiusa $C'$, disgiunta da $C$, $\lambda_i = 0$, perché $X_n$ resta in
+$C'$ per ogni $n$. Il problema resta aperto se $i$ è uno stato
+transitorio che non sta in $C$.
+
+Le probabilità di assorbimento $\lambda_i$ compaiono in modo naturale
+in molti problemi: nella rovina del giocatore, per esempio, lo stato 0
+è una classe chiusa, e $\lambda_i$ per $C = \{0\}$ è la probabilità di
+perdere la partita avendo $i$ come capitale iniziale.
+
+Sia $D$ l'insieme degli stati transitori che non stanno in $C$. Si
+mostra che le $\lambda_i$ sono soluzione del sistema lineare
+
+\begin{formula}[Probabilità di assorbimento in una classe chiusa $C$]
+\begin{equation}
+  \lambda_i = \sum_{h \in C} p_{ih} + \sum_{j \in D} p_{ij} \lambda_j,
+  \qquad i \in D. \tag{5.5}
+\end{equation}
+\end{formula}
+
+Infatti, sia
+\begin{equation}
+  \tau = \inf\{n > 0;\ X_n \in C\} \tag{5.6}
+\end{equation}
+il primo istante in cui la catena si trova in $C$. $\tau$ è una v.a.,
+perché $\{\tau > k\} = \{X_1 \notin C, \dots, X_k \notin C\}$ è un
+evento, e quindi lo è anche il complementare $\{\tau \le k\}$. È chiaro
+che $\lambda_i = \P^i\{\tau < +\infty\}$. Se si pone
+\begin{equation}
+  g_i^{(n)} = \P^i\{X_1 \in D, \dots, X_{n-1} \in D, X_n \in C\}
+  = \sum_{\substack{h_1, \dots, h_{n-1} \in D \\ j \in C}}
+    p_{i h_1} p_{h_1 h_2} \cdots p_{h_{n-1} j}, \tag{5.7}
+\end{equation}
+allora (partendo da $i \in D$, prima di entrare in $C$ la catena può
+trovarsi solo in stati di $D$: dagli altri stati non si torna in $D$)
+\begin{equation}
+  g_i^{(n)} = \P^i\{\tau = n\} \tag{5.8}
+\end{equation}
+e\pag{156} quindi
+\[
+  \lambda_i = \P^i\{\tau < +\infty\} = \sum_{n=1}^{\infty} \P^i\{\tau = n\}
+  = \sum_{n=1}^{\infty} g_i^{(n)}.
+\]
+D'altra parte dalla (5.7) si ha subito
+\begin{equation}
+  \sum_{r \in D} p_{ir}\, g_r^{(n)} = g_i^{(n+1)}, \tag{5.9}
+\end{equation}
+e quindi, poiché $g_i^{(1)} = \sum_{h \in C} p_{ih}$, scambiando le
+due somme,
+\[
+  \lambda_i = g_i^{(1)} + \sum_{n=2}^{\infty} g_i^{(n)}
+  = g_i^{(1)} + \sum_{n=1}^{\infty} \sum_{r \in D} p_{ir}\, g_r^{(n)}
+  = \sum_{h \in C} p_{ih} + \sum_{r \in D} p_{ir} \lambda_r,
+\]
+che è la (5.5). È un sistema lineare con tante equazioni quanti sono gli
+stati di $D$, e ha una giustificazione intuitiva semplice: la prima
+somma a destra è la probabilità di passare da $i$ direttamente in $C$
+al primo passo; la seconda è la probabilità di passare al primo passo
+in un altro stato $r \in D$ e di essere poi assorbiti in $C$ partendo
+da $r$.
+
+Il calcolo delle probabilità di assorbimento è quindi ricondotto alla
+soluzione del sistema lineare (5.5). Si vedrà anzi nel \S5.7
+(Proposizione~5.25) che, se la catena ha un numero finito di stati, il
+sistema (5.5) ha soluzione unica: le probabilità di assorbimento sono
+caratterizzate dall'essere le soluzioni della (5.5).
+
+In particolare, se $C$ è la classe chiusa formata da tutti gli stati
+ricorrenti, $\lambda_i = 1$ è soluzione della (5.5), perché
+\[
+  \sum_{h \in C} p_{ih} + \sum_{j \in D} p_{ij} = \sum_{h \in E} p_{ih} = 1.
+\]
+Dunque con probabilità 1 la catena esce dall'insieme $T$ degli stati
+transitori, per non tornarvi più.
+
+\begin{esempio}{5.9}[assorbimento in una catena di nascita e morte]
+Si considera una catena di nascita e morte (Esempio~5.7) in cui gli
+stati 0 e $m$ sono assorbenti ($p_0 = 0$, $q_m = 0$) e si studia
+l'assorbimento nella classe $C = \{0\}$. Il sistema (5.5) diventa
+\begin{align*}
+  \lambda_1 &= q_1 + p_1 \lambda_2 + r_1 \lambda_1 \\
+  \lambda_2 &= q_2 \lambda_1 + r_2 \lambda_2 + p_2 \lambda_3 \\
+  &\;\;\vdots \\
+  \lambda_i &= q_i \lambda_{i-1} + r_i \lambda_i + p_i \lambda_{i+1} \\
+  &\;\;\vdots \\
+  \lambda_{m-1} &= q_{m-1} \lambda_{m-2} + r_{m-1} \lambda_{m-1}.
+\end{align*}
+\end{esempio}
+
+\begin{esempio}{5.9}[continuazione]
+Sostituendo\pag{157} $r_i = 1 - q_i - p_i$ si può riscrivere
+\begin{align*}
+  1 &= \lambda_1 - \frac{p_1}{q_1}(\lambda_2 - \lambda_1) \\
+  \lambda_1 &= \lambda_2 - \frac{p_2}{q_2}(\lambda_3 - \lambda_2) \\
+  &\;\;\vdots \\
+  \lambda_{i-1} &= \lambda_i - \frac{p_i}{q_i}(\lambda_{i+1} - \lambda_i) \\
+  &\;\;\vdots \\
+  \lambda_{m-2} &= \Bigl(1 + \frac{p_{m-1}}{q_{m-1}}\Bigr) \lambda_{m-1},
+\end{align*}
+cioè, posto $\lambda_0 = 1$ e $\lambda_m = 0$,
+\[
+  \lambda_i - \lambda_{i+1} = \frac{q_i}{p_i}(\lambda_{i-1} - \lambda_i),
+  \qquad i = 1, \dots, m - 1.
+\]
+Ponendo $\gamma_0 = 1$ e
+\[
+  \gamma_i = \frac{q_1 \cdots q_i}{p_1 \cdots p_i}
+\]
+si ha
+\begin{equation}
+  \begin{aligned}
+    \lambda_i - \lambda_{i+1} &= \frac{q_i}{p_i}(\lambda_{i-1} - \lambda_i)
+    = \frac{q_{i-1} q_i}{p_{i-1} p_i}(\lambda_{i-2} - \lambda_{i-1}) = \dots \\
+    &= \frac{q_1 \cdots q_i}{p_1 \cdots p_i}(\lambda_0 - \lambda_1)
+    = \gamma_i (1 - \lambda_1).
+  \end{aligned} \tag{5.10}
+\end{equation}
+\end{esempio}
+
+\begin{esempio}{5.9}[continuazione]
+Sommando i termini di sinistra per $i$ da 0 a $m - 1$ si ottiene
+``telescopicamente'' $\lambda_0 - \lambda_m = 1$; i termini di destra
+danno invece $(1 - \lambda_1) \sum_{i=0}^{m-1} \gamma_i$. Quindi
+\[
+  1 - \lambda_1 = \frac{1}{\sum_{i=0}^{m-1} \gamma_i}
+\]
+e\pag{158} ancora dalla (5.10)
+\[
+  \lambda_i - \lambda_{i+1} = \frac{\gamma_i}{\sum_{h=0}^{m-1} \gamma_h}.
+\]
+Sommando per $i$ da $j$ a $m - 1$ si ha a sinistra
+$\lambda_j - \lambda_m = \lambda_j$, e finalmente
+\[
+  \lambda_j = \frac{\gamma_j + \dots + \gamma_{m-1}}{1 + \gamma_1 + \dots + \gamma_{m-1}}.
+\]
+Le probabilità di assorbimento dipendono quindi solo dai quozienti
+$\frac{q_i}{p_i}$.
+
+Nella rovina del giocatore $m = a + b$, e la probabilità di
+assorbimento $\lambda_a$ è la probabilità che il primo giocatore
+perda. Qui $p_i = p$ e $q_i = q$, e i rapporti
+$\frac{q_i}{p_i} = \frac{q}{p} = \alpha$ non dipendono da $i$: quindi
+$\gamma_i = \alpha^i$ e
+\[
+  \lambda_i = \frac{\alpha^i + \dots + \alpha^{a+b-1}}{1 + \alpha + \dots + \alpha^{a+b-1}}.
+\]
+Se $p = q = \frac12$, allora $\alpha = 1$ e
+\[
+  \lambda_i = \frac{a + b - i}{a + b}, \qquad \text{quindi} \qquad
+  \lambda_a = \frac{b}{a + b}.
+\]
+Se invece $\alpha \ne 1$, moltiplicando numeratore e denominatore per
+$1 - \alpha$:
+\[
+  \lambda_i = \frac{\alpha^i - \alpha^{a+b}}{1 - \alpha^{a+b}}, \qquad
+  \lambda_a = \alpha^a \frac{1 - \alpha^b}{1 - \alpha^{a+b}}.
+\]
+\end{esempio}
+
+\begin{formula}[Rovina del giocatore: probabilità che $A$ perda]
+Con capitali iniziali $a$ (di $A$) e $b$ (di $B$), $p$ la probabilità
+che $A$ vinca una partita e $\alpha = \frac{q}{p}$:
+\[
+  \lambda_a = \frac{b}{a + b} \quad \text{se } p = q = \tfrac12, \qquad
+  \lambda_a = \alpha^a \frac{1 - \alpha^b}{1 - \alpha^{a+b}} \quad \text{se } p \ne q.
+\]
+\end{formula}
+
+\begin{esempio}{5.10}[un gioco con due dadi]
+Due dadi vengono lanciati ripetutamente. Al primo lancio il giocatore
+$A$ vince se il risultato è 7, mentre $B$ vince se è 2 oppure 12. Se il
+primo lancio non dà uno di questi tre numeri si continua a lanciare:
+$B$ vince quando un lancio dà 7, mentre $A$ vince non appena un lancio
+dà lo stesso risultato del lancio precedente. Quale dei due giocatori
+ha più probabilità di vincere?
+
+Dal secondo lancio in poi il gioco si può
+modellizzare\pag{159} con una C.M.\ con stati $1, \dots, 12$: 7 è lo
+stato assorbente ``$B$ vince'', 1 è lo stato assorbente ``$A$ vince'',
+e per $i$ diverso da 1 e da 7 lo stato $i$ corrisponde all'evento
+``l'ultimo lancio ha dato $i$''. Se $q_i$, $i = 2, \dots, 12$, è la
+probabilità di ottenere $i$ in un lancio di due dadi, la matrice di
+transizione è
+\[
+  \setlength{\arraycolsep}{3.2pt}
+  \begin{array}{c@{\quad}cccccccccccc}
+       & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12 \\
+    1  & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+    2  & q_2 & 0 & q_3 & q_4 & q_5 & q_6 & q_7 & q_8 & q_9 & q_{10} & q_{11} & q_{12} \\
+    3  & q_3 & q_2 & 0 & q_4 & q_5 & q_6 & q_7 & q_8 & q_9 & q_{10} & q_{11} & q_{12} \\
+    4  & q_4 & q_2 & q_3 & 0 & q_5 & q_6 & q_7 & q_8 & q_9 & q_{10} & q_{11} & q_{12} \\
+    5  & q_5 & q_2 & q_3 & q_4 & 0 & q_6 & q_7 & q_8 & q_9 & q_{10} & q_{11} & q_{12} \\
+    6  & q_6 & q_2 & q_3 & q_4 & q_5 & 0 & q_7 & q_8 & q_9 & q_{10} & q_{11} & q_{12} \\
+    7  & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 \\
+    8  & q_8 & q_2 & q_3 & q_4 & q_5 & q_6 & q_7 & 0 & q_9 & q_{10} & q_{11} & q_{12} \\
+    9  & q_9 & q_2 & q_3 & q_4 & q_5 & q_6 & q_7 & q_8 & 0 & q_{10} & q_{11} & q_{12} \\
+    10 & q_{10} & q_2 & q_3 & q_4 & q_5 & q_6 & q_7 & q_8 & q_9 & 0 & q_{11} & q_{12} \\
+    11 & q_{11} & q_2 & q_3 & q_4 & q_5 & q_6 & q_7 & q_8 & q_9 & q_{10} & 0 & q_{12} \\
+    12 & q_{12} & q_2 & q_3 & q_4 & q_5 & q_6 & q_7 & q_8 & q_9 & q_{10} & q_{11} & 0
+  \end{array}
+\]
+(dallo stato $i$ si passa in 1 con probabilità $q_i$, se il lancio
+ripete il risultato precedente, e in ogni altro stato $h$ con
+probabilità $q_h$).
+\end{esempio}
+
+\begin{esempio}{5.10}[continuazione]
+Se $\lambda_i$ è la probabilità di essere assorbiti in 1 partendo da
+$i$, il sistema (5.5) diventa
+\begin{equation}
+  \lambda_i = q_i + \sum_{h \ne 1, 7, i} q_h \lambda_h, \qquad i \ne 1, 7. \tag{5.11}
+\end{equation}
+Se $X_0$ è il risultato del primo lancio, la probabilità che $A$ vinca
+è
+\begin{equation}
+  p = \P\{X_0 = 7\} + \sum_{i \ne 2, 7, 12} \P\{X_0 = i\}\,\lambda_i
+  = q_7 + \sum_{i \ne 2, 7, 12} q_i \lambda_i. \tag{5.12}
+\end{equation}
+\end{esempio}
+
+\begin{esempio}{5.10}[continuazione]
+La (5.11) è un sistema di 10 equazioni lineari, la cui soluzione è
+\begin{equation}
+  \lambda_i = \frac{1}{1 + q_i}\Bigl(q_i + \frac{N}{1 - M}\Bigr), \tag{5.13}
+\end{equation}
+dove
+\[
+  N = \sum_{h \ne 7} \frac{q_h^2}{1 + q_h}, \qquad
+  M = \sum_{h \ne 7} \frac{q_h}{1 + q_h}
+\]
+(le somme sono per $h = 2, \dots, 12$, $h \ne 7$). Con i valori
+numerici $q_2 = q_{12} = \frac{1}{36}$, $q_3 = q_{11} = \frac{1}{18}$,
+$q_4 = q_{10} = \frac{1}{12}$, $q_5 = q_9 = \frac19$,
+$q_6 = q_8 = \frac{5}{36}$, $q_7 = \frac16$, dalla (5.13) si ottiene
+\[
+  \begin{gathered}
+    \lambda_2 = \lambda_{12} = 0{,}33, \qquad
+    \lambda_3 = \lambda_{11} = 0{,}35, \qquad
+    \lambda_4 = \lambda_{10} = 0{,}37, \\
+    \lambda_5 = \lambda_9 = 0{,}38, \qquad
+    \lambda_6 = \lambda_8 = 0{,}40
+  \end{gathered}
+\]
+e,\pag{160} sostituendo nella (5.12), la probabilità che $A$ vinca è
+$p = 0{,}46$. È quindi favorito il giocatore $B$.
+\end{esempio}
+
+\begin{approfondimento}[come si risolve la (5.11)]
+Sia $S = \sum_{h \ne 1, 7} q_h \lambda_h$ (somma su $h = 2, \dots, 12$,
+$h \ne 7$). Nella (5.11) la somma è $S - q_i \lambda_i$, quindi
+$\lambda_i (1 + q_i) = q_i + S$, cioè
+$\lambda_i = \frac{q_i + S}{1 + q_i}$. Moltiplicando per $q_i$ e
+sommando su $i$:
+\[
+  S = \sum_{i \ne 1, 7} \frac{q_i^2}{1 + q_i} + S \sum_{i \ne 1, 7} \frac{q_i}{1 + q_i}
+    = N + S M,
+\]
+quindi $S = \frac{N}{1 - M}$, che sostituito dà la (5.13).
+\end{approfondimento}
+
+Se l'insieme $E$ degli stati è finito, la probabilità di assorbimento
+nella classe chiusa formata da tutti gli stati ricorrenti è 1: la v.a.\
+$\tau$ definita nella (5.6) è finita. Può essere interessante calcolarne
+la media, cioè il \emph{tempo medio di assorbimento}. Sia
+$\tau_i = \E^i[\tau]$. Per la (5.8)
+\[
+  \tau_i = \E^i[\tau] = \sum_{n=1}^{\infty} n\, g_i^{(n)},
+\]
+e con considerazioni simili a quelle che hanno portato alla (5.5) si
+ricava che le $\tau_i$ soddisfano il sistema lineare
+
+\begin{formula}[Tempo medio di assorbimento]
+\begin{equation}
+  \tau_i = 1 + \sum_{h \in T} p_{ih} \tau_h, \qquad i \in T, \tag{5.14}
+\end{equation}
+dove $T$ è l'insieme degli stati transitori.
+\end{formula}
+
+\begin{approfondimento}[il significato della (5.14)]
+Partendo da $i \in T$ si fa comunque un passo (il termine 1); se questo
+porta in uno stato ricorrente l'assorbimento è avvenuto, se porta in
+$h \in T$ occorre in media ancora un tempo $\tau_h$.
+\end{approfondimento}
+
+\begin{esempio}{5.11}[durata media della rovina del giocatore]
+Si calcola il tempo medio di assorbimento per la rovina del
+giocatore. Il sistema (5.14) diventa
+\begin{align*}
+  1 &= \tau_1 - p \tau_2 \\
+  &\;\;\vdots \\
+  1 &= -q \tau_{i-1} + \tau_i - p \tau_{i+1} \\
+  &\;\;\vdots \\
+  1 &= -q \tau_{a+b-2} + \tau_{a+b-1}.
+\end{align*}
+Se $p = q = \frac12$ la soluzione è $\tau_i = i(a + b - i)$, quindi
+$\tau_a = ab$. Per esempio, se $a = 1$ e $b = 100$, per l'Esempio~5.9
+$B$ vince con probabilità $\frac{100}{101}$, ma la durata media della
+partita è $ab = 100$.
+\end{esempio}
+
+\begin{approfondimento}[verifica di $\tau_i = i(a + b - i)$]
+Con $m = a + b$ e $p = q = \frac12$, ponendo $\tau_0 = \tau_m = 0$ le
+equazioni diventano $\tau_i - \frac12(\tau_{i-1} + \tau_{i+1}) = 1$ per
+$i = 1, \dots, m - 1$. Per $\tau_i = i(m - i)$ si ha
+$\tau_{i-1} + \tau_{i+1} = 2i(m - i) - 2$, quindi
+$\tau_i - \frac12(\tau_{i-1} + \tau_{i+1}) = 1$; inoltre
+$\tau_0 = \tau_m = 0$. Il sistema ha soluzione unica (come la (5.5),
+Proposizione~5.25), quindi è questa.
+\end{approfondimento}
+
+Talvolta interessa piuttosto la probabilità che l'assorbimento sia
+avvenuto entro il tempo $n$, cioè $\P^i\{\tau \le n\}$. Per le (5.7) e
+(5.9)
+\begin{equation}
+  \P^i\{\tau = k + 1\} = \sum_{j \in D} p_{ij}\, \P^j\{\tau = k\} \tag{5.15}
+\end{equation}
+per $k = 1, 2, \dots$, mentre
+\begin{equation}
+  \P^i\{\tau = 1\} = \sum_{j \in C} p_{ij}. \tag{5.16}
+\end{equation}
+Posto\pag{161} per $n \ge 1$ $\phi_n(i) = \P^i\{\tau \le n\}$, dalle
+(5.15) e (5.16)
+\begin{align*}
+  \phi_{n+1}(i) &= \sum_{k=1}^{n+1} \P^i\{\tau = k\}
+   = \sum_{j \in C} p_{ij} + \sum_{k=2}^{n+1} \P^i\{\tau = k\} \\
+  &= \sum_{j \in C} p_{ij} + \sum_{r \in D} p_{ir} \sum_{k=1}^{n} \P^r\{\tau = k\}
+   = \sum_{j \in C} p_{ij} + \sum_{r \in D} p_{ir}\, \phi_n(r),
+\end{align*}
+cioè vale la relazione di ricorrenza
+
+\begin{formula}[Probabilità di assorbimento entro il tempo $n$]
+\begin{equation}
+  \phi_{n+1}(i) = \sum_{j \in C} p_{ij} + \sum_{r \in D} p_{ir}\, \phi_n(r), \tag{5.17}
+\end{equation}
+\end{formula}
+
+\noindent che permette di calcolare uno dopo l'altro
+$\phi_1, \phi_2, \dots$ fino al valore cercato $\phi_n$. Se $E$ non ha
+cardinalità troppo grande, questi calcoli si fanno facilmente al
+calcolatore con un programma di poche righe.
+
+\begin{esempio}{5.12}[6 teste consecutive in 100 lanci]
+Una moneta viene lanciata 100 volte. Qual è la probabilità di ottenere
+almeno una sequenza di 6 teste consecutive?
+
+Si considera una catena di Markov con i 7 stati $C$, $CT$, $CTT$,
+$CTTT$, $CTTTT$, $CTTTTT$, $CTTTTTT$, che si indicano con $C$, $CT$,
+$CT^2$, \dots, $CT^6$: $C$ indica che l'ultimo lancio ha dato croce,
+$CT$ che l'ultimo ha dato testa e il penultimo croce, e così via fino a
+$CT^6$, che indica che si è appena ottenuta una sequenza di 6 teste.
+Si impone che quest'ultimo stato sia assorbente. Da ciascuno degli
+altri 6 stati si passa in $C$ con probabilità $\frac12$ (se il lancio
+successivo dà croce), e si passa da $C$ a $CT$ con probabilità
+$\frac12$, così come da $CT$ a $CT^2$, da $CT^2$ a $CT^3$, eccetera. La
+matrice di transizione è
+\[
+  \begin{array}{c@{\quad}ccccccc}
+          & C & CT & CT^2 & CT^3 & CT^4 & CT^5 & CT^6 \\
+    C     & \frac12 & \frac12 & 0 & 0 & 0 & 0 & 0 \\[0.3em]
+    CT    & \frac12 & 0 & \frac12 & 0 & 0 & 0 & 0 \\[0.3em]
+    CT^2  & \frac12 & 0 & 0 & \frac12 & 0 & 0 & 0 \\[0.3em]
+    CT^3  & \frac12 & 0 & 0 & 0 & \frac12 & 0 & 0 \\[0.3em]
+    CT^4  & \frac12 & 0 & 0 & 0 & 0 & \frac12 & 0 \\[0.3em]
+    CT^5  & \frac12 & 0 & 0 & 0 & 0 & 0 & \frac12 \\[0.3em]
+    CT^6  & 0 & 0 & 0 & 0 & 0 & 0 & 1
+  \end{array}
+\]
+Interessa\pag{162} la probabilità di assorbimento in $CT^6$ entro 100
+passi partendo da $C$ (prima del primo lancio non c'è nessuna testa,
+come dopo una croce). Qui $\phi_1$ vale 0 per tutti gli stati
+transitori tranne $CT^5$, per cui vale $\frac12$. Calcolando con la
+(5.17) i valori successivi si ottiene $\phi_{100}(C) = 0{,}5461$: la
+probabilità di ottenere una sequenza di 6 teste consecutive in 100
+lanci è maggiore di $\frac12$.
+\end{esempio}
+
+\begin{correzione}[Esempio 5.12, p.~162]
+Il libro dice che ``iterando (5.17) 100 volte'' si ottiene
+$\phi_{100}(C) = 0{,}5498$. Ma 100 iterazioni a partire da $\phi_1$
+danno $\phi_{101}$: infatti $\phi_{101}(C) = 0{,}5498$, mentre il valore
+per 100 lanci è $\phi_{100}(C) = 0{,}5461$ (calcolato per la
+dispensa). La conclusione (probabilità maggiore di $\frac12$) non
+cambia.
+\end{correzione}
+
+% =====================================================================
+\section{Probabilità invarianti}
+% =====================================================================
+
+Anche in questo paragrafo l'insieme $E$ degli stati è finito, di
+cardinalità $N$. È un'ipotesi fondamentale: nel prossimo paragrafo si
+vedrà cosa cambia se gli stati sono un'infinità numerabile.
+
+\begin{definizione}{}[probabilità invariante]
+Una probabilità $v$ su $E$ si dice \emph{invariante} o
+\emph{stazionaria} se
+\begin{equation}
+  v = vP. \tag{5.18}
+\end{equation}
+\end{definizione}
+
+Se la legge $v$ di $X_0$ è stazionaria, la legge di $X_n$ è
+\[
+  vP^n = vPP^{n-1} = vP^{n-1} = \dots = v:
+\]
+se la legge iniziale è stazionaria, tutte le $X_n$ hanno la stessa
+legge.
+
+Una probabilità invariante esiste sempre, almeno se l'insieme degli
+stati è finito (ne segue in particolare che una matrice di transizione
+ha sempre 1 come autovalore). Le probabilità su $E$ si identificano con l'insieme
+$S$ dei vettori $v \in \R^N$ con tutte le componenti $\ge 0$ e somma 1.
+$S$ è limitato e chiuso in $\R^N$, quindi da ogni successione di punti
+di $S$ si può estrarre una sottosuccessione convergente a un punto di
+$S$. D'altra parte $v \mapsto vP$ è una trasformazione continua
+$S \to S$; mostrare l'esistenza di una probabilità invariante significa
+mostrare che questa trasformazione ha un punto fisso.
+
+\begin{teorema}{5.13}[Markov-Kakutani]
+Una matrice di transizione su un insieme di stati $E$ finito ha sempre
+almeno una probabilità invariante.
+\end{teorema}
+
+\begin{proof}
+Sia $v \in S$ una qualunque probabilità su $E$ e sia, per ogni $n$,
+\[
+  v_n = \frac{1}{n} \sum_{k=0}^{n-1} vP^k.
+\]
+$\{v_n\}_n$\pag{163} è una successione di elementi di $S$: $v_n$ ha
+componenti tutte $\ge 0$ e, poiché $\sum_{i \in E} p_{hi}^{(k)} = 1$
+per ogni $k$,
+\[
+  \sum_{i \in E} v_n(i) = \frac{1}{n} \sum_{k=0}^{n-1} \sum_{h \in E} \sum_{i \in E} v_h\, p_{hi}^{(k)}
+  = \frac{1}{n} \sum_{k=0}^{n-1} \sum_{h \in E} v_h = \frac{1}{n} \sum_{k=0}^{n-1} 1 = 1.
+\]
+Poiché $S$ è compatto, esiste una sottosuccessione $\{v_{n_k}\}_k$
+convergente a qualche $\pi \in S$. $\pi$ è invariante: le somme sono
+telescopiche, e
+\[
+  v_{n_k} - v_{n_k} P = \frac{1}{n_k}\Bigl(\sum_{i=0}^{n_k - 1} vP^i - \sum_{i=0}^{n_k - 1} vP^{i+1}\Bigr)
+  = \frac{1}{n_k}(v - vP^{n_k});
+\]
+poiché $v - vP^{n_k}$ è limitata al variare di $k$,
+\[
+  \pi - \pi P = \lim_{k \to \infty}(v_{n_k} - v_{n_k} P)
+  = \lim_{k \to \infty} \frac{1}{n_k}(v - vP^{n_k}) = 0. \qedhere
+\]
+\end{proof}
+
+È facile costruire esempi in cui esiste più di una probabilità
+invariante. Se $v_1, v_2$ sono probabilità invarianti e
+$0 \le \lambda \le 1$, anche $\lambda v_1 + (1 - \lambda) v_2$ è una
+probabilità invariante: le probabilità invarianti formano un insieme
+convesso chiuso, e quindi, se non c'è unicità, sono infinite.
+
+\begin{esempio}{5.14}[invarianti della rovina del giocatore]
+$v_1 = (1, 0, \dots, 0)$ e $v_2 = (0, \dots, 0, 1)$ sono probabilità
+invarianti per la rovina del giocatore.
+\end{esempio}
+
+\begin{definizione}{}[matrici e catene regolari]
+Una matrice di transizione $P$ si dice \emph{regolare} se esiste un
+intero $m > 0$ tale che $p_{ij}^{(m)} > 0$ per ogni $i, j \in E$. Una
+catena di Markov si dice regolare se lo è la sua matrice di
+transizione.
+\end{definizione}
+
+Una catena regolare è irriducibile (tutti gli stati comunicano fra
+loro), e quindi tutti i suoi stati sono ricorrenti. Esistono però
+catene irriducibili che non sono regolari.
+
+\begin{teorema}{5.15}[Markov]
+Se $P$ è una matrice di transizione regolare,
+\begin{equation}
+  \lim_{n \to \infty} p_{ij}^{(n)} = \pi_j, \tag{5.19}
+\end{equation}
+dove $\pi = (\pi_1, \dots, \pi_N)$ è l'unica probabilità invariante di
+$P$.
+\end{teorema}
+
+Il teorema di Markov ha una conseguenza notevole. Se la
+catena\pag{164} ha legge iniziale $v$, la legge di $X_n$ è $vP^n$, e
+per $n \to \infty$
+\[
+  \P\{X_n = j\} = (vP^n)_j = \sum_{i \in E} v_i\, p_{ij}^{(n)}
+  \to \sum_{i \in E} v_i \pi_j = \pi_j.
+\]
+Cioè, \emph{qualunque sia la legge iniziale, $X_n$ converge in legge
+alla distribuzione invariante $\pi$}. È un fatto molto importante: il
+calcolo esatto della legge di $X_n$ diventa sempre più complicato al
+crescere di $n$ (bisogna moltiplicare $P$ per se stessa $n$ volte),
+mentre la distribuzione invariante $\pi$ si calcola risolvendo la
+(5.18), un sistema lineare con tante equazioni quanti sono gli stati.
+
+\begin{osservazione}[5.16 (criterio di regolarità)]
+Se tutti gli stati comunicano fra loro e in più esiste $h \in E$ con
+$p_{hh} > 0$, la catena è regolare. Infatti in queste ipotesi per ogni
+$i, j$ esiste $n = n(i, j)$ tale che $p_{ij}^{(n)} > 0$. Se
+$m = \max_{i, j \in E} n(i, j)$, $P^{2m}$ ha tutti gli elementi
+$> 0$: si va da $i$ a $h$ in $n(i, h)$ passi, si resta in $h$ per
+$2m - n(i, h) - n(h, j)$ passi e si va da $h$ a $j$ in $n(h, j)$ passi,
+quindi
+\[
+  p_{ij}^{(2m)} \ge p_{ih}^{(n(i,h))}
+  \underbrace{p_{hh} \cdots p_{hh}}_{2m - n(i,h) - n(h,j) \text{ volte}}
+  p_{hj}^{(n(h,j))} > 0.
+\]
+È un criterio facile da verificare, ma è solo una condizione
+sufficiente, come si vedrà negli esempi.
+\end{osservazione}
+
+\begin{esempio}{5.17}[matrici bistocastiche]
+Una matrice di transizione $P$ si dice \emph{bistocastica} se
+\[
+  \sum_{i \in E} p_{ij} = 1,
+\]
+cioè se anche la somma degli elementi di ogni colonna vale 1. Per una
+matrice bistocastica la distribuzione uniforme $v_i = \frac{1}{\card E}$
+è invariante, perché $\sum_i v_i p_{ij} = \frac{1}{\card E} \sum_i p_{ij} = v_j$
+(senza ipotesi di irriducibilità o di regolarità non si può però dire
+che sia l'unica).
+\end{esempio}
+
+\begin{esempio}{5.18}[passeggiata a caso su un grafo]
+Sia $G$ un grafo ed $E$ l'insieme dei suoi vertici. Per ogni vertice
+$i$ sia $k_i$ il numero di vertici adiacenti a $i$ (cioè collegati a
+$i$ da un arco), e sia $k = \sum_{i \in E} k_i$. Su $E$ si considera la
+catena di Markov con matrice di transizione
+\[
+  p_{ij} =
+  \begin{cases}
+    \frac{1}{k_i} & \text{se } j \text{ è adiacente a } i \\
+    0 & \text{altrimenti.}
+  \end{cases}
+\]
+Intuitivamente\pag{165} è la catena in cui a ogni istante si passa da
+$i$ a un vertice $j$ scelto a caso fra quelli adiacenti a $i$. Se
+$v_i = \frac{k_i}{k}$, $v$ è stazionaria per $P$:
+\[
+  \sum_{i \in E} v_i p_{ij} = \frac{k_j}{k} = v_j,
+\]
+perché la somma contiene $k_j$ termini non nulli (gli $i$ adiacenti a
+$j$), tutti uguali a $\frac{k_i}{k} \cdot \frac{1}{k_i} = \frac{1}{k}$.
+\end{esempio}
+
+\begin{esempio}{5.19}[un grafo regolare]
+Si considera il grafo della Figura~5.1 e la catena di Markov associata.
+\begin{center}
+\input{figure/cap5-grafo-diagonali}\par
+{\footnotesize\color{grigio}Figura 5.1}
+\end{center}
+Qui $k_1 = k_2 = k_3 = k_4 = 3$, $k_5 = 4$ e quindi $k = 16$: la
+distribuzione $v_1 = v_2 = v_3 = v_4 = \frac{3}{16}$,
+$v_5 = \frac14$ è invariante. $P$ è regolare. Se $X_0 = 1$, al tempo 1
+la catena si trova con probabilità positiva in 2, 4 o 5, e al tempo 2
+in tutti gli stati con probabilità positiva: la riga 1 di $P^2$ ha
+tutti gli elementi positivi. Per simmetria lo stesso vale per le righe
+2, 3 e 4. Infine, se $X_0 = 5$, al tempo 1 la catena è in 1, 2, 3 o 4
+con probabilità positiva, e al tempo 2 in ognuno degli stati. Quindi
+$P^2$ ha tutti gli elementi $> 0$ (lo si poteva verificare anche
+calcolando il prodotto $P \cdot P$). Per il teorema di Markov $v$ è
+l'unica probabilità invariante e, per $n$ grande, $X_n$ ha
+distribuzione vicina a $v$, qualunque sia la distribuzione iniziale.
+\end{esempio}
+
+\begin{esempio}{5.20}[un grafo non regolare]
+Si considera la catena associata al grafo della Figura~5.2.
+\begin{center}
+\input{figure/cap5-grafo-rettangoli}\par
+{\footnotesize\color{grigio}Figura 5.2}
+\end{center}
+È irriducibile (tutti gli stati comunicano fra loro). Però, se
+$X_0 = 1$, al tempo 1 la catena si trova in uno stato di indice pari,
+al tempo 2 in uno di indice dispari e così via: si trova in uno stato
+di indice\pag{166} pari nei tempi dispari e in uno di indice dispari
+nei tempi pari. $P^n$ ha quindi la forma
+\[
+  \begin{pmatrix}
+    0 & * & 0 & * & 0 & * \\
+    * & 0 & * & 0 & * & 0 \\
+    0 & * & 0 & * & 0 & * \\
+    * & 0 & * & 0 & * & 0 \\
+    0 & * & 0 & * & 0 & * \\
+    * & 0 & * & 0 & * & 0
+  \end{pmatrix}
+  \quad \text{per } n \text{ dispari}, \qquad
+  \begin{pmatrix}
+    * & 0 & * & 0 & * & 0 \\
+    0 & * & 0 & * & 0 & * \\
+    * & 0 & * & 0 & * & 0 \\
+    0 & * & 0 & * & 0 & * \\
+    * & 0 & * & 0 & * & 0 \\
+    0 & * & 0 & * & 0 & *
+  \end{pmatrix}
+  \quad \text{per } n \text{ pari},
+\]
+dove $*$ indica un numero $> 0$. La catena non può quindi essere
+regolare. Negli esercizi (Esercizio~5.7) si vedrà che si può comunque
+analizzarne il comportamento asintotico.
+\end{esempio}
+
+% =====================================================================
+\section{L'algoritmo di Metropolis, simulated annealing}
+% =====================================================================
+
+\begin{definizione}{}[probabilità reversibile]
+Una probabilità $\pi$ su $E$ si dice \emph{reversibile} se
+\begin{equation}
+  \pi_i p_{ij} = \pi_j p_{ji} \tag{5.20}
+\end{equation}
+per ogni $i, j \in E$.
+\end{definizione}
+
+Se $\pi$ è reversibile, è anche invariante, perché
+\[
+  \sum_{i \in E} \pi_i p_{ij} = \sum_{i \in E} \pi_j p_{ji} = \pi_j \sum_{i \in E} p_{ji} = \pi_j.
+\]
+La\pag{167} (5.20) si chiama equazione del \emph{bilancio
+dettagliato}.
+
+Siano $Q$ una matrice di transizione su $E$ irriducibile e simmetrica
+(e quindi bistocastica) e $\pi$ una probabilità su $E$ con $\pi_i > 0$
+per ogni $i \in E$. Si pone
+
+\begin{formula}[Matrice di transizione dell'algoritmo di Metropolis]
+\begin{equation}
+  p_{ij} =
+  \begin{cases}
+    q_{ij} & \text{se } \pi_j \ge \pi_i \\[0.3em]
+    q_{ij} \dfrac{\pi_j}{\pi_i} & \text{se } \pi_j < \pi_i \\[0.8em]
+    1 - \sum_{j \ne i} p_{ij} & \text{se } j = i
+  \end{cases}
+  \qquad (j \ne i \text{ nei primi due casi}). \tag{5.21}
+\end{equation}
+\end{formula}
+
+$P = (p_{ij})_{ij}$ è anch'essa una matrice di transizione, e $\pi$ è
+reversibile (quindi invariante) per $P$. Infatti, se $\pi_j \le \pi_i$,
+allora $p_{ij} = \frac{\pi_j}{\pi_i} q_{ij}$ mentre $p_{ji} = q_{ji}$,
+e
+\[
+  \pi_i p_{ij} = \pi_i \frac{\pi_j}{\pi_i} q_{ij} = \pi_j q_{ij}
+  = \pi_j q_{ji} = \pi_j p_{ji}.
+\]
+
+Si mostra ora che, se inoltre $i \mapsto \pi_i$ non è costante (cioè
+$\pi$ non è la distribuzione uniforme), $P$ è anzi regolare, perché
+esiste $i_0 \in E$ con $p_{i_0 i_0} > 0$ (Osservazione~5.16: $P$ è
+irriducibile, perché $p_{ij} > 0$ ogni volta che $q_{ij} > 0$).
+Intanto esistono due stati $i_0, j_0$ con $q_{i_0 j_0} > 0$ e
+$\pi_{j_0} < \pi_{i_0}$: basta considerare l'insieme $M$ degli stati
+$i$ tali che $\pi_i = \max_j \pi_j$; poiché $Q$ è irriducibile, esistono
+$i_0 \in M$ e $j_0 \in M\cmp$ con $q_{i_0 j_0} > 0$ (altrimenti $M$
+sarebbe una classe chiusa), e naturalmente $\pi_{i_0} > \pi_{j_0}$ per
+la definizione di $M$. Quindi
+\begin{align*}
+  p_{i_0 i_0} &= 1 - \sum_{j \ne i_0} p_{i_0 j}
+   = 1 - \sum_{j \ne i_0, j_0} p_{i_0 j} - p_{i_0 j_0}
+   \ge 1 - \sum_{j \ne i_0, j_0} q_{i_0 j} - q_{i_0 j_0} \frac{\pi_{j_0}}{\pi_{i_0}} \\
+  &= 1 - \sum_{j \ne i_0} q_{i_0 j} + q_{i_0 j_0}\Bigl(1 - \frac{\pi_{j_0}}{\pi_{i_0}}\Bigr)
+   = q_{i_0 i_0} + q_{i_0 j_0}\Bigl(1 - \frac{\pi_{j_0}}{\pi_{i_0}}\Bigr)
+   \ge q_{i_0 j_0}\Bigl(1 - \frac{\pi_{j_0}}{\pi_{i_0}}\Bigr) > 0,
+\end{align*}
+dove si è usato che $p_{ij} \le q_{ij}$ se $i \ne j$. Si è dimostrato
+il
+
+\begin{teorema}{5.21}[N.~Metropolis, A.~Rosenbluth, M.~Rosenbluth, A.~Teller, E.~Teller]
+Se $\pi$ non è la distribuzione uniforme, la catena di Markov di
+matrice di transizione $P$ definita dalla (5.21) ha $\pi$ come
+distribuzione reversibile ed è regolare.
+\end{teorema}
+
+Per il teorema di Markov, nelle ipotesi del Teorema~5.21, se
+$\{X_n\}_n$ è una catena\pag{168} associata a $P$, $X_n$ converge in
+legge a $\pi$ per $n \to \infty$. La (5.21) permette quindi di
+costruire, a partire da una qualunque matrice di transizione $Q$
+simmetrica e irriducibile, una nuova matrice di transizione $P$ la cui
+catena ha una distribuzione limite prefissata. Questo metodo si chiama
+\emph{algoritmo di Metropolis} e ha applicazioni importanti.
+
+Si voglia, per esempio, simulare la scelta di uno stato $i \in E$ con
+una distribuzione $\pi$ assegnata. I metodi di simulazione del \S3.10
+sono inutilizzabili se la cardinalità di $E$ è molto grande. Si può
+però ottenere una v.a.\ di legge approssimativamente uguale a $\pi$
+costruendo, a partire da una matrice di transizione $Q$ simmetrica e
+irriducibile su $E$, la matrice $P$ della (5.21), e simulando la catena
+$\{X_n\}_n$ associata: se $\pi$ non è uniforme, il teorema di Markov
+garantisce che per $n$ abbastanza grande $X_n$ ha legge vicina a $\pi$.
+Quanto grande debba essere $n$ è una questione fondamentale per
+l'applicazione dell'algoritmo, che però va al di là degli scopi di
+questo testo.
+
+Simulare la catena associata a $P$ è abbastanza facile: se $X_n = i$,
+si sceglie a caso $j$ con legge $q_{ij}$, e poi
+\begin{enumerate}[label=\alph*)]
+  \item se $\pi_j \ge \pi_i$, si pone $X_{n+1} = j$;
+  \item se $\pi_j < \pi_i$, si pone $X_{n+1} = j$ con probabilità
+        $\frac{\pi_j}{\pi_i}$, mentre con probabilità
+        $1 - \frac{\pi_j}{\pi_i}$ si rifiuta la transizione e si lascia
+        $X_{n+1} = i$.
+\end{enumerate}
+
+\begin{esempio}{5.22}[simulated annealing]
+Nell'algoritmo di Metropolis si supponga che la legge $\pi$ sia della
+forma
+\[
+  \pi_i^\varepsilon = \frac{e^{-H(i)/\varepsilon}}{Z_\varepsilon},
+\]
+dove $H$ è una funzione su $E$, $\varepsilon > 0$ un parametro e
+$Z_\varepsilon$ una costante di normalizzazione scelta in modo che
+$\sum_{i \in E} \pi_i^\varepsilon = 1$. La regola di transizione (5.21)
+diventa
+\begin{equation}
+  p_{ij}^\varepsilon =
+  \begin{cases}
+    q_{ij} & \text{se } H(j) \le H(i) \\
+    q_{ij}\, e^{-(H(j) - H(i))/\varepsilon} & \text{se } H(j) > H(i) \\
+    1 - \sum_{j \ne i} p_{ij}^\varepsilon & \text{se } j = i.
+  \end{cases} \tag{5.22}
+\end{equation}
+La nuova regola di transizione è quindi: si sceglie un nuovo stato $j$
+secondo la matrice di transizione $Q$; se $H(j) \le H(i)$ si effettua
+la transizione in $j$; se invece $H(j) > H(i)$, la transizione viene
+effettuata con probabilità $e^{-(H(j) - H(i))/\varepsilon}$ e rifiutata
+(il processo resta in $i$) con probabilità
+$1 - e^{-(H(j) - H(i))/\varepsilon}$. Per simulare questa procedura non
+occorre conoscere $Z_\varepsilon$.
+\end{esempio}
+
+\begin{correzione}[Esempio 5.22, p.~168]
+Il libro dice che, se $H(j) > H(i)$, ``con probabilità
+$e^{-(H(j)-H(i))/\varepsilon}$ la transizione viene rifiutata''. È il
+contrario: per la (5.22) con quella probabilità la transizione viene
+\emph{accettata}, e viene rifiutata con probabilità
+$1 - e^{-(H(j)-H(i))/\varepsilon}$ (come nella regola b) qui sopra, con
+$\frac{\pi_j}{\pi_i} = e^{-(H(j)-H(i))/\varepsilon}$).
+\end{correzione}
+
+Per\pag{169} il Teorema~5.21, per $n$ grande la catena al tempo $n$ ha
+distribuzione vicina a $\pi^\varepsilon$. Guardando come è definita
+$\pi^\varepsilon$ si vede che, se $\varepsilon$ è piccolo, questa
+distribuzione si concentra sugli stati in cui $H$ è più piccola. Si
+può anzi dimostrare (è un esercizio elementare) che, se
+$i_1, \dots, i_K$ sono i punti di minimo assoluto di $H$, per
+$\varepsilon \to 0$ la distribuzione $\pi^\varepsilon$ converge alla
+distribuzione uniforme su $i_1, \dots, i_K$. In particolare, se il
+punto di minimo $i_1$ è unico, $\pi_i^\varepsilon \to 0$ per
+$i \ne i_1$ e $\pi_{i_1}^\varepsilon \to 1$.
+
+\begin{approfondimento}[perché $\pi^\varepsilon$ si concentra sui minimi]
+Sia $H_0 = \min H$ e siano $i_1, \dots, i_K$ i punti in cui è
+raggiunto. Dividendo numeratore e denominatore per $e^{-H_0/\varepsilon}$,
+\[
+  \pi_i^\varepsilon = \frac{e^{-(H(i) - H_0)/\varepsilon}}{\sum_{h \in E} e^{-(H(h) - H_0)/\varepsilon}}.
+\]
+Per $\varepsilon \to 0$, $e^{-(H(h) - H_0)/\varepsilon}$ tende a 1 se $h$
+è un punto di minimo e a 0 altrimenti: il denominatore tende a $K$, e
+$\pi_i^\varepsilon$ tende a $\frac1K$ nei punti di minimo e a 0 negli
+altri.
+\end{approfondimento}
+
+Questa osservazione suggerisce il seguente algoritmo di ottimizzazione
+globale. Se si deve determinare il minimo \emph{assoluto} di una
+funzione $H$ su un insieme $E$, a partire da una qualunque matrice di
+transizione $Q$ irriducibile e simmetrica su $E$ si costruisce la
+matrice di transizione $(p_{ij}^\varepsilon)_{ij}$ della (5.22) e si
+simula la catena di Markov associata. Il Teorema~5.21 garantisce che,
+se $\varepsilon$ è piccolo, per $n$ grande la catena si trova con
+grande probabilità in uno stato $i$ in cui $H$ prende un valore molto
+piccolo, molto vicino al minimo.
+
+La procedura è effettivamente molto utile in alcuni problemi di
+ottimizzazione in cui l'insieme $E$ è così grande che la strategia
+ovvia, calcolare $H$ su tutti gli $i \in E$ per vedere dove è più
+piccola, è inutilizzabile anche con i calcolatori più veloci.
+
+Si può anzi pensare di costruire una catena in cui a ogni transizione
+si considera un valore di $\varepsilon$ sempre più piccolo: si sceglie
+una successione $\{\varepsilon(n)\}_n$ decrescente a 0 e si considera
+la catena di Markov \emph{non omogenea} associata alla funzione di
+transizione $p_{ij}(n) = p_{ij}^{\varepsilon(n)}$. Si può dimostrare
+che, se $\varepsilon(n)$ tende a zero abbastanza lentamente, la catena
+così ottenuta converge a una distribuzione concentrata sui punti di
+minimo assoluto di $H$.
+
+Questa procedura, in cui si fa variare $\varepsilon$, si chiama
+\emph{simulated annealing}, ed è una delle tecniche più potenti per
+certi problemi di ottimizzazione. In inglese \emph{annealing} indica una
+procedura della metallurgia con cui si ottengono materiali con doti
+particolari di resistenza sottoponendoli a un raffreddamento
+lentissimo (in italiano \emph{ricottura}): nella tecnica di
+simulazione il parametro $\varepsilon$ corrisponde alla temperatura.
+
+% =====================================================================
+\section{Stati numerabili}
+% =====================================================================
+
+Nei due paragrafi precedenti si è studiato il comportamento asintotico
+di una catena di Markov con un insieme $E$ di stati finito. Si vede ora
+cosa succede se questa ipotesi cade e gli stati
+possono\pag{170} essere un'infinità numerabile.
+
+Per ogni $j \in E$ si pone, come nel \S5.3,
+$\tau_j(\omega) = \inf\{n > 0;\ X_n(\omega) = j\}$; lo stato $j$ si
+dice transitorio se e solo se
+\[
+  \rho_{jj} = \P^j\{\tau_j < +\infty\} < 1,
+\]
+e ricorrente se $\rho_{jj} = 1$. Siano $i, j \in E$ con $i \to j$.
+Allora
+\[
+  \P^i\{\tau_j = n\} = \P^i\{X_1 \ne j, \dots, X_{n-1} \ne j, X_n = j\}
+  = \sum_{h_1 \ne j, \dots, h_{n-1} \ne j} p_{i h_1} p_{h_1 h_2} \cdots p_{h_{n-1} j}.
+\]
+La probabilità $q_{n,m}$ che, partendo da $i$, la catena visiti $j$
+per la prima volta al tempo $n$ e per la seconda al tempo $n + m$ è
+\begin{align*}
+  q_{n,m} &= \P^i\{X_1 \ne j, \dots, X_{n-1} \ne j, X_n = j,
+    X_{n+1} \ne j, \dots, X_{n+m-1} \ne j, X_{n+m} = j\} \\
+  &= \sum_{\substack{h_1 \ne j, \dots, h_{n-1} \ne j \\ h_{n+1} \ne j, \dots, h_{n+m-1} \ne j}}
+    p_{i h_1} \cdots p_{h_{n-1} j}\, p_{j h_{n+1}} \cdots p_{h_{n+m-1} j}
+   = \P^i\{\tau_j = n\}\,\P^j\{\tau_j = m\}.
+\end{align*}
+Si pone ora
+\begin{equation}
+  N_j(\omega) = \card\{n > 0;\ X_n(\omega) = j\} = \sum_{n=1}^{\infty} \ind_{\{X_n(\omega) = j\}}: \tag{5.23}
+\end{equation}
+$N_j$ è il numero (eventualmente infinito) di visite della catena in
+$j$. Se $i$ comunica con $j$,
+\[
+  \P^i\{N_j \ge 2\} = \sum_{n,m} q_{n,m}
+  = \sum_{n \ge 1} \P^i\{\tau_j = n\} \sum_{m \ge 1} \P^j\{\tau_j = m\}
+  = \rho_{ij}\, \rho_{jj}.
+\]
+Ripetendo lo stesso argomento si vede che, più in generale,
+\begin{equation}
+  \P^i\{N_j \ge m\} = \rho_{ij}\, \rho_{jj}^{m-1}, \qquad m \ge 1. \tag{5.24}
+\end{equation}
+Da questa relazione si ricava per sottrazione la legge di $N_j$. Se $j$
+è ricorrente, $\rho_{jj} = 1$ e quindi $\P^i\{N_j \ge m\} = \rho_{ij}$
+per ogni $m \ge 1$: dunque $\P^i\{N_j = 0\} = 1 - \rho_{ij}$ e
+$\P^i\{N_j = m\} = 0$ per ogni $m = 1, 2, \dots$; ciò è possibile
+solo\pag{171} se $\P^i\{N_j = +\infty\} = \rho_{ij} > 0$. Se invece $j$
+è transitorio, $\rho_{jj} < 1$ e la legge di $N_j$ è
+\begin{equation}
+  \begin{aligned}
+    \P^i\{N_j = 0\} &= 1 - \rho_{ij} \\
+    \P^i\{N_j = m\} &= \rho_{ij}\, \rho_{jj}^{m-1} (1 - \rho_{jj}), \qquad m \ge 1.
+  \end{aligned} \tag{5.25}
+\end{equation}
+
+Dalla (5.25) seguono due conseguenze importanti. Intanto
+$\P^i\{N_j < +\infty\} = \sum_{m=0}^{\infty} \P^i\{N_j = m\} = 1$ e
+quindi $\P^i\{N_j = +\infty\} = 0$: $N_j$ non prende il valore
+$+\infty$, cioè \emph{ogni stato transitorio viene visitato al più un
+numero finito di volte}, qualunque sia lo stato iniziale. La catena
+prima o poi lascia lo stato $j$ per non tornarvi più, e questo spiega
+il nome ``transitorio''. Inoltre dalla (5.25)
+\[
+  \E^i[N_j] = \sum_{k=0}^{\infty} k\, \P^i\{N_j = k\}
+  = \rho_{ij} \sum_{k=1}^{\infty} k\, \rho_{jj}^{k-1} (1 - \rho_{jj})
+  = \frac{\rho_{ij}}{1 - \rho_{jj}} < +\infty
+\]
+(l'ultima somma è la speranza matematica di una legge geometrica, a
+valori in $\{1, 2, \dots\}$, di parametro $1 - \rho_{jj}$).
+
+\begin{correzione}[p.~171]
+Nella formula per $\E^i[N_j]$ il libro scrive $\rho_{ii}^{k-1}$: per la
+(5.25) è $\rho_{jj}^{k-1}$, come conferma il risultato
+$\frac{\rho_{ij}}{1 - \rho_{jj}}$.
+\end{correzione}
+
+Per $K > 0$ sia $N_j^K = \sum_{n=1}^{K} \ind_{\{X_n = j\}}$ il numero
+di visite della catena in $j$ fino al tempo $K$ (compreso). Si ha
+$N_j^K \le N_j$ e
+\[
+  \sum_{n=1}^{K} p_{ij}^{(n)} = \sum_{n=1}^{K} \P^i\{X_n = j\}
+  = \sum_{n=1}^{K} \E^i[\ind_{\{X_n = j\}}]
+  = \E^i\Bigl[\sum_{n=1}^{K} \ind_{\{X_n = j\}}\Bigr]
+  = \E^i[N_j^K] \le \E^i[N_j] < +\infty.
+\]
+Quindi per ogni $i \in E$ e ogni stato transitorio $j$ la serie a
+termini positivi $\sum_{n=1}^{\infty} p_{ij}^{(n)}$ è convergente, e
+ne segue la relazione importante
+
+\begin{formula}[Stati transitori]
+Se $j$ è transitorio, per ogni $i \in E$
+\begin{equation}
+  \lim_{n \to \infty} p_{ij}^{(n)} = 0. \tag{5.26}
+\end{equation}
+\end{formula}
+
+Ne segue anche che, se la serie $\sum_{n=1}^{\infty} p_{jj}^{(n)}$
+diverge, $j$ è ricorrente: è un criterio di ricorrenza talvolta utile.
+
+In particolare, se l'insieme $T$ degli stati transitori è finito e
+$N_T$ è il numero di visite della catena in $T$, si ha
+$N_T = \sum_{j \in T} N_j$, e $N_T$ prende solo valori finiti: la
+catena prima o poi esce da $T$ per non tornarvi più. Infine
+\begin{equation}
+  \lim_{n \to \infty} \P^i\{X_n \in T\} = \lim_{n \to \infty} \sum_{j \in T} p_{ij}^{(n)} = 0. \tag{5.27}
+\end{equation}
+
+Ne\pag{172} segue che \emph{una catena di Markov finita ha almeno uno
+stato ricorrente}: se tutti gli stati fossero transitori, si avrebbe
+$T = E$ e
+\[
+  \sum_{j \in T} p_{ij}^{(n)} = \sum_{j \in E} p_{ij}^{(n)} = 1,
+\]
+in contraddizione con la (5.27). Anzi, ricordando che $i \to j$ se e
+solo se $p_{ij}^{(n)} > 0$ per qualche $n$, lo stesso ragionamento
+(applicato alla classe chiusa degli stati raggiungibili da $i$) mostra
+che in una catena di Markov finita ogni stato $i$ comunica con almeno
+uno stato $j$ ricorrente (eventualmente $j = i$).
+
+\begin{proposizione}{5.23}
+\begin{enumerate}[label=\alph*)]
+  \item Se esiste uno stato $i$ tale che $j \to i$ ma $i \not\to j$,
+        allora $j$ è transitorio.
+  \item Se $i \to j$ e $i$ è ricorrente, anche $j$ è ricorrente e
+        $\rho_{ij} = \rho_{ji} = 1$.
+\end{enumerate}
+\end{proposizione}
+
+\begin{proof}
+Si dimostra solo il punto a). Sia $j$ tale che $j \to i$ ma
+$i \not\to j$, e sia $m$ il più piccolo intero tale che
+$p_{ji}^{(m)} > 0$. Esistono quindi stati $h_1, \dots, h_{m-1}$ tali
+che $p_{j h_1} p_{h_1 h_2} \cdots p_{h_{m-1} i} > 0$. Si può inoltre
+supporre che $h_1, \dots, h_{m-1}$ siano tutti diversi da $j$: se fosse
+$h_k = j$, sarebbe $p_{j h_{k+1}} \cdots p_{h_{m-1} i} > 0$ e quindi
+$p_{ji}^{(m-k)} > 0$, contro la minimalità di $m$. L'evento
+$A = \{X_1 = h_1, \dots, X_{m-1} = h_{m-1}, X_m = i\}$ ha quindi
+$\P^j(A) > 0$. Si mostra che $\P^j(\{\tau_j < \infty\} \cap A) = 0$:
+ne segue $\{\tau_j < +\infty\} \subset A\cmp$ a meno di un evento di
+probabilità nulla, e quindi
+$\rho_{jj} = \P^j\{\tau_j < \infty\} \le 1 - \P^j(A) < 1$.
+
+Che $\P^j(\{\tau_j < \infty\} \cap A)$ sia 0 è intuitivo: se $A$ si
+verifica, la catena passa per $i$ e quindi non può più tornare in $j$,
+perché $i \not\to j$. I calcoli che seguono rendono rigoroso questo
+argomento. Si ha
+\[
+  \P^j(\{\tau_j < \infty\} \cap A) = \sum_{k=1}^{\infty} \P^j(\{\tau_j = k\} \cap A),
+\]
+e tutti i termini sono nulli. Se $k < m$, $\{\tau_j = k\} \cap A = \emptyset$,
+perché se $A$ si verifica la catena non è in $j$ prima del tempo $m$
+(e al tempo $m$ è in $i \ne j$). Se $k \ge m$, poiché
+$\{\tau_j = k\} \subset \{X_k = j\}$, per la proprietà di Markov e
+poiché $p_{ij}^{(n)} = 0$ per ogni $n$,
+\begin{align*}
+  \P^j(\{\tau_j = k\} \cap A)
+  &= \P^j\{\tau_j = k \cond A\}\,\P^j(A)
+   = \P^j\{\tau_j = k \cond X_1 = h_1, \dots, X_m = i\}\,\P^j(A) \\
+  &\le \P^j\{X_k = j \cond X_1 = h_1, \dots, X_m = i\}\,\P^j(A)
+   = p_{ij}^{(k-m)}\, \P^j(A) = 0. \qedhere
+\end{align*}
+\end{proof}
+
+\begin{corollario}{5.24}
+Se\pag{173} $E$ è finito, $j \in E$ è transitorio se e solo se esiste
+uno stato $i$ tale che $j \to i$ ma $i \not\to j$.
+\end{corollario}
+
+\begin{proof}
+Per la Proposizione~5.23, se esiste uno stato $i$ con $j \to i$ e
+$i \not\to j$, allora $j$ è transitorio (che $E$ sia finito o no).
+Viceversa, sia $E$ finito e $j$ transitorio: per quanto visto sopra
+esiste almeno uno stato ricorrente $i$ con cui $j$ comunica, e
+certamente $i \not\to j$, perché altrimenti, per la
+Proposizione~5.23~b), anche $j$ sarebbe ricorrente.
+\end{proof}
+
+Si può ora dimostrare il risultato seguente, già usato nel \S5.4.
+
+\begin{proposizione}{5.25}
+Sia $C$ una classe chiusa e sia $D$ l'insieme degli stati transitori
+che non stanno in $C$. Se la catena ha un numero finito di stati, il
+sistema di equazioni lineari
+\begin{equation}
+  x_i = \sum_{h \in C} p_{ih} + \sum_{j \in D} p_{ij} x_j, \qquad i \in D, \tag{5.28}
+\end{equation}
+ha come unica soluzione $x_i = \lambda_i$, dove $\lambda_i$ è la
+probabilità di assorbimento in $C$ partendo da $i$.
+\end{proposizione}
+
+\begin{proof}
+Si è già visto nel \S5.4 che i valori $\lambda_i$ sono soluzione della
+(5.28). Viceversa, sia $\{x_i,\ i \in D\}$ una soluzione della (5.28),
+e sia $\tau$ il primo istante in cui la catena entra in $C$, così che
+$\lambda_i = \P^i\{\tau < +\infty\}$. Sostituendo nel secondo membro
+della (5.28) il valore di $x_j$ dato dalla (5.28) stessa si ottiene
+\begin{equation}
+  x_i = \sum_{h \in C} p_{ih} + \sum_{h \in D} \sum_{j \in C} p_{ih} p_{hj}
+      + \sum_{h \in D} \sum_{j \in D} p_{ih} p_{hj} x_j. \tag{5.29}
+\end{equation}
+La somma dei primi due termini vale $\P^i\{\tau \le 2\}$. Quanto al
+terzo: se $j \in D$, $p_{hj} = 0$ a meno che $h \in D$ (da $C$, e da
+ogni altra classe chiusa, non si arriva in $D$); quindi, se
+$i, j \in D$,
+\[
+  p_{ij}^{(2)} = \sum_{h \in E} p_{ih} p_{hj} = \sum_{h \in D} p_{ih} p_{hj}.
+\]
+Il terzo termine della (5.29) vale dunque
+$\sum_{j \in D} p_{ij}^{(2)} x_j$, e la (5.29) diventa
+\[
+  x_i = \P^i\{\tau \le 2\} + \sum_{j \in D} p_{ij}^{(2)} x_j.
+\]
+Ripetendo\pag{174} lo stesso ragionamento si ricava facilmente che per
+ogni $n$
+\begin{equation}
+  x_i = \P^i\{\tau \le n\} + \sum_{j \in D} p_{ij}^{(n)} x_j. \tag{5.30}
+\end{equation}
+Poiché ogni $j \in D$ è transitorio, $\lim_{n \to \infty} p_{ij}^{(n)} = 0$,
+e passando al limite (la somma è finita)
+\[
+  x_i = \lim_{n \to \infty} \P^i\{\tau \le n\} = \P^i\{\tau < +\infty\} = \lambda_i. \qedhere
+\]
+\end{proof}
+
+\begin{correzione}[dimostrazione della Proposizione 5.25, p.~173]
+Il libro scrive l'ultima formula di p.~173 come
+$x_j = \P^i\{\tau \le 2\} + \sum_{j \in D} p_{ij}^{(2)} x_j$: a sinistra
+c'è $x_i$.
+\end{correzione}
+
+Una probabilità su $E$ è una famiglia $v = \{v_i\}_{i \in E}$ di numeri
+$v_i \ge 0$ con $\sum_{i \in E} v_i = 1$. Come nel paragrafo
+precedente, una \emph{distribuzione invariante} (o \emph{stazionaria})
+per una catena di Markov su $E$ con funzione di transizione $P$ è una
+probabilità $v$ su $E$ tale che per ogni $i \in E$
+\begin{equation}
+  v_i = \sum_{j \in E} v_j p_{ji}. \tag{5.31}
+\end{equation}
+Esattamente come nel caso di un numero finito di stati, si verifica
+per ricorrenza che
+\begin{equation}
+  v_i = \sum_{j \in E} v_j p_{ji}^{(n)}, \tag{5.32}
+\end{equation}
+e quindi, se $X_0$ ha come legge una distribuzione invariante $v$, anche
+$X_1, X_2, \dots$ hanno distribuzione $v$. Si vedrà nel prossimo
+paragrafo che una catena di Markov con un'infinità numerabile di stati
+può non avere nessuna distribuzione stazionaria.
+
+\begin{proposizione}{5.26}
+Se $i$ è uno stato transitorio e $v$ una distribuzione stazionaria,
+allora $v_i = 0$.
+\end{proposizione}
+
+\begin{proof}
+Si sa che $\lim_{n \to \infty} p_{ji}^{(n)} = 0$. Se gli stati sono in
+numero finito basta passare al limite per $n \to +\infty$ nella (5.32).
+Se gli stati sono un'infinità numerabile, la somma nella (5.32) è una
+serie, e bisogna mostrare che si può scambiare il limite in $n$ con la
+serie: lo garantisce il lemma tecnico seguente (con $a_j = v_j$ e
+$b_j^{(n)} = p_{ji}^{(n)}$, $|b_j^{(n)}| \le 1$).
+\end{proof}
+
+\begin{lemma}{5.27}
+Siano\pag{175} $a_1, a_2, \dots$ numeri positivi tali che la serie di
+termine generale $a_i$ sia sommabile, e siano $b_i^{(n)}$ numeri tali
+che $\lim_{n \to \infty} b_i^{(n)} = 0$ per ogni $i$ e che esista un
+numero $M$ con $|b_i^{(n)}| < M$ per ogni $i, n$. Allora
+\begin{equation}
+  \lim_{n \to \infty} \sum_{i=1}^{\infty} a_i b_i^{(n)} = 0. \tag{5.33}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Fissato $\varepsilon > 0$, esiste un numero $i_0$ tale che
+$\sum_{i=i_0}^{\infty} a_i < \varepsilon$, e poi un numero $n_0$ tale
+che $|b_i^{(n)}| \le \varepsilon$ per ogni $i = 1, \dots, i_0 - 1$ e
+ogni $n > n_0$. Allora per $n > n_0$
+\begin{align*}
+  \Bigl|\sum_{i=1}^{\infty} a_i b_i^{(n)}\Bigr|
+  &\le \sum_{i=1}^{\infty} a_i |b_i^{(n)}|
+   = \sum_{i=1}^{i_0 - 1} a_i |b_i^{(n)}| + \sum_{i=i_0}^{\infty} a_i |b_i^{(n)}| \\
+  &\le \varepsilon \sum_{i=1}^{i_0 - 1} a_i + M \sum_{i=i_0}^{\infty} a_i
+   \le \varepsilon \Bigl\{\sum_{i=1}^{\infty} a_i + M\Bigr\},
+\end{align*}
+e per l'arbitrarietà di $\varepsilon$ si ha la tesi.
+\end{proof}
+
+% =====================================================================
+\section{Stati numerabili: ricorrenza e transitorietà}
+% =====================================================================
+
+Per la Proposizione~5.23, se tutti gli stati di una catena comunicano
+fra loro, sono tutti ricorrenti o tutti transitori: se ci fosse uno
+stato $i$ ricorrente, per la Proposizione~5.23~b) lo sarebbero
+automaticamente tutti gli altri. Una catena irriducibile si dice
+quindi \emph{transitoria} o \emph{ricorrente} secondo che tutti i suoi
+stati siano transitori o ricorrenti.
+
+Una catena irriducibile con un numero finito di stati è certamente
+ricorrente, perché ha almeno uno stato ricorrente. Se invece gli stati
+sono un'infinità numerabile, la catena può essere transitoria o
+ricorrente, e stabilire quale dei due casi si verifica è un problema
+interessante per le applicazioni.
+
+Sia $E = \{0, 1, 2, \dots\}$, l'insieme degli interi non negativi. Se la
+catena è transitoria, per ogni insieme finito $I = \{0, 1, \dots, N\}$
+la catena prima o poi esce da $I$ per non tornarvi più: esiste un
+numero $n(\omega)$ tale che $X_n(\omega) > N$ per ogni $n \ge n(\omega)$.
+Poiché questo succede per ogni $N$,
+\begin{equation}
+  \lim_{n \to \infty} X_n = +\infty \qquad \text{q.c.} \tag{5.34}
+\end{equation}
+Se\pag{176} invece la catena è ricorrente, come visto nel paragrafo
+precedente $X_n$ passa infinite volte per tutti gli stati e la (5.34)
+non vale.
+
+Per stabilire se uno stato è ricorrente o transitorio può essere utile
+il criterio seguente, che non si dimostra.
+
+\begin{lemma}{5.28}
+Vale la formula
+\[
+  \rho_{ij} = p_{ij} + \sum_{h \ne j} p_{ih} \rho_{hj}.
+\]
+In particolare $i$ è ricorrente se e solo se $\rho_{hi} = 1$ per ogni
+stato $h$ tale che $p_{ih} > 0$ (cioè tale che partendo da $i$ vi si
+possa arrivare in un passo solo).
+\end{lemma}
+
+\begin{approfondimento}[da dove viene il Lemma 5.28]
+È la stessa idea della (5.5): partendo da $i$, o al primo passo si va
+direttamente in $j$ (probabilità $p_{ij}$), o si va in un altro stato
+$h$ e da lì si deve raggiungere $j$ (probabilità $\rho_{hj}$). Per
+$j = i$ la formula è $\rho_{ii} = p_{ii} \cdot 1 + \sum_{h \ne i} p_{ih} \rho_{hi}$:
+poiché $\sum_h p_{ih} = 1$, è una media pesata, con pesi $p_{ih}$, dei
+numeri 1 (per $h = i$) e $\rho_{hi}$ (per $h \ne i$), e vale 1 se e
+solo se $\rho_{hi} = 1$ per tutti gli $h$ con $p_{ih} > 0$.
+\end{approfondimento}
+
+\begin{esempio}{5.29}[ricorrenza di una catena di nascita e morte]
+Si considera una catena di nascita e morte su $\{0, 1, 2, \dots\}$,
+irriducibile (basta che $q_n > 0$ per ogni $n \ge 1$ e $p_n > 0$ per
+ogni $n \ge 0$), e si cerca sotto quali ipotesi è ricorrente. Poiché la
+catena è irriducibile, basta studiare la ricorrenza dello stato 0;
+poiché in un passo da 0 si può andare solo in 1 (o restare in 0), per il
+Lemma~5.28 questo equivale a stabilire quando $\rho_{10} = 1$.
+
+Chiaramente $\P^1\{\tau_0 < +\infty\} \ge \P^1\{\tau_0 < \tau_m\}$ per
+ogni $m \in E$. Ma un attimo di riflessione mostra che quest'ultima
+probabilità è la probabilità di essere assorbiti in 0 partendo da 1
+per la catena di nascita e morte finita su $\{0, \dots, m\}$ ottenuta
+rendendo assorbenti gli stati 0 e $m$. Questa probabilità è stata
+calcolata nell'Esempio~5.9 e vale
+\[
+  \frac{\sum_{i=1}^{m-1} \gamma_i}{\sum_{i=0}^{m-1} \gamma_i},
+  \qquad \text{dove } \gamma_i = \frac{q_1 \cdots q_i}{p_1 \cdots p_i}.
+\]
+Quindi
+\[
+  \P^1\{\tau_0 < +\infty\} \ge \lim_{m \to \infty} \P^1\{\tau_0 < \tau_m\}
+  = \lim_{m \to \infty} \frac{\sum_{i=1}^{m-1} \gamma_i}{\sum_{i=0}^{m-1} \gamma_i}
+  = \lim_{m \to \infty}\Bigl(1 - \frac{1}{\sum_{i=0}^{m-1} \gamma_i}\Bigr).
+\]
+Se la serie $\sum_{i=0}^{\infty} \gamma_i$ diverge, si ha quindi
+$\P^1\{\tau_0 < +\infty\} = 1$ e la catena è ricorrente.
+
+Viceversa, poiché la catena si muove al più di un passo alla volta,
+partendo da 1 servono almeno $m - 1$ passi per arrivare in $m$:
+$\P^1\{\tau_m \ge m - 1\} = 1$. Quindi
+$\{\tau_0 < m - 1\} \subset \{\tau_0 < \tau_m\}$ e, se
+\[
+  \sum_{i=1}^{\infty} \gamma_i = a < +\infty,
+\]
+allora
+\[
+  \P^1\{\tau_0 < +\infty\} = \lim_{m \to \infty} \P^1\{\tau_0 < m - 1\}
+  \le \lim_{m \to \infty} \P^1\{\tau_0 < \tau_m\} = 1 - \frac{1}{1 + a} < 1
+\]
+e\pag{177} la catena è transitoria.
+\end{esempio}
+
+\begin{correzione}[Esempio 5.29, p.~176]
+Nell'ultima formula il libro scrive
+$\lim_m \P^1\{\tau_0 < m - 1\} \ge \lim_m \P^1\{\tau_0 < \tau_m\} = 1 - a < 1$.
+La disuguaglianza va nell'altro verso ($\{\tau_0 < m - 1\}$ è contenuto
+in $\{\tau_0 < \tau_m\}$, ed è il verso che serve per concludere che la
+probabilità è $< 1$), e il limite è $1 - \frac{1}{1 + a}$: il
+denominatore $\sum_{i=0}^{m-1} \gamma_i$ tende a $\gamma_0 + a = 1 + a$.
+Nella scansione del libro c'è una correzione a mano in $1 - \frac1a$,
+anch'essa inesatta.
+\end{correzione}
+
+\begin{formula}[Ricorrenza di una catena di nascita e morte irriducibile]
+La catena è ricorrente o transitoria secondo che la serie
+$\sum_{i=1}^{\infty} \gamma_i$, $\gamma_i = \frac{q_1 \cdots q_i}{p_1 \cdots p_i}$,
+sia divergente o convergente.
+\end{formula}
+
+Ricorrenza e transitorietà dipendono quindi solo dai quozienti
+$\frac{q_i}{p_i}$. Se per esempio $p_i \equiv p$ e $q_i \equiv q$ per
+ogni $i = 1, 2, \dots$, allora $\frac{q_i}{p_i} \equiv \frac{q}{p}$ e
+$\gamma_i = (\frac{q}{p})^i$: la serie diverge se e solo se
+$\frac{q}{p} \ge 1$. Se invece fosse
+\[
+  p_i = \frac{i + 2}{2i + 2}, \qquad q_i = \frac{i}{2i + 2},
+\]
+allora
+\[
+  \gamma_i = \frac{q_1 \cdots q_i}{p_1 \cdots p_i}
+  = \frac{1 \cdot 2 \cdots i}{3 \cdot 4 \cdots (i + 2)}
+  = \frac{2}{(i + 1)(i + 2)},
+\]
+che è il termine generale di una serie convergente: la catena è
+transitoria.
+
+Intuitivamente, più i valori $p_i$ sono grandi e più la catena tende ad
+allontanarsi da 0, e quindi a essere transitoria; al contrario, più
+sono grandi i valori $q_i$ e più la catena tende a tornare verso 0, e
+quindi a essere ricorrente. La condizione sulla serie
+$\sum_{i=1}^{\infty} \gamma_i$ stabilisce quale dei due effetti
+prevale.
+
+Se per una catena irriducibile esiste una distribuzione invariante $v$,
+la catena è ricorrente: per la Proposizione~5.26, se fosse
+transitoria sarebbe $v_i = 0$ per ogni $i$, in contraddizione con
+$\sum_i v_i = 1$.
+
+\begin{esempio}{5.30}[distribuzione invariante di una catena di nascita e morte]
+Si cerca sotto quali ipotesi una catena di nascita e morte ha una
+distribuzione invariante. Il sistema (5.31) diventa
+\begin{align*}
+  v_0 &= v_0 r_0 + v_1 q_1 \\
+  v_j &= v_{j-1} p_{j-1} + v_j r_j + v_{j+1} q_{j+1}, \qquad j = 1, 2, \dots
+\end{align*}
+Poiché $p_j + r_j + q_j = 1$ (e $r_0 = 1 - p_0$), si può riscrivere
+\begin{equation}
+  \begin{aligned}
+    v_1 q_1 - p_0 v_0 &= 0 \\
+    v_{j+1} q_{j+1} - p_j v_j &= v_j q_j - v_{j-1} p_{j-1}, \qquad j = 1, 2, \dots
+  \end{aligned} \tag{5.35}
+\end{equation}
+La quantità $v_{j+1} q_{j+1} - v_j p_j$ è uguale a 0 per $j = 0$ (è
+la prima delle (5.35)) e\pag{178} quindi, per ricorrenza, per ogni
+$j = 0, 1, \dots$, per la seconda delle (5.35). Dunque
+\[
+  v_{j+1} = v_j \frac{p_j}{q_{j+1}},
+\]
+e, posto $\alpha = v_0$, per ricorrenza
+\begin{equation}
+  v_1 = \alpha \frac{p_0}{q_1}, \quad
+  v_2 = v_1 \frac{p_1}{q_2} = \alpha \frac{p_0 p_1}{q_1 q_2}, \quad \dots, \quad
+  v_j = \alpha \frac{p_0 \cdots p_{j-1}}{q_1 \cdots q_j}. \tag{5.36}
+\end{equation}
+\end{esempio}
+
+\begin{esempio}{5.30}[continuazione]
+Siano $\tilde\gamma_0 = 1$ e
+\[
+  \tilde\gamma_j = \frac{p_0 \cdots p_{j-1}}{q_1 \cdots q_j}, \qquad j > 0.
+\]
+Poiché la somma delle $v_i$ deve valere 1, dev'essere
+\begin{equation}
+  \alpha \sum_{i=0}^{\infty} \tilde\gamma_i = 1, \tag{5.37}
+\end{equation}
+e quindi, se la serie è convergente,
+\[
+  \alpha = \frac{1}{\sum_{i=0}^{\infty} \tilde\gamma_i}.
+\]
+Questa relazione, con le (5.36), dà la distribuzione invariante
+\[
+  v_i = \frac{\tilde\gamma_i}{\sum_{h=0}^{\infty} \tilde\gamma_h}.
+\]
+Se invece la serie $\sum_{i=0}^{\infty} \tilde\gamma_i$ diverge, non
+esiste nessuna distribuzione invariante, perché nessun valore di
+$\alpha$ soddisfa la (5.37).
+\end{esempio}
+
+\begin{esempio}{5.30}[continuazione]
+Se, per esempio, $p_i = q_i = \frac12$ per $i = 1, 2, \dots$, si sa
+già che la catena è ricorrente; ma $\tilde\gamma_i \equiv 2p_0$, che è
+il termine generale di una serie divergente, e non esiste nessuna
+distribuzione invariante.
+
+Siano invece $p_i \equiv p$ e $q_i \equiv q$ con $\frac{p}{q} < 1$ per
+$i = 1, 2, \dots$ (cioè tutti i numeri $p_i$ sono uguali, tranne al più
+$p_0$, che può avere un valore diverso, purché $> 0$). Allora
+\[
+  \tilde\gamma_i = \frac{p_0}{q}\Bigl(\frac{p}{q}\Bigr)^{i-1},
+\]
+che\pag{179} è il termine generale di una serie convergente: esiste
+quindi una distribuzione stazionaria, che si può calcolare
+esplicitamente. Poiché
+\[
+  \sum_{i=0}^{+\infty} \tilde\gamma_i
+  = 1 + \sum_{i=1}^{\infty} \frac{p_0}{q}\Bigl(\frac{p}{q}\Bigr)^{i-1}
+  = 1 + \frac{p_0}{q} \cdot \frac{1}{1 - \frac{p}{q}}
+  = \frac{q - p + p_0}{q - p},
+\]
+si ha
+\begin{equation}
+  v_0 = \frac{q - p}{q - p + p_0}, \qquad
+  v_i = \frac{p_0}{q}\Bigl(\frac{p}{q}\Bigr)^{i-1} \frac{q - p}{q - p + p_0}, \quad i \ge 1. \tag{5.38}
+\end{equation}
+\end{esempio}
+
+Questo calcolo garantisce che la distribuzione stazionaria di una
+catena di nascita e morte irriducibile, se esiste, è unica. Si vedrà
+che è un fatto generale per le catene irriducibili.
+
+Per ogni $j \in E$ si pone $m_j = \E^j[\tau_j]$: $m_j$ è il \emph{tempo
+medio di ritorno} in $j$ partendo da $j$. Può succedere che
+$m_j = +\infty$, sia perché $\tau_j$ prende il valore $+\infty$ con
+probabilità positiva, sia perché $\tau_j$ è finita ma non ha speranza
+matematica finita. Inoltre $N_n(j)$ indica il numero di visite della
+catena in $j$ fino all'istante $n$ (è la $N_j^n$ del paragrafo
+precedente). I
+tempi medi $m_j$ sono quantità importanti, come mostrano i due
+enunciati seguenti, che non si dimostrano.
+
+\begin{proposizione}{5.31}
+Si supponga la catena irriducibile. Se $\E^j[\tau_j] < +\infty$ per
+almeno uno stato $j \in E$, allora $\E^i[\tau_i] < \infty$ per ogni
+$i \in E$.
+\end{proposizione}
+
+\begin{teorema}{5.32}
+Per una catena irriducibile
+\begin{equation}
+  \lim_{n \to \infty} \frac{N_n(j)}{n} = \frac{1}{m_j} \qquad \text{q.c.} \tag{5.39}
+\end{equation}
+Inoltre, se $m_j < +\infty$ e si pone $v_j = \frac{1}{m_j}$, allora
+$v = (v_0, v_1, \dots)$ è l'unica distribuzione stazionaria della
+catena. Viceversa, se $m_j = +\infty$ per qualche stato $j \in E$, non
+esiste nessuna distribuzione stazionaria.
+\end{teorema}
+
+Se la catena è transitoria, $\P^j\{\tau_j = +\infty\} > 0$ e quindi
+$\E^j[\tau_j] = +\infty$: nel Teorema~5.32 si ritrova il fatto che una
+catena irriducibile transitoria non ha distribuzioni invarianti.
+
+\begin{definizione}{}[stati ricorrenti positivi e nulli]
+Uno stato $j$ si dice \emph{ricorrente positivo} se
+\[
+  \lim_{n \to \infty} \frac{N_n(j)}{n} = v_j > 0 \qquad \text{q.c.},
+\]
+e\pag{180} \emph{ricorrente nullo} se
+\[
+  \lim_{n \to \infty} \frac{N_n(j)}{n} = 0 \qquad \text{q.c.}
+\]
+\end{definizione}
+
+Per la Proposizione~5.31 e il Teorema~5.32, in una catena irriducibile
+e ricorrente gli stati sono tutti ricorrenti nulli o tutti ricorrenti
+positivi. Nel primo caso, sebbene la catena sia ricorrente, non c'è
+nessuna distribuzione stazionaria; nel secondo ce n'è una e una sola.
+Il caso ricorrente nullo è quello in cui il tempo di ritorno $\tau_j$
+non prende il valore $+\infty$, ma ciononostante $\E^j[\tau_j] = +\infty$.
+
+\begin{esempio}{5.33}[classificazione di una catena di nascita e morte]
+Si considera una catena di nascita e morte con $p_i \equiv p$,
+$q_i \equiv q$ per ogni $i > 0$. Ora se ne può classificare il
+comportamento:
+\begin{enumerate}[label=\alph*)]
+  \item se $\frac{p}{q} > 1$ la catena è transitoria;
+  \item se $\frac{p}{q} = 1$ è ricorrente nulla;
+  \item se $\frac{p}{q} < 1$ è ricorrente positiva.
+\end{enumerate}
+Più in generale, una catena di nascita e morte è ricorrente positiva se
+la serie della (5.37) è convergente; altrimenti è ricorrente nulla
+oppure transitoria.
+\end{esempio}
+
+Il Teorema~5.32, con la (5.39), permette di stimare la distribuzione
+stazionaria nei casi in cui non si può calcolare analiticamente: basta
+\emph{simulare} la catena, calcolare numericamente i numeri $N_n(j)$ e
+stimare con essi la distribuzione invariante (se esiste) tramite la
+(5.39), per $n$ abbastanza grande. L'osservazione è importante anche se
+l'insieme degli stati è finito, quando il calcolo esatto della
+distribuzione invariante è difficile.
+
+Si vede ora un analogo del teorema di Markov nel caso di stati
+numerabili. Si supponga al solito la catena irriducibile e si consideri
+l'insieme $R_j = \{n \ge 1;\ p_{jj}^{(n)} > 0\}$ degli istanti
+$n \ge 1$ in cui la probabilità di tornare in $j$ in $n$ passi è
+strettamente positiva. Sia $d_j$ il massimo comun divisore dei numeri
+di $R_j$.
+
+Se, per esempio, in una catena di nascita e morte $r_j = 0$ per ogni
+$j \in E$, l'insieme $R_j$ è formato, qualunque sia $j$, solo da numeri
+pari. Se infatti $j$ è dispari, poiché la catena si sposta di un passo
+a ogni istante, si trova necessariamente in uno stato pari nei tempi
+dispari e in uno stato dispari nei tempi pari: quindi
+$p_{jj}^{(n)} = 0$ se $n$ è dispari (e lo stesso se $j$ è pari). In
+questo caso $d_j$ non può essere 1, e vale 2 per ogni $j$. Se invece
+$r_j = p_{jj} > 0$, $R_j$ contiene il numero $n = 1$ e quindi $d_j = 1$.
+
+Si può dimostrare che in una catena irriducibile il numero $d_j$ non
+dipende\pag{181} da $j$, ed è quindi uguale per tutti gli stati. Una
+catena con $d_j = 1$ per ogni stato $j$ si dice \emph{aperiodica}.
+
+\begin{teorema}{5.34}
+Se una catena ricorrente positiva è irriducibile e aperiodica,
+\[
+  \lim_{n \to \infty} p_{ij}^{(n)} = \pi_j,
+\]
+dove $\pi = (\pi_0, \pi_1, \dots)$ è la distribuzione invariante (che è
+certo unica perché la catena è irriducibile).
+\end{teorema}
+
+% =====================================================================
+\section{Esempi: file d'attesa}
+% =====================================================================
+
+Le catene di Markov si applicano, per esempio, quando si vuole studiare
+se un servizio è adeguato alla richiesta. Si consideri un centralino
+con un certo numero di linee: quando arriva una richiesta di
+comunicazione, il centralino fornisce la linea se ce n'è almeno una
+disponibile, altrimenti mette la richiesta in attesa. Nel progettare il
+centralino occorre dimensionarlo in modo che il numero di richieste in
+attesa non sia troppo grande. Situazioni simili, chiamate \emph{file
+d'attesa} o \emph{code}, si presentano in molti casi, per esempio nei
+nodi di una rete informatica o di telecomunicazioni, o nella gestione
+dei sistemi multiutente. Per queste situazioni si possono costruire
+modelli con catene di Markov (ce ne sono anche altri).
+
+Si chiamano \emph{clienti} le richieste di servizio (le richieste di
+comunicazione nel caso del centralino) e \emph{sportello} l'ente che
+fornisce il servizio (il centralino). Si suppone che a ogni unità di
+tempo alla fila d'attesa si aggiunga un numero (casuale) $W$ di nuovi
+clienti, e che a ogni unità di tempo lo sportello sia in grado di
+servire un numero $Z$ (anch'esso aleatorio) di clienti.
+
+È abbastanza ragionevole supporre che $Z$ e $W$ siano v.a.\
+indipendenti, entrambe a valori interi $\ge 0$. Siano $p_Z$ (la
+\emph{legge d'uscita}) e $p_W$ (la \emph{legge d'ingresso}) le loro
+densità discrete. Se a un dato istante ci sono $k$ clienti in attesa,
+all'istante successivo ce ne saranno $k + W - Z$, se
+$k + W - Z \ge 0$, e 0 se invece $k + W - Z < 0$. Sia $g$ la densità
+della v.a.\ $Y = W - Z$; $g$ si calcola con i metodi del capitolo 2:
+\[
+  g(k) = \P\{Y = k\} = \P\{W - Z = k\}
+  = \P\Bigl(\bigcup_m \{W = m, Z = m - k\}\Bigr)
+  = \sum_m p_W(m)\, p_Z(m - k).
+\]
+Se\pag{182} a un dato istante la coda contiene $i$ clienti,
+all'istante successivo ne contiene $i + k$ con probabilità $g(k)$, se
+$i + k > 0$, mentre resta vuota con probabilità
+$\P\{i + Y \le 0\} = \sum_{k \le -i} g(k)$. Si considera quindi una
+catena di Markov su $E = \{0, 1, \dots\}$ con matrice di transizione
+\[
+  p_{ij} =
+  \begin{cases}
+    g(j - i) & \text{se } j > 0 \\
+    \sum_{k \le -i} g(k) & \text{se } j = 0.
+  \end{cases}
+\]
+Un caso particolare si ha se le leggi d'uscita e d'ingresso sono di
+Bernoulli, di parametri $\alpha$ e $\beta$ rispettivamente. In questo
+caso è facile vedere che
+\[
+  g(k) =
+  \begin{cases}
+    \beta(1 - \alpha) & \text{se } k = 1 \\
+    (1 - \alpha)(1 - \beta) + \alpha\beta & \text{se } k = 0 \\
+    \alpha(1 - \beta) & \text{se } k = -1.
+  \end{cases}
+\]
+La catena di Markov associata ha dunque matrice di transizione
+\[
+  p_{ij} =
+  \begin{cases}
+    \beta(1 - \alpha) & \text{se } j = i + 1 \\
+    (1 - \alpha)(1 - \beta) + \alpha\beta & \text{se } j = i \\
+    \alpha(1 - \beta) & \text{se } j = i - 1
+  \end{cases}
+  \qquad \text{se } i \ge 1, \qquad
+  p_{0j} =
+  \begin{cases}
+    \beta(1 - \alpha) & \text{se } j = 1 \\
+    1 - \beta(1 - \alpha) & \text{se } j = 0.
+  \end{cases}
+\]
+È una catena di nascita e morte con
+\[
+  p_i = \beta(1 - \alpha) =: p, \qquad q_i = \alpha(1 - \beta) =: q
+\]
+per $i \ge 1$. Per l'Esempio~5.33 la catena è transitoria, ricorrente
+nulla o ricorrente positiva secondo che $\frac{p}{q}$ sia $> 1$, $= 1$
+o $< 1$. Poiché $\beta(1 - \alpha) > \alpha(1 - \beta)$ equivale a
+$\beta > \alpha$, la catena è
+\[
+  \begin{array}{ll}
+    \text{transitoria} & \text{se } \beta > \alpha, \\
+    \text{ricorrente nulla} & \text{se } \beta = \alpha, \\
+    \text{ricorrente positiva} & \text{se } \beta < \alpha.
+  \end{array}
+\]
+Ricordando che $\alpha = \E[Z]$ e $\beta = \E[W]$, la catena è
+transitoria, ricorrente nulla o ricorrente positiva secondo che sia
+$\E[W] > \E[Z]$, $\E[W] = \E[Z]$ oppure $\E[W] < \E[Z]$. Si può
+dimostrare che questo resta vero anche se $Z$ e $W$ hanno leggi più
+generali di quelle di Bernoulli considerate.
+
+Il fatto ha conseguenze applicative importanti. Quando si progetta un
+servizio, un centralino per esempio, è importante che la catena che ne
+descrive la fila d'attesa non sia transitoria: vorrebbe dire che il
+numero di clienti in attesa diverge.
+
+\begin{esempio}{5.35}[due centralini con buffer diversi]
+Le\pag{183} file d'attesa di due centralini hanno la stessa legge
+d'uscita, di Bernoulli $B(1, \alpha)$, ma differiscono per il numero di
+chiamate che ciascuno può tenere in attesa (la dimensione del
+\emph{buffer}). Siano $m$ e $k$ le dimensioni dei buffer dei due
+centralini: quando arriva una nuova chiamata il centralino la mette in
+attesa, a meno che non ci siano già $m$ (o $k$) chiamate in attesa; in
+questo caso la chiamata viene respinta.
+
+Come si possono confrontare le prestazioni dei due centralini, se la
+legge d'entrata è di Bernoulli $B(1, \beta)$?
+
+L'evoluzione del numero di chiamate in attesa si descrive con una
+catena di Markov \emph{finita}, con $m + 1$ e $k + 1$ stati
+rispettivamente. Come nel caso precedente si può costruire
+un'appropriata catena di nascita e morte su $\{0, 1, \dots, m\}$ con
+probabilità di transizione
+\[
+  p_i = \beta(1 - \alpha) =: p, \quad i = 0, \dots, m - 1, \qquad
+  q_i = \alpha(1 - \beta) =: q, \quad i = 1, \dots, m
+\]
+(per una catena di nascita e morte $p_i$ e $q_i$ indicano le
+probabilità di transizione $p_{i,i+1}$ e $p_{i,i-1}$). È un modello
+ragionevole per la fila d'attesa del primo centralino, e la stessa
+catena, con $k$ al posto di $m$, serve per il secondo.
+\end{esempio}
+
+\begin{esempio}{5.35}[continuazione]
+Un modo di valutare le prestazioni del primo centralino è calcolare la
+proporzione di tempo in cui è saturo, cioè, con le notazioni del
+Teorema~5.32, la quantità $\frac1n N_n(m)$. Se $\pi$ è la densità
+stazionaria della catena, per il Teorema~5.32 questa quantità si può
+stimare per $n$ grande con il valore $\pi_m$ della densità stazionaria
+in $m$.
+
+Ripetendo gli argomenti dell'Esempio~5.30 si ricava facilmente che la
+distribuzione invariante è
+\[
+  \pi_i = \frac{\tilde\gamma_i}{\sum_{j=0}^{m} \tilde\gamma_j},
+  \qquad \text{dove } \tilde\gamma_0 = 1 \text{ e }
+  \tilde\gamma_i = \frac{p_0 \cdots p_{i-1}}{q_1 \cdots q_i}, \quad i = 1, \dots, m.
+\]
+Qui, posto per semplicità $\gamma = \frac{\beta(1 - \alpha)}{\alpha(1 - \beta)}$,
+\[
+  \tilde\gamma_i = \Bigl(\frac{\beta(1 - \alpha)}{\alpha(1 - \beta)}\Bigr)^i = \gamma^i,
+  \qquad
+  \sum_{j=0}^{m} \tilde\gamma_j = \frac{1 - \gamma^{m+1}}{1 - \gamma},
+\]
+per\pag{184} cui
+\[
+  \pi_m = \gamma^m \frac{1 - \gamma}{1 - \gamma^{m+1}} = \frac{\gamma^m - \gamma^{m+1}}{1 - \gamma^{m+1}}.
+\]
+Per quanto osservato sopra, per $n$ grande $\pi_m$ approssima la
+proporzione di tempo in cui il primo centralino è saturo; sostituendo
+$k$ a $m$ si ha la stessa stima per il secondo centralino. Per esempio,
+con $\alpha = 0{,}75$ e due centralini con buffer 4 e 8, per due
+diversi valori di $\beta$ si ha
+\[
+  \begin{array}{l@{\qquad}cc}
+    & 4 & 8 \\
+    \beta = 0{,}5 & 0{,}00826 & 0{,}00010 \\
+    \beta = \frac23 & 0{,}0758 & 0{,}0134
+  \end{array}
+\]
+Queste cifre suggeriscono che nel secondo caso, in cui il traffico è più
+intenso, il centralino con il buffer più piccolo possa essere
+inadeguato (sarebbe saturo il $7{,}58\%$ del tempo).
+\end{esempio}
+
+\begin{correzione}[Esempio 5.35, pp.~183--184]
+Il libro definisce la catena ``su $\{1, 2, \dots, m\}$'': gli stati sono
+$0, 1, \dots, m$ (sono $m + 1$, come detto subito prima). Nella tabella
+il secondo valore di $\beta$ è scritto $0{,}66$, ma i valori
+corrispondono a $\beta = \frac23$ (con $\beta = 0{,}66$ si avrebbe
+$0{,}0698$ e $0{,}0111$); per $\beta = 0{,}5$ e buffer 8 il libro dà
+$0{,}00016$, mentre $\pi_8 = 0{,}000102$ ($\gamma = \frac13$). Con
+$\beta = \frac23$ e buffer 8 il valore arrotondato è $0{,}0134$ (il
+libro: $0{,}0133$). Valori ricalcolati per la dispensa.
+\end{correzione}
+
+% =====================================================================
+\sezionesn{Esercizi}
+% =====================================================================
+
+\begin{esercizio}{5.1}
+Un giocatore possiede $1000\$$ e fa alla roulette una serie di puntate,
+in ciascuna delle quali gioca $1\$$ e ha probabilità $\frac{18}{37}$ di
+vincere (e quindi $\frac{19}{37}$ di perdere). Ha deciso che si fermerà
+non appena avrà guadagnato $1\$$ (e quindi ne avrà 1001) oppure avrà
+perso tutto.
+\begin{enumerate}[label=\alph*)]
+  \item Qual è la probabilità che il giocatore vinca?
+  \item Sia $Y$ il capitale del giocatore alla fine della partita.
+        Quanto vale $\E[Y]$?
+\end{enumerate}
+\end{esercizio}
+
+\begin{esercizio}{5.2}
+Tre giocatori seduti attorno a un tavolo giocano nel modo seguente:
+uno di essi comincia lanciando tre volte una moneta.
+\begin{itemize}
+  \item Se ottiene tre teste vince la partita.
+  \item Se ottiene due teste e una croce mantiene il gioco.
+  \item Se ottiene due croci e una testa passa il gioco al giocatore
+        alla sua destra.
+  \item Se ottiene tre croci passa il gioco al giocatore alla sua
+        sinistra.
+\end{itemize}
+Il giocatore a cui passa il gioco continua con le stesse regole. Il
+gioco termina non appena uno dei giocatori realizza tre teste. Qual è
+la probabilità che vinca il giocatore che inizia il gioco?
+\end{esercizio}
+
+\begin{esercizio}{5.3}
+Due giocatori $A$ e $B$ giocano nel modo seguente. Un'urna contiene
+inizialmente 2 palline rosse ($R$) e 2 palline nere ($N$). Si
+effettuano delle estrazioni successive con le regole seguenti. Se la
+pallina estratta è $N$, viene messa da parte. Se la pallina
+estratta\pag{185} è $R$, viene rimessa nell'urna insieme a una nuova
+pallina $N$. $A$ vince non appena nell'urna ci sono 4 palline $N$, $B$
+vince non appena nell'urna non ci sono più palline $N$.
+\begin{enumerate}[label=\alph*)]
+  \item Mostrare che il gioco si può modellizzare con una catena di
+        Markov, di cui si determinerà la matrice di transizione.
+  \item Qual è la probabilità che dopo 3 estrazioni ci siano almeno due
+        palline $N$ nell'urna?
+  \item Qual è la probabilità che vinca $A$? Quale dei due giocatori ha
+        più probabilità di vincere?
+  \item Quanto dura in media la partita?
+\end{enumerate}
+\end{esercizio}
+
+\begin{esercizio}{5.4}
+Mostrare che, se una moneta viene lanciata successivamente più volte,
+prima o poi si ottengono $n$ teste consecutive con probabilità 1,
+qualunque sia $n$.
+\end{esercizio}
+
+\begin{esercizio}{5.5}
+Si considera la catena di Markov su $E = \{1, 2, 3, 4, 5\}$ associata
+alla matrice di transizione
+\[
+  \begin{pmatrix}
+    0 & \frac12 & \frac12 & 0 & 0 \\[0.3em]
+    0 & \frac14 & \frac14 & \frac12 & 0 \\[0.3em]
+    0 & 0 & \frac14 & \frac14 & \frac12 \\[0.3em]
+    0 & 0 & 0 & \frac14 & \frac34 \\[0.3em]
+    0 & 0 & 0 & \frac12 & \frac12
+  \end{pmatrix}.
+\]
+\begin{enumerate}[label=\alph*)]
+  \item Determinare gli stati transitori e quelli ricorrenti.
+  \item Determinare tutte le distribuzioni invarianti.
+  \item Qual è la probabilità, partendo da 1, di passare prima o poi in
+        $\{4, 5\}$?
+\end{enumerate}
+\end{esercizio}
+
+\begin{esercizio}{5.6}
+Sia $P$ la matrice di transizione
+\[
+  \begin{pmatrix}
+    p & 1 - p \\
+    1 - q & q
+  \end{pmatrix}.
+\]
+Al variare di $p, q$ fra 0 e 1, $P$ è la generica matrice di
+transizione di una catena di Markov su un insieme $E$ di due elementi.
+\begin{enumerate}[label=\alph*)]
+  \item Mostrare che $P$ è irriducibile se e solo se $p$ e $q$ sono
+        entrambi $< 1$, e che è anche regolare se in più almeno uno fra
+        $p$ e $q$ è $> 0$.
+  \item Calcolare le probabilità invarianti di $P$. Per quali valori di
+        $p$ e $q$ la probabilità invariante è reversibile?
+\end{enumerate}
+\end{esercizio}
+
+\begin{esercizio}{5.7}
+Si considera la catena dell'Esempio~5.20.
+\begin{enumerate}[label=\alph*)]
+  \item Mostrare che la matrice $P^2$ non è irriducibile.
+  \item Mostrare\pag{186} che la matrice $Q$ ottenuta da $P^2$
+        prendendone solo le righe e le colonne dispari è una matrice di
+        transizione regolare su $\{1, 3, 5\}$, e calcolarne la
+        distribuzione stazionaria. Se $\{X_n\}_n$ è la catena associata
+        a $P$, quanto vale $\P\{X_n = 1 \cond X_0 = 1\}$ per $n$ grande
+        e dispari? E per $n$ grande e pari?
+  \item Partendo da 1, qual è la probabilità di raggiungere 6 prima di
+        5?
+\end{enumerate}
+\end{esercizio}
+
+\begin{esercizio}{5.8}
+(Passeggiata a caso sul toro discreto) Si considera la catena di Markov che ha come stati i vertici di un
+poligono regolare, con la regola seguente: a ogni transizione il
+processo si sposta sul vertice adiacente in senso orario con
+probabilità $\alpha_1$, su quello adiacente in senso antiorario con
+probabilità $\alpha_{-1}$, e resta nel vertice in cui si trova con
+probabilità $\alpha_0$ ($\alpha_1 + \alpha_0 + \alpha_{-1} = 1$).
+\begin{enumerate}[label=\alph*)]
+  \item Mostrare che, se i tre numeri $\alpha_1, \alpha_0, \alpha_{-1}$
+        sono $> 0$, la catena è regolare. Mostrare che, se $\alpha_0 = 0$
+        e $\alpha_1, \alpha_{-1}$ sono $> 0$, la catena è regolare se e
+        solo se il poligono ha un numero dispari di vertici.
+  \item Calcolare la distribuzione invariante $\pi$ della catena
+        nell'ipotesi che i tre numeri $\alpha_0, \alpha_1, \alpha_{-1}$
+        siano $> 0$. Per quali valori di $\alpha_1, \alpha_0, \alpha_{-1}$
+        $\pi$ è reversibile?
+\end{enumerate}
+\end{esercizio}
+
+\begin{esercizio}{5.9}
+Si considera la catena di Markov su $\{0, 1, \dots, N\}$ associata alla
+matrice di transizione
+\[
+  p_{ij} = \binom{N}{j}\Bigl(\frac{i}{N}\Bigr)^j \Bigl(1 - \frac{i}{N}\Bigr)^{N-j}
+\]
+(cioè la legge di $X_{n+1}$ sapendo che $X_n = i$ è binomiale
+$B(N, \frac{i}{N})$).
+\begin{enumerate}[label=\alph*)]
+  \item Classificare gli stati di questa catena. Mostrare che 0 e $N$
+        sono assorbenti.
+  \item Qual è la media di $X_1$ partendo da $i$? E quella di $X_2$?
+  \item Qual è la probabilità di essere assorbiti in 0 partendo da $i$,
+        $i = 1, \dots, N - 1$?
+\end{enumerate}
+\end{esercizio}
+
+\begin{esercizio}{5.10}
+Due coccinelle si trovano inizialmente sui vertici opposti di un
+ottagono con i lati lunghi 1\,cm. A ogni istante ciascuna di esse si
+sposta, a caso e indipendentemente dall'altra, su uno dei due vertici
+adiacenti a quello in cui si trova. Sia $D_n$ la distanza in cm che le
+separa all'istante $n$.
+\begin{enumerate}[label=\alph*)]
+  \item Qual è la legge di $D_1$?
+  \item Mostrare che $\{D_n\}_n$ è una catena di Markov con stati
+        $\{0, 2, 4\}$ e determinarne la matrice di transizione.
+  \item Qual è la probabilità che le due coccinelle si trovino nello
+        stesso vertice per $n$ grande?
+  \item Calcolare il tempo medio necessario perché le due coccinelle si
+        trovino sullo stesso vertice.
+\end{enumerate}
+\end{esercizio}
+
+\begin{esercizio}{5.11}
+(Modello di Ehrenfest) $m$ palline sono ripartite in due urne. A ogni unità di tempo una delle
+$m$ palline viene scelta a caso e spostata dall'urna in cui si trova
+all'altra.
+\begin{enumerate}[label=\alph*)]
+  \item Sia\pag{187} $X_n$ il numero di palline nella prima urna al
+        tempo $n$. Mostrare che $\{X_n\}_n$ si può descrivere con una
+        catena di nascita e morte (con un numero finito di stati), di
+        cui si determinerà la matrice di transizione.
+  \item Mostrare che la distribuzione
+        \[
+          \pi_k = \binom{m}{k} 2^{-m}, \qquad k = 0, \dots, m,
+        \]
+        è stazionaria.
+  \item Sono soddisfatte le condizioni del teorema di Markov?
+\end{enumerate}
+\end{esercizio}
+
+\begin{correzione}[Esercizio 5.11, p.~186]
+Il libro scrive ``una delle $n$ palline'': le palline sono $m$.
+\end{correzione}
+
+\begin{esercizio}{5.12}
+La Figura~5.3 rappresenta il diagramma di flusso di un programma di
+calcolatore. A ogni unità di tempo il controllo del programma passa
+dallo stato $i$ a uno stato a cui $i$ è collegato con una freccia, con
+la probabilità indicata.
+\begin{center}
+\input{figure/cap5-diagramma-flusso}\par
+{\footnotesize\color{grigio}Figura 5.3}
+\end{center}
+\begin{enumerate}[label=\alph*)]
+  \item L'evoluzione del programma si può descrivere con una catena di
+        Markov? Scriverne la matrice di transizione.
+  \item Qual è il tempo medio di esecuzione del programma partendo da 1?
+        È un tempo maggiore o minore che partendo da 3?
+  \item L'esecuzione risulterebbe accelerata se invece fosse
+        $p_{31} = \frac14$ e $p_{34} = \frac34$?
+\end{enumerate}
+\end{esercizio}
+
+\begin{esercizio}{5.13}
+Si considera una catena di nascita e morte con probabilità di
+transizione
+\[
+  p_i = \frac{i}{2i + k}, \qquad q_i = \frac{i + k}{2i + k},
+\]
+dove $k > 0$ è un parametro intero. Per quali valori di $k$ la catena è
+ricorrente positiva? Per quali valori di $k$ è ricorrente nulla?
+\end{esercizio}
+
+\begin{esercizio}{5.14}
+(Passeggiata a caso semplice) Un\pag{188} mobile si muove a caso sugli interi relativi (cioè
+$E = \{\dots, -1, 0, 1, \dots\}$). A ogni istante si sposta dallo stato
+$i$ a $i + 1$ con probabilità $p$ e a $i - 1$ con probabilità $1 - p$,
+$0 \le p \le 1$.
+\begin{center}
+\input{figure/cap5-passeggiata}\par
+{\footnotesize\color{grigio}Figura 5.4}
+\end{center}
+Scopo dell'esercizio è studiare, al variare di $p$, le proprietà di
+ricorrenza e transitorietà della catena che descrive questa situazione.
+L'intuizione, insieme ad argomenti di simmetria, dovrebbe però già
+permettere di prevedere alcuni dei fatti che verranno provati in
+seguito.
+\begin{enumerate}[label=\alph*)]
+  \item Mostrare che il moto del mobile si può descrivere con una catena
+        di Markov, di cui si determinerà la matrice di transizione. Si
+        tratta di una catena irriducibile?
+  \item Sia $\{Z_n\}_n$ una successione di v.a.\ indipendenti con
+        $\P\{Z_n = 1\} = p$, $\P\{Z_n = -1\} = 1 - p$, e sia
+        $X_n = Z_1 + \dots + Z_n$. Quanto vale la probabilità
+        condizionale $\P\{X_n = j \cond X_{n-1} = i\}$? Dedurne che
+        $\{X_n\}_n$ è una catena di Markov associata alla matrice di
+        transizione ottenuta in a), con 0 come stato iniziale.
+  \item (La soluzione di questo punto non è indispensabile per i
+        successivi.) Cosa si può dire del limite
+        $\lim_{n \to \infty} \frac1n X_n$? Quanto vale il limite
+        $\lim_{n \to \infty} X_n$ se $p \ne \frac12$? Mostrare che, se
+        $p \ne \frac12$, la catena è transitoria.
+  \item Con le notazioni di b), mostrare che, se
+        $Y_i = \frac12(Z_i + 1)$, allora $Y_i \sim B(1, p)$, e quindi
+        $\frac12(X_n + n) \sim B(n, p)$. Quanto vale
+        $p_{00}^{(n)} = \P\{X_n = 0\}$ se $n$ è dispari? E se $n$ è
+        pari?
+  \item Usando la formula di Stirling
+        \[
+          n! \sim \sqrt{2\pi n}\Bigl(\frac{n}{e}\Bigr)^n,
+        \]
+        mostrare che
+        \[
+          p_{00}^{(2n)} \sim \bigl[4p(1 - p)\bigr]^n \frac{1}{\sqrt{\pi n}}.
+        \]
+        Per quali valori di $p$ la serie $\sum_{n=0}^{\infty} p_{00}^{(2n)}$
+        è convergente? Per quali valori di $p$ la catena è ricorrente?
+        Per quali è transitoria?
+  \item Mostrare che, se una distribuzione stazionaria esistesse,
+        dovrebbe essere uniforme. La catena può essere ricorrente
+        positiva?
+\end{enumerate}
+\end{esercizio}
+
+% =====================================================================
+\sezionesn{Soluzioni}
+% =====================================================================
+
+\begin{soluzione}{5.1}{dispensa}
+È la rovina del giocatore (Esempi~5.3 e 5.9) con $a = 1000$, $b = 1$,
+$p = \frac{18}{37}$, $q = \frac{19}{37}$, quindi
+$\alpha = \frac{q}{p} = \frac{19}{18}$.
+\begin{enumerate}[label=\alph*)]
+  \item La probabilità che il giocatore perda è
+        \[
+          \lambda_a = \alpha^a \frac{1 - \alpha^b}{1 - \alpha^{a+b}}
+          = \frac{\alpha^{1001} - \alpha^{1000}}{\alpha^{1001} - 1}
+          = \frac{1 - \alpha^{-1}}{1 - \alpha^{-1001}}.
+        \]
+        Poiché $\alpha^{-1001} = (\frac{18}{19})^{1001} \approx 3 \cdot 10^{-24}$
+        è trascurabile, $\lambda_a \approx 1 - \frac{18}{19} = \frac{1}{19} = 0{,}053$:
+        il giocatore vince con probabilità $\frac{18}{19} = 0{,}947$.
+  \item Il gioco finisce con probabilità 1 (gli stati
+        $1, \dots, 1000$ sono transitori), e $Y$ vale 1001 se il
+        giocatore vince e 0 se perde. Quindi
+        \[
+          \E[Y] = 1001 \cdot \frac{18}{19} \approx 948{,}3.
+        \]
+        Il giocatore vince quasi sempre $1\$$, ma in media il gioco gli
+        fa perdere circa $52\$$: le rare sconfitte costano 1000.
+\end{enumerate}
+\end{soluzione}
+
+\begin{soluzione}{5.2}{dispensa}
+In ogni turno chi ha il gioco vince con probabilità $\frac18$ (tre
+teste), lo mantiene con probabilità $\frac38$, lo passa a destra con
+probabilità $\frac38$ (due croci e una testa) e a sinistra con
+probabilità $\frac18$ (tre croci). Si prende come stato il giocatore che
+ha il gioco, più tre stati assorbenti ``ha vinto il giocatore\ldots''.
+Siano $x$, $y$, $z$ le probabilità che vinca il giocatore che ha
+iniziato (chiamato $G$) quando il gioco è rispettivamente in mano a
+$G$, al giocatore alla destra di $G$ e a quello alla sua sinistra. Con
+tre giocatori, la destra del giocatore di destra è la sinistra di $G$,
+e viceversa. Il sistema (5.5) è
+\begin{align*}
+  x &= \tfrac18 + \tfrac38 x + \tfrac38 y + \tfrac18 z \\
+  y &= \tfrac38 y + \tfrac38 z + \tfrac18 x \\
+  z &= \tfrac38 z + \tfrac38 x + \tfrac18 y.
+\end{align*}
+Dalle ultime due, moltiplicando per 8, $5y = 3z + x$ e $5z = 3x + y$.
+Sostituendo $y = 5z - 3x$ nella prima si ha $22z = 16x$, quindi
+$z = \frac{8}{11} x$ e $y = \frac{7}{11} x$. Dalla prima equazione
+(moltiplicata per 8), $5x = 1 + 3y + z = 1 + \frac{29}{11} x$, cioè
+$\frac{26}{11} x = 1$:
+\[
+  x = \frac{11}{26} \approx 0{,}423.
+\]
+Il giocatore che inizia vince con probabilità $\frac{11}{26}$. Ruotando
+i ruoli, quello alla sua destra vince con probabilità $z = \frac{8}{26}$
+(per lui il gioco parte dal giocatore alla sua sinistra, cioè da $G$)
+e quello alla sua sinistra con probabilità $y = \frac{7}{26}$ (per lui
+il gioco parte dal giocatore alla sua destra).
+\end{soluzione}
+
+\begin{soluzione}{5.3}{dispensa}
+\begin{enumerate}[label=\alph*)]
+  \item Le palline rosse restano sempre 2; sia $X_n$ il numero di
+        palline nere dopo $n$ estrazioni, con $X_0 = 2$. Se ci sono $k$
+        palline nere ($0 < k < 4$), la pallina estratta è nera con
+        probabilità $\frac{k}{k+2}$ (e allora $X_{n+1} = k - 1$) e rossa
+        con probabilità $\frac{2}{k+2}$ (e allora $X_{n+1} = k + 1$),
+        qualunque sia la storia precedente: è una catena di nascita e
+        morte su $\{0, 1, 2, 3, 4\}$ con 0 ($B$ vince) e 4 ($A$ vince)
+        assorbenti e matrice di transizione
+        \[
+          \begin{pmatrix}
+            1 & 0 & 0 & 0 & 0 \\[0.2em]
+            \frac13 & 0 & \frac23 & 0 & 0 \\[0.2em]
+            0 & \frac12 & 0 & \frac12 & 0 \\[0.2em]
+            0 & 0 & \frac35 & 0 & \frac25 \\[0.2em]
+            0 & 0 & 0 & 0 & 1
+          \end{pmatrix}.
+        \]
+  \item Da 2 si va in 1 o in 3 con probabilità $\frac12$. Dopo due
+        estrazioni: in 0 con probabilità $\frac12 \cdot \frac13 = \frac16$,
+        in 4 con probabilità $\frac12 \cdot \frac25 = \frac15$, in 2 con
+        probabilità $\frac12 \cdot \frac23 + \frac12 \cdot \frac35 = \frac{19}{30}$.
+        Alla terza estrazione da 2 si va in 1 o in 3 con probabilità
+        $\frac{19}{60}$ ciascuno, mentre 0 e 4 sono assorbenti; dopo un
+        numero dispari di estrazioni la catena non può essere in 2. Le
+        palline nere sono almeno due negli stati 3 e 4 (se la partita è
+        già finita con la vittoria di $A$, nell'urna restano 4 palline
+        nere):
+        \[
+          \P\{X_3 \ge 2\} = \frac{19}{60} + \frac15 = \frac{31}{60} \approx 0{,}517.
+        \]
+  \item Con le notazioni dell'Esempio~5.9 ($m = 4$),
+        $\frac{q_1}{p_1} = \frac12$, $\frac{q_2}{p_2} = 1$,
+        $\frac{q_3}{p_3} = \frac32$, quindi $\gamma_1 = \frac12$,
+        $\gamma_2 = \frac12$, $\gamma_3 = \frac34$, e la probabilità che
+        vinca $B$ (assorbimento in 0 partendo da 2) è
+        \[
+          \lambda_2 = \frac{\gamma_2 + \gamma_3}{1 + \gamma_1 + \gamma_2 + \gamma_3}
+          = \frac{5/4}{11/4} = \frac{5}{11}.
+        \]
+        $A$ vince con probabilità $\frac{6}{11}$: è favorito $A$.
+  \item Per la (5.14), con $\tau_i$ la durata media partendo da $i$:
+        \[
+          \tau_1 = 1 + \tfrac23 \tau_2, \qquad
+          \tau_2 = 1 + \tfrac12 \tau_1 + \tfrac12 \tau_3, \qquad
+          \tau_3 = 1 + \tfrac35 \tau_2.
+        \]
+        Sostituendo la prima e la terza nella seconda,
+        $\tau_2 = 2 + \frac{19}{30} \tau_2$, quindi
+        $\tau_2 = \frac{60}{11} \approx 5{,}45$ estrazioni.
+\end{enumerate}
+\end{soluzione}
+
+\begin{soluzione}{5.4}{libro}
+Sia\pag{272} per semplicità $n = 3$. Nel corso dei lanci si può essere
+in uno degli stati $C$, $CT$, $CTT$, $TTT$, secondo che l'ultimo lancio
+abbia dato croce, che l'ultimo abbia dato testa e il precedente croce,
+eccetera (prima del primo lancio si è nello stato $C$: non c'è nessuna
+testa da contare). Si considera la C.M.\ su questi 4 stati determinata
+dai lanci successivi, con $TTT$ reso assorbente, come
+nell'Esempio~5.12. La matrice di transizione è
+\[
+  \begin{array}{c@{\quad}cccc}
+        & C & CT & CTT & TTT \\
+    C   & \frac12 & \frac12 & 0 & 0 \\[0.3em]
+    CT  & \frac12 & 0 & \frac12 & 0 \\[0.3em]
+    CTT & \frac12 & 0 & 0 & \frac12 \\[0.3em]
+    TTT & 0 & 0 & 0 & 1
+  \end{array}
+\]
+Ogni stato comunica con $TTT$, che non comunica con nessun altro: per il
+Corollario~5.24 $C$, $CT$, $CTT$ sono transitori e $TTT$ è l'unico stato
+ricorrente. Quindi (\S5.4, la probabilità di assorbimento nella classe
+degli stati ricorrenti è 1) con probabilità 1 la catena arriva in $TTT$.
+Per $n$ generico il ragionamento è lo stesso, con una catena simile ma
+con $n + 1$ stati. L'argomento si applica naturalmente a tutte le
+sequenze di lunghezza $n$ finita, non solo a $TT \dots T$.
+\end{soluzione}
+
+\begin{soluzione}{5.5}{dispensa}
+\begin{enumerate}[label=\alph*)]
+  \item Dagli stati 1, 2, 3 si può passare a stati di indice maggiore
+        ma non tornare indietro ($p_{ij} = 0$ per $j < i$), e
+        $3 \to 5$, $2 \to 4$, $1 \to 2$: per il Corollario~5.24 gli
+        stati 1, 2, 3 sono transitori. $\{4, 5\}$ è una classe chiusa
+        irriducibile ($4 \to 5$, $5 \to 4$, e da 4 e 5 non si esce): 4 e
+        5 sono ricorrenti.
+  \item Per la Proposizione~5.26 una distribuzione invariante ha
+        $v_1 = v_2 = v_3 = 0$. Le equazioni $v = vP$ per le colonne 4 e
+        5 danno allora $v_4 = \frac14 v_4 + \frac12 v_5$, cioè
+        $v_5 = \frac32 v_4$, e con $v_4 + v_5 = 1$:
+        \[
+          v = \Bigl(0, 0, 0, \frac25, \frac35\Bigr),
+        \]
+        l'unica distribuzione invariante (si verifica che soddisfa
+        anche le equazioni delle colonne 1, 2, 3, che valgono
+        $0 = 0$).
+  \item La probabilità è 1: $\{4, 5\}$ è la classe degli stati
+        ricorrenti, e con probabilità 1 la catena esce dall'insieme
+        degli stati transitori (\S5.4). Con il sistema (5.5):
+        $\lambda_3 = \frac34 + \frac14 \lambda_3$ dà $\lambda_3 = 1$,
+        poi $\lambda_2 = \frac12 + \frac14 \lambda_2 + \frac14 \lambda_3$
+        dà $\lambda_2 = 1$ e $\lambda_1 = \frac12 \lambda_2 + \frac12 \lambda_3 = 1$.
+\end{enumerate}
+\end{soluzione}
+
+\begin{soluzione}{5.6}{dispensa}
+\begin{enumerate}[label=\alph*)]
+  \item Con due stati, 1 e 2, la catena è irriducibile se e solo se
+        $1 \to 2$ e $2 \to 1$. Se $p = 1$ lo stato 1 è assorbente e
+        $1 \not\to 2$; se $p < 1$, $p_{12} = 1 - p > 0$. Lo stesso per
+        $q$: quindi $P$ è irriducibile se e solo se $p < 1$ e $q < 1$.
+        In questo caso, se per esempio $p > 0$,
+        \[
+          P^2 =
+          \begin{pmatrix}
+            p^2 + (1 - p)(1 - q) & p(1 - p) + (1 - p)q \\
+            (1 - q)p + q(1 - q) & (1 - q)(1 - p) + q^2
+          \end{pmatrix}
+        \]
+        ha tutti gli elementi $> 0$ (in ognuno c'è un addendo $> 0$), e
+        $P$ è regolare (è anche l'Osservazione~5.16). Se invece
+        $p = q = 0$, $P = \bigl(\begin{smallmatrix} 0 & 1 \\ 1 & 0 \end{smallmatrix}\bigr)$:
+        $P^n$ è $P$ per $n$ dispari e l'identità per $n$ pari, e $P$
+        non è regolare.
+  \item Le equazioni $\pi = \pi P$ si riducono a una sola,
+        $\pi_1 (1 - p) = \pi_2 (1 - q)$. Se $(p, q) \ne (1, 1)$ l'unica
+        probabilità invariante è
+        \[
+          \pi = \Bigl(\frac{1 - q}{2 - p - q}, \frac{1 - p}{2 - p - q}\Bigr);
+        \]
+        se $p = q = 1$ ($P$ è l'identità) ogni probabilità è
+        invariante. L'equazione del bilancio dettagliato (5.20) per
+        $i \ne j$ è $\pi_1 p_{12} = \pi_2 p_{21}$, cioè proprio
+        $\pi_1 (1 - p) = \pi_2 (1 - q)$ (per $i = j$ è banale): con
+        due stati la probabilità invariante è \emph{sempre}
+        reversibile, per ogni $p$ e $q$.
+\end{enumerate}
+\end{soluzione}
+
+\begin{soluzione}{5.7}{libro}
+Nel grafo della Figura~5.2 i vertici adiacenti sono: a 1 i vertici 2,
+4; a 2 i vertici 1, 3, 5; a 3 i vertici 2, 6; a 4 i vertici 1, 5; a 5
+i vertici 2, 4, 6; a 6 i vertici 3, 5.
+\begin{enumerate}[label=\alph*)]
+  \item \emph{(Non presente nel libro.)} Come visto nell'Esempio~5.20,
+        in un passo da uno stato dispari si va in uno pari e viceversa:
+        in due passi da uno stato dispari si arriva solo in stati
+        dispari, e da uno pari solo in stati pari. Per $P^2$ gli insiemi
+        $\{1, 3, 5\}$ e $\{2, 4, 6\}$ sono classi chiuse, e $P^2$ non è
+        irriducibile.
+  \item $Q$ è la matrice di transizione della catena $\{X_{2n}\}_n$
+        partendo da uno stato dispari (è una matrice di transizione
+        perché da uno stato dispari in due passi si resta negli stati
+        dispari). \emph{(Calcoli non presenti nel libro.)} Calcolando
+        $q_{ij} = \sum_h p_{ih} p_{hj}$, per esempio
+        $q_{11} = \frac12 \cdot \frac13 + \frac12 \cdot \frac12 = \frac{5}{12}$:
+        \[
+          Q =
+          \begin{array}{c@{\quad}ccc}
+              & 1 & 3 & 5 \\
+            1 & \frac{5}{12} & \frac16 & \frac{5}{12} \\[0.3em]
+            3 & \frac16 & \frac{5}{12} & \frac{5}{12} \\[0.3em]
+            5 & \frac{5}{18} & \frac{5}{18} & \frac49
+          \end{array}
+        \]
+        Tutti gli elementi sono $> 0$: $Q$ è regolare. Risolvendo
+        $\pi = \pi Q$ si trova la distribuzione stazionaria
+        $\pi = (\frac27, \frac27, \frac37)$ (è la distribuzione
+        $v_i = \frac{k_i}{14}$ dell'Esempio~5.18, ristretta agli stati
+        dispari e rinormalizzata: $k_1 = k_3 = 2$, $k_5 = 3$).
+
+        $\P\{X_n = 1 \cond X_0 = 1\}$ vale 0 se $n$ è dispari; per $n$
+        pari, $n = 2k$, vale $q_{11}^{(k)}$ e, per il teorema di Markov
+        applicato a $Q$, per $n$ grande è vicina alla probabilità
+        invariante di $Q$ in 1, cioè a $\frac27$.
+  \item Se si modifica la matrice di transizione $P$ rendendo
+        assorbenti gli stati 5 e 6, la probabilità richiesta è la
+        probabilità di assorbimento in 6 per la nuova catena.
+        \emph{(Calcoli non presenti nel libro.)} Con il sistema (5.5),
+        $C = \{6\}$ e $D = \{1, 2, 3, 4\}$:
+        \[
+          \lambda_1 = \tfrac12 \lambda_2 + \tfrac12 \lambda_4, \quad
+          \lambda_2 = \tfrac13 \lambda_1 + \tfrac13 \lambda_3, \quad
+          \lambda_3 = \tfrac12 \lambda_2 + \tfrac12, \quad
+          \lambda_4 = \tfrac12 \lambda_1
+        \]
+        (da 2 e da 4 si va in 5 con probabilità $\frac13$ e $\frac12$,
+        e lì si è assorbiti senza passare per 6). Dalla quarta e dalla
+        prima $\lambda_1 = \frac23 \lambda_2$; sostituendo nella seconda
+        con la terza, $\lambda_2 = \frac29 \lambda_2 + \frac16 \lambda_2 + \frac16$,
+        cioè $\lambda_2 = \frac{3}{11}$, e
+        \[
+          \lambda_1 = \frac{2}{11} \approx 0{,}18.
+        \]
+\end{enumerate}
+\end{soluzione}
+
+\begin{soluzione}{5.8}{dispensa}
+Siano $0, 1, \dots, N - 1$ i vertici, in senso orario ($N \ge 3$): da
+$i$ si va in $i + 1$ con probabilità $\alpha_1$, in $i - 1$ con
+probabilità $\alpha_{-1}$ (indici modulo $N$) e si resta in $i$ con
+probabilità $\alpha_0$.
+\begin{enumerate}[label=\alph*)]
+  \item Se $\alpha_1 > 0$ (o $\alpha_{-1} > 0$) ogni vertice comunica
+        con tutti gli altri, girando attorno al poligono: la catena è
+        irriducibile. Se anche $\alpha_0 > 0$, $p_{hh} > 0$ e per
+        l'Osservazione~5.16 la catena è regolare.
+
+        Sia ora $\alpha_0 = 0$. In $m$ passi, $k$ in senso orario e
+        $m - k$ in senso antiorario, ci si sposta di $2k - m$ (modulo
+        $N$), e ogni $k = 0, \dots, m$ ha probabilità positiva. Se $N$ è
+        pari, lo spostamento ha la parità di $m$ (anche modulo $N$,
+        perché $N$ è pari): per $m$ pari $p_{01}^{(m)} = 0$, per $m$
+        dispari $p_{00}^{(m)} = 0$, e la catena non è regolare (come
+        nell'Esempio~5.20). Se $N$ è dispari, si prende $m = N - 1$:
+        per $k = 0, \dots, N - 1$ i numeri $2k$ sono tutti diversi
+        modulo $N$ (se $2k \equiv 2k'$, $N$ divide $2(k - k')$ e, essendo
+        dispari, divide $k - k'$), quindi gli spostamenti $2k - m$
+        coprono tutti i resti modulo $N$, e $p_{ij}^{(N-1)} > 0$ per
+        ogni $i, j$: la catena è regolare.
+  \item Ogni colonna di $P$ contiene $\alpha_1$, $\alpha_0$, $\alpha_{-1}$
+        (da $j - 1$, da $j$ e da $j + 1$), quindi ha somma 1: $P$ è
+        bistocastica e la distribuzione uniforme $\pi_i = \frac1N$ è
+        invariante (Esempio~5.17); per il punto a) e il teorema di
+        Markov è l'unica. È reversibile se e solo se
+        $\pi_i p_{i,i+1} = \pi_{i+1} p_{i+1,i}$, cioè se e solo se
+        $\alpha_1 = \alpha_{-1}$ (le altre coppie $i, j$ non adiacenti
+        danno $0 = 0$).
+\end{enumerate}
+\end{soluzione}
+
+\begin{soluzione}{5.9}{libro}
+\begin{enumerate}[label=\alph*)]
+  \item \emph{(Non presente nel libro.)} Da 0 la legge di $X_{n+1}$ è
+        $B(N, 0)$, che vale 0 con probabilità 1: $p_{00} = 1$. Allo
+        stesso modo $p_{NN} = 1$: 0 e $N$ sono assorbenti. Se
+        $0 < i < N$, $p_{ij} > 0$ per ogni $j = 0, \dots, N$; in
+        particolare $i \to 0$, mentre $0 \not\to i$: per il
+        Corollario~5.24 gli stati $1, \dots, N - 1$ sono transitori.
+        Le classi irriducibili sono $\{0\}$ e $\{N\}$.
+  \item Partendo da $i$ la media di $X_1$ è quella di una
+        $B(N, \frac{i}{N})$, cioè $N \cdot \frac{i}{N} = i$: partendo da
+        $i$ la media resta costantemente uguale a $i$.
+        \emph{(Non presente nel libro.)} Per $X_2$, condizionando al
+        valore di $X_1$,
+        \[
+          \E^i[X_2] = \sum_j j\, p_{ij}^{(2)} = \sum_h p_{ih} \sum_j j\, p_{hj}
+          = \sum_h p_{ih}\, h = i,
+        \]
+        e allo stesso modo $\E^i[X_n] = i$ per ogni $n$.
+  \item Risolvere direttamente il sistema (5.5) può essere complicato.
+        Si osservi però che la somma delle due probabilità di essere
+        assorbiti in 0 e in $N$ vale 1, e che partendo da $i$ il valore
+        medio di $X_n$ resta sempre uguale a $i$. \emph{(Calcoli
+        non presenti nel libro.)} Siano $\mu_i$ e $1 - \mu_i$ le probabilità
+        di assorbimento in $N$ e in 0. Poiché gli stati
+        $1, \dots, N - 1$ sono transitori, per la (5.26)
+        $p_{ij}^{(n)} \to 0$ per $0 < j < N$, mentre
+        $p_{iN}^{(n)} = \P^i\{\tau_N \le n\} \to \mu_i$. Quindi
+        \[
+          i = \E^i[X_n] = \sum_{j=1}^{N-1} j\, p_{ij}^{(n)} + N p_{iN}^{(n)}
+          \xrightarrow[n \to \infty]{} N \mu_i,
+        \]
+        cioè $\mu_i = \frac{i}{N}$, e la probabilità di essere
+        assorbiti in 0 partendo da $i$ è
+        \[
+          \lambda_i = 1 - \frac{i}{N}.
+        \]
+        Lo si può anche verificare: $\lambda_j = 1 - \frac{j}{N}$
+        soddisfa la (5.5) con $C = \{0\}$, perché
+        $\sum_{j=0}^{N} p_{ij} (1 - \frac{j}{N}) = 1 - \frac{i}{N}$ (il
+        termine $j = 0$ è $p_{i0}$, quello $j = N$ è nullo), ed è
+        l'unica soluzione per la Proposizione~5.25.
+\end{enumerate}
+\end{soluzione}
+
+\begin{correzione}[Soluzione 5.9 c), p.~272]
+Il libro scrive ``la somma delle due probabilità di essere assorbiti in
+0 e in 1 vale 1'': gli stati assorbenti sono 0 e $N$.
+\end{correzione}
+
+\begin{soluzione}{5.10}{dispensa}
+Si numerano i vertici dell'ottagono da 0 a 7. Sia $Y_n$ la differenza
+(modulo 8) fra le posizioni delle due coccinelle: a ogni istante
+ciascuna si sposta di $\pm 1$, indipendentemente, quindi $Y_n$ cambia
+di $+2$ con probabilità $\frac14$, di $-2$ con probabilità $\frac14$ e
+resta uguale con probabilità $\frac12$, indipendentemente dal passato.
+La distanza è $D_n = \min(Y_n, 8 - Y_n)$, e parte da $D_0 = 4$
+($Y_0 = 4$); $Y_n$ resta pari, quindi $D_n \in \{0, 2, 4\}$.
+\begin{enumerate}[label=\alph*)]
+  \item Da $Y_0 = 4$, $Y_1$ vale 2, 4, 6 con probabilità
+        $\frac14, \frac12, \frac14$; 2 e 6 corrispondono a distanza 2:
+        $\P\{D_1 = 2\} = \P\{D_1 = 4\} = \frac12$.
+  \item Se $D_n = 0$, $Y_n = 0$ e $Y_{n+1} \in \{6, 0, 2\}$: $D_{n+1}$ è
+        0 o 2 con probabilità $\frac12$. Se $D_n = 2$, $Y_n$ è 2 o 6, e
+        in entrambi i casi $D_{n+1}$ vale 0, 2, 4 con probabilità
+        $\frac14, \frac12, \frac14$. Se $D_n = 4$, $D_{n+1}$ vale 2 o 4
+        con probabilità $\frac12$. La legge di $D_{n+1}$ dato il passato
+        dipende quindi solo da $D_n$: $\{D_n\}_n$ è una catena di Markov
+        con matrice di transizione
+        \[
+          \begin{array}{c@{\quad}ccc}
+              & 0 & 2 & 4 \\
+            0 & \frac12 & \frac12 & 0 \\[0.3em]
+            2 & \frac14 & \frac12 & \frac14 \\[0.3em]
+            4 & 0 & \frac12 & \frac12
+          \end{array}
+        \]
+  \item La catena è irriducibile e $p_{00} > 0$: per
+        l'Osservazione~5.16 è regolare. Da $\pi = \pi P$:
+        $\pi_0 = \frac12 \pi_0 + \frac14 \pi_2$, cioè
+        $\pi_0 = \frac12 \pi_2$, e allo stesso modo $\pi_4 = \frac12 \pi_2$;
+        quindi $\pi = (\frac14, \frac12, \frac14)$. Per il teorema di
+        Markov, per $n$ grande le coccinelle sono nello stesso vertice
+        con probabilità vicina a $\frac14$.
+  \item Si rende assorbente lo stato 0 e si applica la (5.14):
+        \[
+          \tau_2 = 1 + \tfrac12 \tau_2 + \tfrac14 \tau_4, \qquad
+          \tau_4 = 1 + \tfrac12 \tau_2 + \tfrac12 \tau_4.
+        \]
+        Dalla seconda $\tau_4 = 2 + \tau_2$; sostituendo nella prima,
+        $\frac14 \tau_2 = \frac32$, cioè $\tau_2 = 6$ e $\tau_4 = 8$:
+        partendo da vertici opposti servono in media 8 istanti.
+\end{enumerate}
+\end{soluzione}
+
+\begin{soluzione}{5.11}{libro}
+\begin{enumerate}[label=\alph*)]
+  \item Se $X_n = k$, al tempo $n + 1$ nella prima urna ci possono
+        essere $k - 1$ palline, se la pallina scelta è una delle $k$ che
+        si trovano nella prima urna, oppure $k + 1$, se è una delle
+        $m - k$ che si trovano nell'altra. Si
+        tratta\pag{273} dunque di una catena di nascita e morte su
+        $\{0, \dots, m\}$ con
+        \[
+          p_k = p_{k,k+1} = \frac{m - k}{m}, \qquad
+          r_k = p_{k,k} = 0, \qquad
+          q_k = p_{k,k-1} = \frac{k}{m}.
+        \]
+  \item È facile verificare l'equazione di stazionarietà per $\pi$, ma è
+        ancora più facile mostrare che $\pi$ è reversibile (e quindi
+        stazionaria). Poiché $p_{ij} = 0$ per $i \ne j$ a meno che
+        $j = i + 1$ oppure $j = i - 1$, basta mostrare che per ogni
+        $k = 0, \dots, m - 1$
+        \[
+          \pi_k p_{k,k+1} = \pi_{k+1} p_{k+1,k},
+        \]
+        che è immediata, perché
+        \begin{align*}
+          \pi_k p_{k,k+1} &= \binom{m}{k} 2^{-m} \frac{m - k}{m}
+            = 2^{-m} \frac{(m - 1)!}{k!\,(m - k - 1)!}, \\
+          \pi_{k+1} p_{k+1,k} &= \binom{m}{k + 1} 2^{-m} \frac{k + 1}{m}
+            = 2^{-m} \frac{(m - 1)!}{k!\,(m - k - 1)!}.
+        \end{align*}
+  \item Se al tempo 0 la catena si trova in uno stato pari, al tempo
+        successivo si troverà in uno stato dispari, poi in uno pari e
+        così via. Quindi, qualunque sia $n$, la matrice di transizione
+        in $n$ passi $P^n$ non può avere tutti i coefficienti positivi:
+        la catena non è regolare, e le condizioni del teorema di Markov
+        non sono soddisfatte (infatti $p_{kk}^{(n)} = 0$ per ogni $n$
+        dispari, e $p_{kk}^{(n)}$ non converge a $\pi_k$).
+\end{enumerate}
+\end{soluzione}
+
+\begin{correzione}[Soluzione 5.11 b), p.~273]
+Il libro scrive $\binom{m}{k} 2^{-m} \frac{m - k}{m} = \frac{(m-1)!}{k!(m-k-1)!}$,
+perdendo il fattore $2^{-m}$ (e lo stesso nella seconda riga): le due
+quantità restano comunque uguali. Inoltre la verifica va fatta per
+$k = 0, \dots, m - 1$ (per $k = m$ non c'è lo stato $m + 1$).
+\end{correzione}
+
+\begin{soluzione}{5.12}{dispensa}
+\begin{enumerate}[label=\alph*)]
+  \item Sì: il passaggio da uno stato al successivo dipende solo dallo
+        stato attuale. Con gli stati $1, 2, 3, 4$ ed ``end'' (i due
+        riquadri ``end'' sono lo stesso stato, assorbente) la matrice
+        di transizione è
+        \[
+          \begin{array}{c@{\quad}ccccc}
+                & 1 & 2 & 3 & 4 & \text{end} \\
+            1   & 0 & \frac12 & \frac12 & 0 & 0 \\[0.3em]
+            2   & \frac12 & 0 & 0 & \frac14 & \frac14 \\[0.3em]
+            3   & \frac34 & 0 & 0 & \frac14 & 0 \\[0.3em]
+            4   & 0 & 0 & \frac12 & 0 & \frac12 \\[0.3em]
+            \text{end} & 0 & 0 & 0 & 0 & 1
+          \end{array}
+        \]
+  \item Gli stati $1, 2, 3, 4$ sono transitori (comunicano con
+        ``end'', che è assorbente). Per la (5.14) i tempi medi di
+        esecuzione $\tau_i$ soddisfano
+        \[
+          \tau_1 = 1 + \tfrac12 \tau_2 + \tfrac12 \tau_3, \quad
+          \tau_2 = 1 + \tfrac12 \tau_1 + \tfrac14 \tau_4, \quad
+          \tau_3 = 1 + \tfrac34 \tau_1 + \tfrac14 \tau_4, \quad
+          \tau_4 = 1 + \tfrac12 \tau_3,
+        \]
+        la cui soluzione è
+        \[
+          \tau_1 = \frac{136}{15} \approx 9{,}07, \quad
+          \tau_2 = \frac{104}{15} \approx 6{,}93, \quad
+          \tau_3 = \frac{46}{5} = 9{,}2, \quad
+          \tau_4 = \frac{28}{5} = 5{,}6
+        \]
+        (si verifica sostituendo). Partendo da 1 il tempo medio è di
+        poco minore che partendo da 3.
+  \item Con $p_{31} = \frac14$ e $p_{34} = \frac34$ cambia solo la
+        terza equazione, $\tau_3 = 1 + \frac14 \tau_1 + \frac34 \tau_4$,
+        e la soluzione diventa
+        \[
+          \tau_1 = \frac{128}{21} \approx 6{,}10, \quad
+          \tau_2 = \frac{104}{21}, \quad
+          \tau_3 = \frac{110}{21} \approx 5{,}24, \quad
+          \tau_4 = \frac{76}{21}:
+        \]
+        l'esecuzione è accelerata (partendo da 1, da circa 9,1 a circa
+        6,1 unità di tempo).
+\end{enumerate}
+\end{soluzione}
+
+\begin{correzione}[Esercizio 5.13, p.~187]
+Con la formula del libro $p_0 = \frac{0}{k} = 0$: lo stato 0 sarebbe
+assorbente, la catena non sarebbe irriducibile e la domanda sarebbe
+banale (0 ricorrente positivo, gli altri stati transitori, per
+qualunque $k$). Nella soluzione si suppone invece, come
+nell'Esempio~5.29, $p_0 > 0$ (con $r_0 = 1 - p_0$): il risultato non
+dipende dal valore di $p_0$.
+\end{correzione}
+
+\begin{soluzione}{5.13}{dispensa}
+Con $p_0 > 0$ la catena è irriducibile ($p_i > 0$ per $i \ge 1$ e
+$q_i > 0$). Per l'Esempio~5.29 si studia la serie dei
+\[
+  \gamma_i = \prod_{j=1}^{i} \frac{q_j}{p_j} = \prod_{j=1}^{i} \frac{j + k}{j}
+  = \binom{i + k}{k} \ge 1:
+\]
+la serie diverge e la catena è ricorrente per ogni $k$. Per l'Esempio~5.33
+è ricorrente positiva se e solo se converge la serie dei
+\[
+  \tilde\gamma_i = \frac{p_0 p_1 \cdots p_{i-1}}{q_1 \cdots q_i}
+  = p_0 \frac{\prod_{j=1}^{i-1} \frac{j}{2j + k}}{\prod_{j=1}^{i} \frac{j + k}{2j + k}}
+  = p_0 \frac{(i - 1)!\,(2i + k)}{(k + 1)(k + 2) \cdots (k + i)}
+  = p_0 \frac{k!\,(2i + k)\,(i - 1)!}{(i + k)!}.
+\]
+Per $k = 1$,
+\[
+  \tilde\gamma_i = p_0 \frac{(i - 1)!\,(2i + 1)}{(i + 1)!}
+  = p_0 \frac{2i + 1}{i(i + 1)} \ge \frac{p_0}{i},
+\]
+e la serie diverge: la catena è ricorrente nulla. Per $k \ge 2$,
+\[
+  \tilde\gamma_i = p_0 \frac{k!\,(2i + k)\,(i - 1)!}{(i + k)!}
+  \le p_0\, k!\, \frac{(2 + k)\, i}{i^{k+1}} = \frac{p_0\, k!\,(2 + k)}{i^k},
+\]
+perché $(i + k)! / (i - 1)! = i(i + 1) \cdots (i + k) \ge i^{k+1}$ e
+$2i + k \le (2 + k) i$: la serie converge e la catena è ricorrente
+positiva. In conclusione: ricorrente nulla per $k = 1$, ricorrente
+positiva per $k \ge 2$, mai transitoria.
+\end{soluzione}
+
+\begin{soluzione}{5.14}{dispensa}
+\begin{enumerate}[label=\alph*)]
+  \item La posizione successiva dipende solo da quella attuale: è una
+        catena di Markov su $\Z$ con $p_{i,i+1} = p$,
+        $p_{i,i-1} = 1 - p$ e $p_{ij} = 0$ altrimenti. È irriducibile
+        se e solo se $0 < p < 1$ (se $p = 1$ o $p = 0$ ci si muove solo
+        in un verso).
+  \item $X_{n-1} = Z_1 + \dots + Z_{n-1}$ è indipendente da $Z_n$, e
+        $X_n = X_{n-1} + Z_n$. Quindi
+        \[
+          \P\{X_n = j \cond X_{n-1} = i\} = \P\{Z_n = j - i \cond X_{n-1} = i\}
+          = \P\{Z_n = j - i\},
+        \]
+        che vale $p$ se $j = i + 1$, $1 - p$ se $j = i - 1$ e 0
+        altrimenti. Allo stesso modo, poiché $Z_n$ è indipendente da
+        $(Z_1, \dots, Z_{n-1})$, e quindi da $(X_1, \dots, X_{n-1})$,
+        \[
+          \P\{X_n = j \cond X_{n-1} = i, X_{n-2} = i_{n-2}, \dots, X_1 = i_1\}
+          = \P\{Z_n = j - i\} = p_{ij}:
+        \]
+        vale la proprietà di Markov (5.1), e $\{X_n\}_n$ è una catena
+        di Markov con la matrice di transizione di a) che parte da 0
+        ($X_0 = 0$).
+  \item Per la legge dei grandi numeri (Teorema~4.2),
+        $\frac1n X_n \to \E[Z_1] = 2p - 1$ q.c. Se $p > \frac12$ il
+        limite è $> 0$ e quindi $X_n \to +\infty$ q.c.; se $p < \frac12$,
+        $X_n \to -\infty$ q.c. In entrambi i casi la catena passa per 0
+        solo un numero finito di volte, con probabilità 1: $N_0 < \infty$
+        q.c. Se 0 fosse ricorrente, per la (5.24) partendo da 0 si
+        avrebbe $\P^0\{N_0 \ge m\} = 1$ per ogni $m$, cioè $N_0 = +\infty$
+        q.c. Quindi 0 è transitorio e, poiché la catena è irriducibile,
+        è transitoria (per $p = 0$ o $p = 1$ tutti gli stati sono
+        transitori in modo evidente).
+  \item $Y_i = \frac12(Z_i + 1)$ vale 1 se $Z_i = 1$ e 0 se $Z_i = -1$:
+        $Y_i \sim B(1, p)$, e le $Y_i$ sono indipendenti. Quindi
+        $\frac12(X_n + n) = Y_1 + \dots + Y_n \sim B(n, p)$. Poiché
+        $X_n = 0$ se e solo se $\frac12(X_n + n) = \frac{n}{2}$:
+        $p_{00}^{(n)} = 0$ se $n$ è dispari, e per $n = 2k$
+        \[
+          p_{00}^{(2k)} = \binom{2k}{k} p^k (1 - p)^k.
+        \]
+  \item Per la formula di Stirling
+        \[
+          \binom{2n}{n} = \frac{(2n)!}{(n!)^2}
+          \sim \frac{\sqrt{4\pi n}\,(2n/e)^{2n}}{2\pi n\,(n/e)^{2n}}
+          = \frac{4^n}{\sqrt{\pi n}},
+          \qquad \text{quindi} \qquad
+          p_{00}^{(2n)} \sim \bigl[4p(1 - p)\bigr]^n \frac{1}{\sqrt{\pi n}}.
+        \]
+        Si ha $4p(1 - p) \le 1$, con uguaglianza se e solo se
+        $p = \frac12$. Se $p \ne \frac12$ la serie converge (i termini
+        sono dell'ordine di quelli di una serie geometrica di ragione
+        $< 1$); se $p = \frac12$ i termini sono dell'ordine di
+        $\frac{1}{\sqrt{\pi n}}$ e la serie diverge. Se la serie
+        $\sum_n p_{00}^{(n)}$ diverge, 0 è ricorrente (\S5.7); se
+        converge, $\E^0[N_0] = \sum_n p_{00}^{(n)} < \infty$, quindi
+        $N_0 < \infty$ q.c.\ e 0 non è ricorrente. La catena è quindi
+        ricorrente per $p = \frac12$ e transitoria per $p \ne \frac12$
+        (come visto in c).
+  \item Per $0 < p < 1$ la catena è irriducibile. Se $\pi$ fosse una
+        distribuzione stazionaria, anche $\pi'_j = \pi_{j+1}$ lo
+        sarebbe, perché la catena è invariante per traslazioni
+        ($p_{i+1,j+1} = p_{ij}$):
+        \[
+          \sum_i \pi'_i p_{ij} = \sum_i \pi_{i+1} p_{i+1,j+1} = \pi_{j+1} = \pi'_j.
+        \]
+        Per l'unicità della distribuzione stazionaria di una catena
+        irriducibile (Teorema~5.32) $\pi' = \pi$, cioè
+        $\pi_{j+1} = \pi_j$ per ogni $j$: $\pi$ sarebbe uniforme su
+        $\Z$, il che è impossibile, perché costanti positive non hanno
+        somma 1 su un insieme infinito. Quindi non esiste nessuna
+        distribuzione stazionaria, e la catena non può essere
+        ricorrente positiva: per $p = \frac12$ è ricorrente nulla.
+\end{enumerate}
+\end{soluzione}
+
+\end{document}

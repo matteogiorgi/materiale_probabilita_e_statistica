@@ -1,0 +1,21 @@
+%% generato da figure5.py: grafo della Figura 5.1
+\begin{tikzpicture}[vertice/.style={circle,fill=blu,inner sep=1.6pt},etichetta/.style={font=\scriptsize}]
+\node[vertice] (v4) at (0,2.4) {};
+\node[vertice] (v1) at (2.4,2.4) {};
+\node[vertice] (v3) at (0,0) {};
+\node[vertice] (v2) at (2.4,0) {};
+\node[vertice] (v5) at (1.2,1.2) {};
+\draw[grigio,thick] (v4) -- (v1);
+\draw[grigio,thick] (v1) -- (v2);
+\draw[grigio,thick] (v2) -- (v3);
+\draw[grigio,thick] (v3) -- (v4);
+\draw[grigio,thick] (v1) -- (v5);
+\draw[grigio,thick] (v5) -- (v3);
+\draw[grigio,thick] (v4) -- (v5);
+\draw[grigio,thick] (v5) -- (v2);
+\node[etichetta,above left] at (v4) {$4$};
+\node[etichetta,above right] at (v1) {$1$};
+\node[etichetta,below left] at (v3) {$3$};
+\node[etichetta,below right] at (v2) {$2$};
+\node[etichetta,right=2pt] at (v5) {$5$};
+\end{tikzpicture}

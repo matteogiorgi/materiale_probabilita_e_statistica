@@ -1,0 +1,11 @@
+%% generato da figure5.py: passeggiata a caso della Figura 5.4
+\begin{tikzpicture}[x=1.6cm,freccia/.style={-{Stealth[length=2mm]},blu,thick}]
+\draw[grigio,dashed] (-2.6,0) -- (-2.2,0); \draw[grigio,dashed] (1.2,0) -- (1.6,0);
+\draw[grigio] (-2.2,0) -- (1.2,0);
+\draw[grigio] (-2,-0.08) -- (-2,0.08); \node[below,font=\scriptsize] at (-2,-0.08) {$i-2$};
+\draw[grigio] (-1,-0.08) -- (-1,0.08); \node[below,font=\scriptsize] at (-1,-0.08) {$i-1$};
+\draw[grigio] (0,-0.08) -- (0,0.08); \node[below,font=\scriptsize] at (0,-0.08) {$i$};
+\draw[grigio] (1,-0.08) -- (1,0.08); \node[below,font=\scriptsize] at (1,-0.08) {$i+1$};
+\draw[freccia] (0,0.12) to[bend left=50] node[above,font=\scriptsize] {$p$} (1,0.12);
+\draw[freccia] (0,0.12) to[bend right=50] node[above,font=\scriptsize] {$1-p$} (-1,0.12);
+\end{tikzpicture}

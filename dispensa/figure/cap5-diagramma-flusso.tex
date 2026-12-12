@@ -1,0 +1,18 @@
+%% generato da figure5.py: diagramma di flusso della Figura 5.3
+\begin{tikzpicture}[stato/.style={draw=grigio,thick,minimum width=1.3cm,minimum height=0.8cm},freccia/.style={-{Stealth[length=2mm]},grigio},prob/.style={font=\scriptsize}]
+\node[stato] (s1) at (0,2.6) {$1$};
+\node[stato] (s2) at (3.2,2.6) {$2$};
+\node[stato] (e1) at (6.4,2.6) {end};
+\node[stato] (s3) at (0,0) {$3$};
+\node[stato] (s4) at (3.2,0) {$4$};
+\node[stato] (e2) at (6.4,0) {end};
+\draw[freccia] ([yshift=4pt]s1.east) -- node[prob,above] {$1/2$} ([yshift=4pt]s2.west);
+\draw[freccia] ([yshift=-4pt]s2.west) -- node[prob,below] {$1/2$} ([yshift=-4pt]s1.east);
+\draw[freccia] (s2.east) -- node[prob,above] {$1/4$} (e1.west);
+\draw[freccia] ([xshift=-4pt]s1.south) -- node[prob,left] {$1/2$} ([xshift=-4pt]s3.north);
+\draw[freccia] ([xshift=4pt]s3.north) -- node[prob,right] {$3/4$} ([xshift=4pt]s1.south);
+\draw[freccia] (s2.south) -- node[prob,right] {$1/4$} (s4.north);
+\draw[freccia] ([yshift=4pt]s3.east) -- node[prob,above] {$1/4$} ([yshift=4pt]s4.west);
+\draw[freccia] ([yshift=-4pt]s4.west) -- node[prob,below] {$1/2$} ([yshift=-4pt]s3.east);
+\draw[freccia] (s4.east) -- node[prob,above] {$1/2$} (e2.west);
+\end{tikzpicture}

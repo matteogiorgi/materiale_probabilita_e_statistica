@@ -666,7 +666,7 @@ Viceversa,\pag{39} se vale la (2.18) e $A = A_1 \times \dots \times A_m$,
   \P\{X_1 \in A_1, \dots, X_m \in A_m\} &= \P\{X \in A\} = \sum_{x \in A} p(x)
   = \sum_{\substack{x_1 \in A_1 \\ \cdots \\ x_m \in A_m}} p_1(x_1) \cdots p_m(x_m) \\
   &= \sum_{x_1 \in A_1} p_1(x_1) \cdots \sum_{x_m \in A_m} p_m(x_m)
-   = \P\{X_1 \in A_1\} \cdots \P\{X_m \in A_m\}.
+   = \prod_{i=1}^{m} \P\{X_i \in A_i\}.
 \end{align*}
 Quindi la (2.18) è \emph{equivalente} all'indipendenza. In particolare,
 per v.a.\ indipendenti la densità congiunta si calcola dalle marginali,
