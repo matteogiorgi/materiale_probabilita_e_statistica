@@ -1,0 +1,187 @@
+% Tavole numeriche di P. Baldi, Calcolo delle probabilita' e statistica
+% (pp. 275-278).
+% Compilazione: latexmk -pdf tavole-numeriche.tex
+% Tavole e figure sono in figure/tav-*.tex (generate da figure/tavole.R).
+\documentclass[11pt,a4paper,oneside,openany]{book}
+\input{preambolo}
+
+% casella in cui il libro stampa un valore diverso
+\makeatletter\newcommand{\righe}[1]{\@@input #1 }\makeatother
+\fancyhead[L]{\small\color{grigio}Baldi, tavole numeriche}
+\newcommand{\corr}[1]{{\color{arancio!85!black}\bfseries #1}}
+
+\begin{document}
+
+\hypersetup{pdftitle={Baldi, tavole numeriche}}
+\markboth{Tavole numeriche}{Tavole numeriche}
+\intestazione{APPENDICE}{Tavole numeriche}
+\pdfbookmark[0]{Tavole numeriche}{tavole}
+{\small\indicecapitolo}
+
+Le\pag{275} tavole del libro sono tre: la funzione di ripartizione
+$\Phi$ della legge $N(0, 1)$, i quantili $t_\alpha(n)$ delle leggi di
+Student e i quantili $\chi^2_\alpha(n)$ delle leggi chi quadro, con le
+notazioni del \S6.6: $\phi_\alpha$, $t_\alpha(n)$ e $\chi^2_\alpha(n)$
+sono i quantili di ordine $\alpha$, cioè i numeri $x$ con
+$\P\{X \le x\} = \alpha$, per $X$ di legge $N(0, 1)$, $t(n)$ e
+$\chi^2(n)$. Tutti i valori sono stati ricalcolati per la dispensa e
+arrotondati alle stesse cifre del libro; le caselle in
+\corr{arancio} sono quelle in cui il libro stampa un valore diverso,
+elencate nei riquadri di correzione.
+
+\begin{approfondimento}[come si leggono le tavole]
+\begin{itemize}
+  \item \emph{Legge normale.} La tavola dà $\Phi(x)$ per
+        $0 \le x \le 2{,}99$: la riga dà la prima cifra decimale di $x$,
+        la colonna la seconda (per esempio $\Phi(1{,}96)$ è nella riga
+        1,9, colonna 0,06: vale 0,97500). Per $x < 0$ si usa la (3.33),
+        $\Phi(x) = 1 - \Phi(-x)$. Un quantile $\phi_\alpha$ si legge al
+        contrario, cercando $\alpha$ all'interno della tavola: da
+        $\Phi(1{,}96) = 0{,}97500$ si ha $\phi_{0,975} = 1{,}96$; e
+        $\phi_{0,95}$ è fra 1,64 ($\Phi = 0{,}94950$) e 1,65
+        ($\Phi = 0{,}95053$), circa 1,645. Per $\alpha < \frac12$,
+        $\phi_\alpha = -\phi_{1-\alpha}$.
+  \item \emph{Legge di Student.} Anche $t(n)$ è simmetrica, quindi
+        $t_\alpha(n) = -t_{1-\alpha}(n)$ e la tavola dà solo i quantili
+        con $\alpha > \frac12$. Per $n$ grande $t_\alpha(n)$ si avvicina
+        a $\phi_\alpha$ (Esercizio~4.4~c): oltre $n = 120$ si usa
+        $\phi_\alpha$ (1,645, 1,960, 2,326, 2,576 per le quattro
+        colonne).
+  \item \emph{Legge chi quadro.} $\chi^2(n)$ non è simmetrica, e la
+        tavola dà sia i quantili piccoli (per le code sinistre) sia
+        quelli grandi (per le code destre).
+\end{itemize}
+\end{approfondimento}
+\clearpage
+
+% =====================================================================
+\sezionesn{Funzione di ripartizione della legge $N(0, 1)$}
+% =====================================================================
+
+La\pag{276} tavola dà $\Phi(x) = \P\{X \le x\}$, $X \sim N(0, 1)$,
+cioè l'area colorata nella figura.
+
+\begin{center}
+\input{figure/tav-fig-normale}
+
+\medskip
+\footnotesize
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{c|cccccccccc}
+  \toprule
+  $x$ & 0,00 & 0,01 & 0,02 & 0,03 & 0,04 & 0,05 & 0,06 & 0,07 & 0,08 & 0,09 \\
+  \midrule
+  \righe{figure/tav-phi.tex}
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\begin{correzione}[tavola di $\Phi$, p.~276]
+Il libro intitola la tavola ``Quantili della legge $N(0, 1)$'' e mette
+$\phi_\alpha$ sotto la figura, ma la tavola dà i valori della f.r.\
+$\Phi(x)$; i quantili si leggono al contrario. Le otto caselle in arancio
+sono diverse nel libro: in sette il libro ha un'unità in più
+nell'ultima cifra (per esempio 0,56750 per $\Phi(0{,}17)$), per un
+doppio arrotondamento: $\Phi(0{,}17) = 0{,}5674949\ldots$, arrotondato
+prima a 6 cifre (0,567495) e poi a 5, dà 0,56750. L'ottava è
+$\Phi(1{,}77) = 0{,}96164$, stampato con una cifra in meno (.9616).
+Inoltre $\Phi(2{,}27)$ è scritto 0.98840 invece di .98840 (solo
+tipografico).
+\end{correzione}
+\clearpage
+
+% =====================================================================
+\sezionesn{Quantili delle leggi $t(n)$ di Student}
+% =====================================================================
+
+La\pag{277} tavola dà i quantili $t_\alpha(n)$, per i valori di
+$\alpha$ in testa alle colonne: l'area colorata nella figura vale
+$\alpha$.
+
+\begin{center}
+\input{figure/tav-fig-t}
+
+\medskip
+\footnotesize
+\begin{tabular}{r|cccc}
+  \toprule
+  $n \backslash \alpha$ & 0,95 & 0,975 & 0,99 & 0,995 \\
+  \midrule
+  \righe{figure/tav-t.tex}
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\begin{correzione}[tavola della legge $t$, p.~277]
+Nelle ventisei caselle in arancio il libro ha un'unità in
+più nell'ultima cifra (per esempio 1,79589 invece di 1,79588 per
+$t_{0,95}(11)$), tranne tre casi in cui la differenza è maggiore:
+$t_{0,995}(1) = 63{,}6567$ (libro 63,6570), $t_{0,95}(4) = 2{,}13185$
+(libro 2,13187) e $t_{0,95}(27) = 1{,}70329$ (libro 1,70331). Sono
+differenze trascurabili in pratica (al più $3 \cdot 10^{-4}$).
+\end{correzione}
+\clearpage
+
+% =====================================================================
+\sezionesn{Quantili delle leggi $\chi^2(n)$}
+% =====================================================================
+
+La\pag{278} tavola dà i quantili $\chi^2_\alpha(n)$: l'area colorata
+nella figura vale $\alpha$.
+
+\begin{center}
+\input{figure/tav-fig-chi2}
+
+\medskip
+\footnotesize
+\begin{tabular}{r|ccc|ccc}
+  \toprule
+  $n \backslash \alpha$ & 0,01 & 0,025 & 0,05 & 0,95 & 0,975 & 0,99 \\
+  \midrule
+  \righe{figure/tav-chi2.tex}
+  \bottomrule
+\end{tabular}
+\end{center}
+
+Per valori più grandi di $n$ si usa il fatto che, se
+$X_n \sim \chi^2(n)$, allora $\sqrt{2X_n} - \sqrt{2n - 1}$ è
+approssimativamente $N(0, 1)$ (Esercizio~4.4~b).
+
+\begin{formula}[Quantili chi quadro per $n$ grande]
+\[
+  \chi^2_\alpha(n) \simeq \frac12 \bigl(\phi_\alpha + \sqrt{2n - 1}\bigr)^2.
+\]
+\end{formula}
+
+\begin{correzione}[tavola della legge $\chi^2$, p.~278]
+Nelle cinque caselle in arancio il libro differisce di
+un'unità nell'ultima cifra: ha 2,1674, 37,653, 40,647, 40,290 e 30,143
+per $\chi^2_{0,05}(7)$, $\chi^2_{0,95}(25)$, $\chi^2_{0,975}(25)$,
+$\chi^2_{0,99}(22)$ e $\chi^2_{0,95}(19)$. Nella formula qui sopra il
+libro scrive $\chi^2(n, \alpha)$ per $\chi^2_\alpha(n)$.
+\end{correzione}
+
+\begin{approfondimento}[quanto è buona l'approssimazione]
+L'errore assoluto della formula non diminuisce al crescere di $n$,
+mentre quello relativo sì:
+\begin{center}
+\small
+\begin{tabular}{lcccccc}
+  \toprule
+  & \multicolumn{2}{c}{$n = 30$} & \multicolumn{2}{c}{$n = 50$} & \multicolumn{2}{c}{$n = 100$} \\
+  $\alpha$ & approssimato & esatto & approssimato & esatto & approssimato & esatto \\
+  \midrule
+  0,05 & 18,22 & 18,49 & 34,49 & 34,76 & 77,65 & 77,93 \\
+  0,95 & 43,49 & 43,77 & 67,22 & 67,51 & 124,06 & 124,34 \\
+  0,99 & 50,08 & 50,89 & 75,35 & 76,15 & 135,02 & 135,81 \\
+  \bottomrule
+\end{tabular}
+\end{center}
+Per $\alpha = 0{,}95$ l'errore resta di circa 0,3, che per $n = 30$ è
+meno dell'1\%. Un'approssimazione molto più precisa (di
+Wilson-Hilferty) è
+$\chi^2_\alpha(n) \simeq n\bigl(1 - \frac{2}{9n} + \phi_\alpha \sqrt{\frac{2}{9n}}\bigr)^3$,
+che per $n = 30$ dà 18,49, 43,77 e 50,91.
+\end{approfondimento}
+
+\end{document}

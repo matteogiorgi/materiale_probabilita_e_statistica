@@ -40,6 +40,12 @@ Figure 6.6-6.8, senza dati nel libro, sono simulati con seme fisso) e
 la retta di regressione; le regressioni sono ricalcolate dai dati
 stampati.
 
+Tavole numeriche (`tavole-numeriche.tex`, pp. 275-278 del libro):
+righe delle tavole e figure (`figure/tav-*.tex`) sono generate da
+`figure/tavole.R` (`Rscript tavole.R` dentro `figure/`), che ricalcola
+i valori con `pnorm`, `qt`, `qchisq` e colora le caselle in cui il libro
+stampa un valore diverso (elencate nello script).
+
 | Capitolo | File | Stato |
 |---|---|---|
 | 1 Spazi di probabilità (pp. 1-20) | `cap01-spazi-di-probabilita.tex` | fatto |
@@ -48,3 +54,4 @@ stampati.
 | 4 Convergenza e approssimazione (pp. 131-146) | `cap04-convergenza-e-approssimazione.tex` | fatto |
 | 5 Catene di Markov (pp. 147-188) | `cap05-catene-di-markov.tex` | fatto |
 | 6 Statistica matematica (pp. 189-262) | `cap06-statistica-matematica.tex` | fatto |
+| Tavole numeriche (pp. 275-278) | `tavole-numeriche.tex` | fatto |
