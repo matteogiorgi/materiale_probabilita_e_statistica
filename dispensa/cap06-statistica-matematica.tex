@@ -651,7 +651,7 @@ di Bayes $\tilde\theta$ è la media di questa densità, quindi
 Se\pag{203} per esempio si fosse scelto $\alpha = \beta = 2$ e in 5
 lanci si fossero ottenute 4 teste ($n\bar x = 4$), la legge a
 posteriori sarebbe stata $\beta(6, 3)$ e
-$\tilde\theta = \frac23 = 0{,}66$. La Figura~6.1 riporta le densità a
+$\tilde\theta = \frac23 \approx 0{,}67$. La Figura~6.1 riporta le densità a
 priori e a posteriori e i valori di $\bar x$ e $\tilde\theta$. Si
 vede, anche graficamente, che la legge a posteriori ha varianza minore
 di quella a priori e che $\tilde\theta \ne \bar x$: in un certo senso
@@ -825,8 +825,9 @@ sarebbe stato significativo.
 \begin{correzione}[Esempio 6.14, p.~206]
 Nella scansione del libro i numeri dell'esempio (i suicidi osservati,
 le tre probabilità, il rimando all'esercizio e la regione critica)
-sono corretti a mano. I valori qui sopra sono quelli corretti, ricalcolati
-con la legge di Poisson di parametro 8.
+sono corretti a mano. I valori qui sopra sono quelli dell'errata
+corrige del libro (12 suicidi, Esercizio~2.18, nuove ultime sette
+righe), ricontrollati con la legge di Poisson di parametro 8.
 \end{correzione}
 
 % =====================================================================
@@ -1390,7 +1391,7 @@ valori
   \begin{array}{c|ccccc}
     i & 0 & 1 & 2 & 3 & 4 \\
     \hline
-    p_i & \frac{5}{42} = 0{,}119 & \frac{5}{21} = 0{,}238 & \frac27 = 0{,}285 & \frac{5}{21} = 0{,}238 & \frac{5}{42} = 0{,}119 \\[0.4ex]
+    p_i & \frac{5}{42} = 0{,}119 & \frac{5}{21} = 0{,}238 & \frac27 = 0{,}286 & \frac{5}{21} = 0{,}238 & \frac{5}{42} = 0{,}119 \\[0.4ex]
     \bar p_i & 0{,}130 & 0{,}245 & 0{,}270 & 0{,}225 & 0{,}130
   \end{array} \tag{6.8}
 \end{equation}
@@ -2430,7 +2431,7 @@ La regressione di $y$ rispetto ai quattro predittori dà come risultato
   {$b_1$ & $-26{,}77400$ & 5,384 & $-4{,}97$ & 0,000 \\
    $b_2$ & 0,00767 & 0,00193 & 3,97 & 0,000 \\
    $b_3$ & 0,00441 & 0,00144 & 3,06 & 0,005 \\
-   $b_4$ & $-0{,}02361$ & 0,02574 & $-0{,}92$ & 0,366 \\
+   $b_4$ & $-0{,}02367$ & 0,02574 & $-0{,}92$ & 0,366 \\
    $b_5$ & $-0{,}00597$ & 0,00154 & $-3{,}88$ & 0,001 \\}
   {$s = 0{,}7002$ \qquad $R^2 = 87{,}3\%$}
 \end{esempio}
@@ -2449,6 +2450,13 @@ con i soli predittori $x_2, x_3, x_5$; il risultato è
 Come si vede, il valore di $R^2$ è rimasto praticamente lo stesso e $s$ è
 anzi diminuito.
 \end{esempio}
+
+\begin{correzione}[Esempio 6.31, p.~242]
+Nella prima tabella il libro dà per $b_4$ il valore $-0{,}02361$: il
+calcolo con i dati dà $-0{,}02367$, coerente con il coefficiente
+$-0{,}0237$ dell'equazione di regressione. Nella seconda tabella la riga
+$b_4$ (nome del libro) è il coefficiente di $x_5$.
+\end{correzione}
 
 % =====================================================================
 \section{Regressione lineare: predizione}
@@ -2821,6 +2829,9 @@ risultato\pag{251} di questa regressione è
    $b_1$ & 0,964 & 0,623 & 1,55 & 0,143 \\
    $b_2$ & 0,155 & 0,047 & 3,26 & 0,005 \\}
   {$s = 2{,}588$ \qquad $R^2 = 95{,}4\%$}
+\end{esempio}
+
+\begin{esempio}{6.34}[continuazione]
 Il nuovo modello appare migliore, non tanto perché il valore di $R^2$
 è più alto e quello di $s$ più piccolo: soprattutto il valore di $p$ per
 $\beta_2$ è $0{,}005$, e quindi l'ipotesi $H : \beta_2 = 0$ è
@@ -3059,6 +3070,9 @@ Una prima regressione dà come risultato
 {\footnotesize\color{grigio}Figura 6.15: residui della regressione non
 pesata}
 \end{center}
+\end{esempio}
+
+\begin{esempio}{6.36}[continuazione]
 I residui della Figura~6.15 mostrano però l'andamento tipico
 dell'eteroschedasticità con varianza crescente. Poiché l'aumento della
 dispersione\pag{258} sembra lineare come funzione di $\hat y$, si prova

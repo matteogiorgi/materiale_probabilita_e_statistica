@@ -466,7 +466,7 @@ legge $N(0, 1)$, e questo \emph{qualunque} sia la legge delle $X_j$
 paragrafo se ne vedranno applicazioni importanti.
 
 Un modo di vedere il Teorema Limite Centrale è il seguente. Se per
-semplicità $\mu = 0$, $S_n^*$ si scrive
+semplicità $\mu = 0$ e $\sigma^2 = 1$, $S_n^*$ si scrive
 \[
   S_n^* = \frac{X_1}{\sqrt{n}} + \dots + \frac{X_n}{\sqrt{n}},
 \]
@@ -476,6 +476,13 @@ resta vero (cioè $S_n^* \xrightarrow{\mathcal{L}} N(0, 1)$) se $S_n^*$
 è una somma di un numero crescente di v.a.\ indipendenti, tutte
 ``piccole'' (in un senso da precisare), anche senza l'ipotesi che siano
 equidistribuite.
+
+\begin{correzione}[p.~139]
+Il libro suppone solo $\mu = 0$; perché $S_n^*$ sia la somma delle
+$X_j/\sqrt{n}$ serve anche $\sigma^2 = 1$, altrimenti
+$S_n^* = \sum_j X_j/(\sigma\sqrt{n})$. La correzione è anche
+nell'errata corrige del libro.
+\end{correzione}
 
 In altre parole, il Teorema Limite Centrale afferma che un effetto casuale risultante di
 molti effetti aleatori, ciascuno dei quali dà solo un piccolo contributo
