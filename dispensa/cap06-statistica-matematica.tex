@@ -1,0 +1,3723 @@
+% Dispensa del capitolo 6 di P. Baldi, Calcolo delle probabilita' e
+% statistica (pp. 189-262; esercizi pp. 259-262; soluzioni pp. 273-274).
+% Compilazione: latexmk -pdf cap06-statistica-matematica.tex
+% Le figure sono in figure/cap6-*.tex (generate da figure/figure6.py).
+\documentclass[11pt,a4paper,oneside,openany]{book}
+\input{preambolo}
+
+% risultati dei programmi di regressione (come nei riquadri del libro)
+\newcommand{\uscita}[3]{%
+  \begin{center}\small
+  \begin{tabular}{lrrrr}
+  \toprule
+  \multicolumn{5}{l}{equazione di regressione: #1} \\
+  \midrule
+  & coeff. & dev.\ st. & $t$ & $p$ \\
+  #2
+  \midrule
+  \multicolumn{5}{l}{#3} \\
+  \bottomrule
+  \end{tabular}
+  \end{center}}
+
+\begin{document}
+
+\capitolo{6}{Statistica matematica}
+
+% =====================================================================
+\section{Modelli statistici}
+% =====================================================================
+
+\begin{esempio}{6.1}[una moneta lanciata 1000 volte]
+Una\pag{189} moneta, di cui non si sa se sia equilibrata, viene
+lanciata 1000 volte e dà 447 teste. Che cosa se ne può dedurre? Si può
+affermare che la moneta è equilibrata?
+\end{esempio}
+
+È un tipico problema di Statistica: c'è un fenomeno aleatorio, come nei
+capitoli precedenti, ma non si hanno informazioni sufficienti per
+costruire uno spazio di probabilità che lo descriva (non si sa con
+quale probabilità $p$ la moneta dia testa). A partire
+dall'osservazione si vogliono ricavare informazioni sul fenomeno: in un
+certo senso è il problema inverso di quello dei capitoli precedenti.
+Il modello adatto è il seguente.
+
+\begin{definizione}{6.2}[modello statistico]
+Si chiama \emph{modello statistico} una famiglia di spazi di
+probabilità $(\Omega, \A, (\P^\theta)_{\theta \in \Theta})$, dove
+$\Theta$ è un insieme di indici.
+\end{definizione}
+
+Per l'Esempio~6.1 un modello statistico adatto, basato sullo schema di
+Bernoulli dell'Esempio~1.18, è
+\[
+  \Omega = \{0, 1\}^{1000}, \qquad \A = \text{le parti di } \Omega,
+  \qquad \Theta = [0, 1], \qquad
+  \P^\theta(\omega) = \theta^k (1 - \theta)^{1000 - k},
+\]
+dove $k$ è il numero di volte che il simbolo 1 compare nella sequenza
+$\omega = (\omega_1, \dots, \omega_{1000})$. Se 1 indica ``testa'' e 0
+``croce'', i risultati possibili sono tutte le sequenze di 0 e 1 e,
+come nell'Esempio~1.18 (dove c'era $p$ al posto di $\theta$),
+$\P^\theta(\omega)$\pag{190} è la probabilità di ottenere la sequenza
+$\omega$ quando la probabilità di 1 in un singolo lancio vale $\theta$.
+
+Un modello statistico descrive dunque un fenomeno aleatorio in cui la
+probabilità di osservare un risultato $x$ dipende da un parametro
+$\theta$ incognito. Un problema naturale è individuare $\theta$, o una
+sua funzione $f(\theta)$, a partire dall'osservazione $x$; un caso
+frequente è quello in cui $f(\theta)$ è la media dell'osservazione.
+
+\begin{definizione}{}[stimatore]
+Data una funzione $f : \Theta \to \R^m$, si chiama \emph{stimatore} del
+parametro $f(\theta)$ una v.a.\ $X : \Omega \to \R^m$.
+\end{definizione}
+
+Dare uno stimatore $X$ significa fissare la regola: se si osserva
+$\omega$, si stima $f(\theta)$ con $X(\omega)$. Con questa definizione
+\emph{ogni} v.a.\ a valori in $\R^m$ è uno stimatore: il primo problema
+è stabilire dei criteri per decidere quali stimatori siano ``buoni'' e
+quali no, o per confrontarne due e stabilire quale sia migliore. Per
+l'Esempio~6.1, per esempio, le due v.a.
+\begin{equation}
+  Y(\omega) = \omega_1, \qquad
+  X(\omega) = \frac{1}{1000} \sum_{i=1}^{1000} \omega_i \tag{6.1}
+\end{equation}
+sono due stimatori di $\theta$. Il primo stima $\theta$ con $\omega_1$:
+se il primo lancio dà testa si decide $\theta = 1$, altrimenti
+$\theta = 0$. Il secondo stima $\theta$ con la proporzione di teste nei
+1000 lanci ($0{,}447$ con i dati dell'esempio). Il primo è chiaramente
+grossolano (usa una piccola parte dell'informazione contenuta
+nell'osservazione). Il secondo è più ragionevole: se si fanno $n$
+lanci, per la legge dei grandi numeri
+$\frac{1}{n} \sum_{i=1}^{n} \omega_i \to \theta$ per $n \to \infty$, e
+$n = 1000$ è già abbastanza grande da far pensare che $X(\omega)$ non
+sia lontano da $\theta$.
+
+Uno stimatore \emph{è una variabile aleatoria}: si può parlare della
+sua legge, anzi delle sue \emph{leggi}, perché la legge di $X$ dipende
+dalla vera probabilità $\P^\theta$ che regge il fenomeno. Per
+esempio,\pag{191} se $\theta = \frac12$ (moneta equilibrata) $X$
+prenderà con grande probabilità valori vicini a $0{,}5$, mentre se
+$\theta = 0{,}95$ tenderà a prendere valori più grandi (vicini a $0{,}95$
+se $n$ è abbastanza grande, per la legge dei grandi numeri). La legge
+di $X$, cioè l'applicazione $A \mapsto \P^\theta\{X \in A\}$ al variare
+di $A$ fra i sottoinsiemi di $\R$ dell'Osservazione~3.6, dipende dal
+parametro $\theta$. Si parla quindi della legge di $X$ \emph{rispetto}
+a $\P^\theta$, e si indicano con $\E^\theta$ e $\Var_\theta$ la speranza
+e la varianza di $X$ rispetto a $\P^\theta$.
+
+\begin{definizione}{}[stimatore non distorto, rischio quadratico]
+Uno stimatore $X$ di $f(\theta)$ è \emph{non distorto} (o
+\emph{corretto}) se per ogni $\theta \in \Theta$
+\[
+  \E^\theta[X] = f(\theta).
+\]
+Il \emph{rischio quadratico} di $X$ è la funzione
+$R_X : \Theta \to \R^+$
+\[
+  R_X(\theta) = \E^\theta[(X - f(\theta))^2].
+\]
+\end{definizione}
+
+Uno stimatore non distorto può prendere valori diversi da $f(\theta)$,
+ma la media dei suoi valori è proprio $f(\theta)$, e questo \emph{per
+ogni valore} dell'incognito $\theta$. In genere essere non distorto è
+un pregio, anche se capiterà di considerare stimatori che non lo sono.
+Se $X$ è non distorto, $R_X(\theta)$ è la varianza di $X$ rispetto a
+$\P^\theta$. Per il significato intuitivo della varianza, uno stimatore
+è tanto migliore quanto più piccolo è il suo rischio quadratico, e
+questo dà un criterio per confrontare due stimatori $X$ e $Y$. Ma $R_X$
+è una funzione di $\theta$: può succedere che $X$ abbia rischio minore
+di $Y$ per certi valori di $\theta$ e maggiore per altri, e allora $X$
+e $Y$ non sono confrontabili.
+
+\begin{definizione}{}[stimatori preferibili e ammissibili]
+$Y$ è \emph{preferibile} a $X$ se $R_Y(\theta) \le R_X(\theta)$ per
+ogni $\theta$; se inoltre $R_Y(\theta) < R_X(\theta)$ per almeno un
+$\theta \in \Theta$, $Y$ è \emph{strettamente preferibile} a $X$. Uno
+stimatore è \emph{ammissibile} se non esistono stimatori strettamente
+preferibili a esso.
+\end{definizione}
+
+Per\pag{192} i due stimatori della (6.1), con le v.a.\
+$X_i(\omega) = \omega_i$, indipendenti e di legge $B(1, \theta)$,
+\[
+  \E^\theta[Y] = \E^\theta[X_1] = \theta, \qquad
+  \E^\theta[X] = \frac{1}{1000} \sum_{i=1}^{1000} \E^\theta[X_i] = \theta:
+\]
+sono entrambi non distorti. Ma
+\[
+  R_Y(\theta) = \Var_\theta(X_1) = \theta(1 - \theta), \qquad
+  R_X(\theta) = \frac{1}{1000^2} \sum_{i=1}^{1000} \Var_\theta(X_i)
+  = \frac{1}{1000}\, \theta(1 - \theta).
+\]
+Come l'intuizione lasciava supporre, $X$ è preferibile a $Y$ (anzi
+strettamente), e $Y$ non è ammissibile.
+
+Resta da stabilire quanto uno stimatore $X$ sia ``vicino'' al vero
+valore $f(\theta)$: a questo serve la nozione di intervallo di fiducia.
+
+\begin{definizione}{6.3}[intervallo di fiducia]
+Si chiama \emph{intervallo di fiducia} (o \emph{di confidenza}) per
+$f(\theta)$ di livello $\alpha$, $0 < \alpha < 1$, un'applicazione
+$\omega \mapsto B_\omega$ che a ogni $\omega \in \Omega$ fa
+corrispondere un intervallo $B_\omega \subset \R$ tale che
+\begin{enumerate}[label=\alph*)]
+  \item $\{\omega : B_\omega \ni f(\theta)\} \in \A$ per ogni
+        $\theta \in \Theta$;
+  \item per ogni $\theta \in \Theta$
+        \[
+          \P^\theta\{\omega : B_\omega \ni f(\theta)\} \ge 1 - \alpha.
+        \]
+\end{enumerate}
+\end{definizione}
+
+Se il risultato dell'esperimento è $\omega$, si può dunque dire che
+$f(\theta) \in B_\omega$ con probabilità $\ge 1 - \alpha$, qualunque
+sia $\theta$.
+
+\begin{definizione}{}[campione]
+Spesso, come nell'Esempio~6.1, l'osservazione è una successione
+$X_1, \dots, X_n$ di v.a.\ indipendenti e con la stessa legge: si
+considera allora un modello statistico $(\Omega, \A,
+(\P^\theta)_{\theta \in \Theta})$ su cui siano definite v.a.\
+$X_1, \dots, X_n$ che per ogni $\theta$ sono indipendenti e hanno la
+stessa legge, di densità (continua o discreta) $p_\theta$ rispetto a
+$\P^\theta$. La densità congiunta di $X = (X_1, \dots, X_n)$ è
+\[
+  g_\theta(x) = p_\theta(x_1) \cdots p_\theta(x_n), \qquad
+  x = (x_1, \dots, x_n).
+\]
+Si\pag{193} dice che $X_1, \dots, X_n$ è un \emph{campione di rango
+$n$} di legge $p_\theta$.
+\end{definizione}
+
+Si può dimostrare che un tale modello esiste sempre: data una famiglia
+di densità $p_\theta$, $\theta \in \Theta$, esiste un modello
+statistico su cui sono definite v.a.\ $X_1, \dots, X_n$ indipendenti e
+di legge $p_\theta$ per ogni $\theta$. Con questa terminologia il
+modello dell'Esempio~6.1 è un campione di rango 1000 di leggi di
+Bernoulli.
+
+\begin{esempio}{6.4}[stimatori della media e della varianza]
+Sia $X_1, \dots, X_n$ un campione di rango $n$ con speranza finita per
+ogni $\theta \in \Theta$. Per stimare la media
+$f(\theta) = \E^\theta[X_i]$ si pone al solito
+$\bar X = \frac{1}{n} (X_1 + \dots + X_n)$: per ogni $\theta$
+\[
+  \E^\theta[\bar X] = \frac{1}{n} \bigl(\E^\theta[X_1] + \dots + \E^\theta[X_n]\bigr)
+  = \E^\theta[X_i],
+\]
+quindi $\bar X$ è uno stimatore non distorto della media, con rischio
+quadratico
+\[
+  R(\theta) = \Var_\theta(\bar X) = \frac{1}{n^2}\, n \Var_\theta(X_i)
+  = \frac{1}{n} \Var_\theta(X_i).
+\]
+Se le $X_i$ hanno anche varianza finita e se ne cerca uno stimatore non
+distorto di $\sigma^2 = \Var_\theta(X_i)$, quando la media $\mu$ è nota
+\[
+  \E^\theta\Bigl[\frac{1}{n} \sum_{i=1}^{n} (X_i - \mu)^2\Bigr]
+  = \frac{1}{n} \sum_{i=1}^{n} \E^\theta[(X_i - \mu)^2] = \Var_\theta(X_i),
+\]
+quindi $\bar\sigma^2 = \frac{1}{n} \sum_{i=1}^{n} (X_i - \mu)^2$ è uno
+stimatore non distorto di $\sigma^2$. Spesso però $\mu$ non è nota e
+$\bar\sigma^2$ non si può calcolare.
+\end{esempio}
+
+\begin{esempio}{6.4}[continuazione]
+Si sostituisce allora a $\mu$ il suo stimatore $\bar X$ e si
+considera $\frac{1}{n} \sum_{i=1}^{n} (X_i - \bar X)^2$\pag{194} come
+stimatore di $\sigma^2$. È non distorto? Poiché
+$\sum_{i=1}^{n} X_i = n\bar X$,
+\[
+  \sum_{i=1}^{n} (X_i - \bar X)^2
+  = \sum_{i=1}^{n} X_i^2 - 2 \bar X \sum_{i=1}^{n} X_i + n\bar X^2
+  = \sum_{i=1}^{n} X_i^2 - n\bar X^2,
+\]
+e poiché $\E^\theta[X_i^2] = \Var_\theta(X_i) + \E^\theta[X_i]^2$ e
+$\E^\theta[\bar X^2] = \frac{1}{n} \Var_\theta(X_i) + \E^\theta[X_i]^2$,
+\[
+  \E^\theta\Bigl[\sum_{i=1}^{n} (X_i - \bar X)^2\Bigr]
+  = n \Var_\theta(X_i) + n\E^\theta[X_i]^2 - \Var_\theta(X_i) - n\E^\theta[X_i]^2
+  = (n - 1) \Var_\theta(X_i).
+\]
+Quindi $\frac{1}{n} \sum_{i=1}^{n} (X_i - \bar X)^2$ \emph{non} è uno
+stimatore non distorto di $\sigma^2$; lo è invece, cambiando la costante
+di normalizzazione,
+\[
+  S^2 = \frac{1}{n - 1} \sum_{i=1}^{n} (X_i - \bar X)^2.
+\]
+\end{esempio}
+
+\begin{definizione}{}[stimatore consistente]
+Se $X_1, \dots, X_n$ è un campione di legge $p_\theta$ e
+$\Var_\theta(X_i) < +\infty$ per ogni $\theta \in \Theta$, per la legge
+dei grandi numeri $\bar X$ converge q.c., per $n \to \infty$, alla
+media: si dice che $\bar X$ è uno stimatore \emph{consistente} della
+media.
+\end{definizione}
+
+\begin{esempio}{6.5}[intervallo di fiducia per la moneta]
+L'Esempio~6.1 si modellizza con un campione di rango 1000 di leggi di
+Bernoulli. Si cerca un intervallo di fiducia per $\theta$ (la
+probabilità di testa in un singolo lancio) di livello $\alpha = 0{,}05$.
+Con l'approssimazione normale, come nel \S4.4,
+\[
+  \P\{|\bar X - \theta| \ge \delta\} \simeq
+  2\Phi\Bigl(-\frac{\delta}{\sqrt{\theta(1 - \theta)}} \sqrt{1000}\Bigr).
+\]
+Maggiorando al solito $\theta(1 - \theta)$ con $\frac14$, perché sia
+$2\Phi(-2\delta\sqrt{1000}) = 0{,}05$\pag{195} deve essere
+$-2\delta\sqrt{1000} = -1{,}96$ (tavole della legge normale), cioè
+$\delta = \frac{1{,}96}{2\sqrt{1000}} = 0{,}03$. Quindi
+\[
+  \P\{\omega : \theta \in [\bar X - 0{,}03, \bar X + 0{,}03]\}
+  = \P\{|\bar X - \theta| \le 0{,}03\} \ge 1 - 0{,}05 = 0{,}95,
+\]
+e $\omega \mapsto [\bar X(\omega) - 0{,}03, \bar X(\omega) + 0{,}03]$ è
+un intervallo di fiducia di livello $\alpha = 0{,}05$. Con i dati
+dell'Esempio~6.1, $\theta \in [0{,}417, 0{,}477]$ con probabilità del
+$95\%$.
+\end{esempio}
+
+Quelli visti finora sono esempi di problemi di \emph{stima}: il calcolo
+di stimatori e di intervalli di fiducia. Un altro problema tipico è
+quello di \emph{test}, come quello evocato nell'Esempio~6.1 quando ci si
+chiedeva se, alla luce dell'osservazione, si potesse dire che la moneta
+fosse equilibrata; questo tipo di problemi si affronterà più avanti. Nei
+prossimi paragrafi si vedono risultati sugli stimatori ammissibili e
+alcune tecniche per costruire buoni stimatori.
+
+% =====================================================================
+\sezionefacoltativa{Stimatori di varianza minima}
+% =====================================================================
+
+In alcuni casi si può stabilire che uno stimatore è migliore di tutti
+gli altri, almeno secondo il criterio del paragrafo precedente.
+
+\begin{definizione}{}[stimatore UVM]
+Uno stimatore $T$ di $f(\theta)$ è \emph{uniformemente di varianza
+minima non distorto} (UVM) se è non distorto e preferibile a ogni altro
+stimatore non distorto.
+\end{definizione}
+
+Si suppone che l'osservazione sia della forma $X = (X_1, \dots, X_n)$.
+
+\begin{teorema}{6.6}
+Sia $T(X)$ uno stimatore non distorto di $f(\theta)$ di varianza finita
+tale che, per ogni v.a.\ $V(X)$ di varianza finita con
+$\E^\theta[V(X)] = 0$ per ogni $\theta \in \Theta$, si abbia
+\[
+  \E^\theta[T(X) V(X)] = \Cov_\theta(T(X), V(X)) = 0.
+\]
+Allora $T(X)$ è uno stimatore UVM di $f(\theta)$.
+\end{teorema}
+
+\begin{proof}
+Sia $W(X)$ un altro stimatore non distorto di $f(\theta)$ di varianza
+finita. Allora $V(X) = W(X) - T(X)$ ha $\E^\theta[V(X)] = 0$ per ogni
+$\theta$, e quindi
+\begin{align*}
+  \Var_\theta(W(X)) &= \Var_\theta(T(X) + V(X))
+  = \Var_\theta(T(X)) + \Var_\theta(V(X)) + 2 \underbrace{\Cov_\theta(T(X), V(X))}_{= 0} \\
+  &= \Var_\theta(T(X)) + \Var_\theta(V(X)) \ge \Var_\theta(T(X)):
+\end{align*}
+$T(X)$\pag{196} ha varianza più piccola di ogni altro stimatore non
+distorto.
+\end{proof}
+
+\begin{esempio}{6.7}[la media empirica di un campione di Bernoulli]
+Sia $X_1, \dots, X_n$ un campione di leggi di Bernoulli: si verifica
+che la media empirica $\bar X$ è uno stimatore UVM. Sia $V$ una
+funzione tale che $\E^\theta[V(X_1, \dots, X_n)] = 0$ per ogni
+$\theta \in [0, 1]$, cioè
+\[
+  \sum_{\omega \in \Omega} V(\omega_1, \dots, \omega_n)\,
+  \theta^{\omega_1 + \dots + \omega_n} (1 - \theta)^{n - \omega_1 - \dots - \omega_n} = 0.
+\]
+La relazione vale per ogni $\theta$, quindi è nulla anche la sua
+derivata rispetto a $\theta$. Con $s_n = \omega_1 + \dots + \omega_n$,
+in modo che $n\bar X = s_n$, derivando
+\begin{align*}
+  0 &= \sum_{\omega \in \Omega} V(\omega) \Bigl\{s_n \theta^{s_n - 1} (1 - \theta)^{n - s_n}
+       - (n - s_n) \theta^{s_n} (1 - \theta)^{n - s_n - 1}\Bigr\} \\
+    &= \sum_{\omega \in \Omega} V(\omega) \Bigl\{\frac{s_n}{\theta} - \frac{n - s_n}{1 - \theta}\Bigr\}
+       \theta^{s_n} (1 - \theta)^{n - s_n} \\
+    &= n \Bigl(\frac{1}{\theta} + \frac{1}{1 - \theta}\Bigr) \sum_{\omega \in \Omega} \bar X(\omega) V(\omega)\,
+       \theta^{s_n} (1 - \theta)^{n - s_n}
+       - \frac{n}{1 - \theta} \sum_{\omega \in \Omega} V(\omega)\, \theta^{s_n} (1 - \theta)^{n - s_n} \\
+    &= n \Bigl(\frac{1}{\theta} + \frac{1}{1 - \theta}\Bigr) \E^\theta[\bar X V]
+       - \frac{n}{1 - \theta} \E^\theta[V(X)]
+     = n \Bigl(\frac{1}{\theta} + \frac{1}{1 - \theta}\Bigr) \E^\theta[\bar X V].
+\end{align*}
+La condizione del Teorema~6.6 è verificata e $\bar X$ è uno stimatore
+UVM.
+\end{esempio}
+
+\begin{correzione}[Esempio 6.7, p.~196]
+Nella prima riga del calcolo il libro scrive l'esponente
+$(1 - \theta)^{ns_n - 1}$: la derivata di $(1 - \theta)^{n - s_n}$ è
+$-(n - s_n)(1 - \theta)^{n - s_n - 1}$.
+\end{correzione}
+
+\begin{esempio}{6.8}[campioni gaussiani]
+Sia $X = (X_1, \dots, X_n)$ un campione di rango $n$ di leggi
+$N(\mu, \sigma^2)$, con il parametro $\theta = (\mu, \sigma^2)$ da
+stimare. Gli stimatori
+\[
+  \bar X = \frac{1}{n} (X_1 + \dots + X_n), \qquad
+  S^2 = \frac{1}{n - 1} \sum_{i=1}^{n} (X_i - \bar X)^2
+\]
+sono stimatori UVM di $\mu$ e di $\sigma^2$ rispettivamente.
+Sia\pag{197} $V$ una funzione con $\E^\theta[V(X)] = 0$ per ogni
+$\theta = (\mu, \sigma^2)$, cioè
+\begin{equation}
+  \frac{1}{(2\pi\sigma^2)^{n/2}} \int_{-\infty}^{+\infty} V(x_1, \dots, x_n)
+  \exp\Bigl(-\frac{\sum_{i=1}^{n} (x_i - \mu)^2}{2\sigma^2}\Bigr) \dd x_1 \dots \dd x_n
+  = \E^\theta[V(X)] = 0. \tag{6.2}
+\end{equation}
+\end{esempio}
+
+\begin{esempio}{6.8}[continuazione]
+Derivando rispetto a $\mu$ sotto il segno d'integrale (cosa che si può
+giustificare rigorosamente)
+\begin{align*}
+  0 &= \frac{1}{(2\pi\sigma^2)^{n/2}} \int_{-\infty}^{+\infty} V(x_1, \dots, x_n)
+       \frac{2 \sum_{i=1}^{n} (x_i - \mu)}{2\sigma^2}
+       \exp\Bigl(-\frac{\sum_{i=1}^{n} (x_i - \mu)^2}{2\sigma^2}\Bigr) \dd x_1 \dots \dd x_n \\
+    &= \frac{1}{(2\pi\sigma^2)^{n/2}} \int_{-\infty}^{+\infty} V(x_1, \dots, x_n)
+       \Bigl(\frac{n\bar x}{\sigma^2} - \frac{n\mu}{\sigma^2}\Bigr)
+       \exp\Bigl(-\frac{\sum_{i=1}^{n} (x_i - \mu)^2}{2\sigma^2}\Bigr) \dd x_1 \dots \dd x_n \\
+    &= \frac{n}{\sigma^2} \E^\theta[V(X) \bar X] - \frac{n\mu}{\sigma^2} \E^\theta[V(X)]
+     = \frac{n}{\sigma^2} \E^\theta[V(X) \bar X].
+\end{align*}
+Per il Teorema~6.6 $\bar X$ è uno stimatore UVM di $\mu$. Con calcoli
+simili, derivando rispetto a $\sigma^2$, si verifica che $S^2$ è uno
+stimatore UVM di $\sigma^2$.
+\end{esempio}
+
+Gli stessi ragionamenti si possono ripetere per altri campioni: per
+esempio, se $X_1, \dots, X_n$ è un campione di leggi di Poisson di
+parametro $\lambda$, $\bar X$ è uno stimatore UVM di $\lambda$ (che per
+le leggi di Poisson è anche la media). Allo stesso modo si trattano i
+campioni di leggi geometriche, gamma, \ldots
+
+Ciò non significa che questi siano gli unici stimatori da prendere in
+considerazione: chiedere che la varianza sia minima è ragionevole, ma
+non è l'unico criterio. Nel prossimo paragrafo si vedranno stimatori
+importanti che non sono UVM.
+
+% =====================================================================
+\sezionefacoltativa{Stimatori di massima verosimiglianza}
+% =====================================================================
+
+Sia\pag{198} $(\Omega, \A, (\P^\theta)_{\theta \in \Theta})$ un modello
+statistico in cui l'osservazione è data dalle v.a.\ $X_1, \dots, X_n$.
+Se $X_1, \dots, X_n$ hanno densità congiunta (discreta o continua)
+$L_\theta$ rispetto a $\P^\theta$, un modo ragionevole di costruire uno
+stimatore $T$ è il seguente: se l'osservazione è
+$X(\omega) = (X_1(\omega), \dots, X_n(\omega))$, si decide che il vero
+valore di $\theta$ è quello per cui la funzione
+$\theta \mapsto L_\theta(X(\omega))$ è massima. Se la densità $L_\theta$
+è discreta, è il valore di $\theta$ per cui l'osservazione $X(\omega)$
+è la più probabile. La funzione $\theta \mapsto L_\theta(x)$ si chiama
+\emph{funzione di verosimiglianza} (\emph{likelihood} in inglese), da
+cui il nome dello stimatore.
+
+\begin{definizione}{6.9}[stimatore di massima verosimiglianza]
+Uno stimatore $T$ è \emph{di massima verosimiglianza} se per ogni
+$\omega \in \Omega$ la funzione di verosimiglianza
+$\theta \mapsto L_\theta(X(\omega))$ raggiunge il suo massimo per
+$\theta = T(\omega)$.
+\end{definizione}
+
+Sia $X(\omega) = x = (x_1, \dots, x_n)$. Se $\theta \mapsto L_\theta(x)$
+ha più di un punto di massimo assoluto, lo stimatore di massima
+verosimiglianza non è unico.
+
+In pratica il calcolo dello stimatore di massima verosimiglianza si
+riduce al calcolo del massimo di una funzione: se $\Theta$ è un aperto
+di $\R^d$ si cercano di solito gli zeri del gradiente di
+$\theta \mapsto L_\theta(x)$. Spesso è più comodo cercare i punti di
+massimo di $\theta \mapsto \log L_\theta(x)$: il problema è
+equivalente, perché i punti di massimo delle due funzioni sono gli
+stessi. Se il modello è un campione di rango $n$ di leggi di densità
+$f_\theta$ (continue o discrete), allora
+$L_\theta(x) = f_\theta(x_1) \cdots f_\theta(x_n)$, e
+$\theta \in \Theta$ è un punto critico per
+$\theta \mapsto \log L_\theta(x)$ se e solo se
+\begin{equation}
+  \sum_{i=1}^{n} \operatorname{grad}_\theta \log f_\theta(x_i) = 0. \tag{6.3}
+\end{equation}
+È l'\emph{equazione di verosimiglianza}. Una sua soluzione è solo un
+punto critico del gradiente, non necessariamente un punto di massimo;
+molto spesso (anche se non sempre) però il valore di $\theta$ così
+ottenuto è unico ed è un punto di massimo.
+
+\begin{esempio}{6.10}[campione gaussiano]
+Sia dato un campione di rango $n$ di leggi $N(\mu, \sigma^2)$, con $\mu$
+e $\sigma^2$ entrambi sconosciuti. Si cerca lo stimatore di massima
+verosimiglianza\pag{199} di $\theta = (\mu, \sigma^2)$ risolvendo la
+(6.3). Qui
+\[
+  f_\theta(x) = \frac{1}{\sqrt{2\pi}\,\sigma} \exp\Bigl(-\frac{(x - \mu)^2}{2\sigma^2}\Bigr),
+\]
+\[
+  \frac{\partial}{\partial\mu} \log f_{\mu,\sigma}(x) = \frac{x - \mu}{\sigma^2},
+  \qquad
+  \frac{\partial}{\partial\sigma} \log f_{\mu,\sigma}(x) = \frac{(x - \mu)^2 - \sigma^2}{\sigma^3},
+\]
+e la (6.3) diventa
+\[
+  \sum_{i=1}^{n} (x_i - \mu) = 0, \qquad \sum_{i=1}^{n} (x_i - \mu)^2 = n\sigma^2,
+\]
+con soluzione
+\[
+  \hat\mu = \frac{1}{n} \sum_{i=1}^{n} X_i, \qquad
+  \hat\sigma^2 = \frac{1}{n} \sum_{i=1}^{n} (X_i - \hat\mu)^2.
+\]
+Si verifica direttamente che $(\hat\mu, \hat\sigma^2)$ è un punto di
+massimo per la verosimiglianza, quindi è lo stimatore di massima
+verosimiglianza di $(\mu, \sigma^2)$. Confrontando con l'Esempio~6.4,
+$\hat\mu$ coincide con $\bar X$, mentre $\hat\sigma^2$ è distorto:
+\[
+  \E^\theta[\hat\sigma^2] = \frac{n - 1}{n}\, \sigma^2.
+\]
+Per $n$ grande però $\hat\sigma^2$ differisce poco dallo stimatore UVM
+$S^2$.
+\end{esempio}
+
+\begin{correzione}[Esempio 6.10, p.~199]
+Il libro scrive $\hat\sigma^2 = \frac{1}{n} \sum_{i=1}^{n} (X_i - \hat\mu)$,
+senza il quadrato (così sarebbe identicamente nullo).
+\end{correzione}
+
+Il criterio di massima verosimiglianza è molto utile perché dà un
+metodo di calcolo degli stimatori anche dove, a differenza degli esempi
+visti finora, l'intuizione non suggerisce uno stimatore ragionevole.
+Questi stimatori hanno inoltre un buon comportamento asintotico: si può
+dimostrare, per esempio nel caso dei campioni, che per $n \to \infty$
+convergono al valore da stimare meglio di ogni altro stimatore (in un
+senso che qui non si precisa).
+
+% =====================================================================
+\sezionefacoltativa{Stimatori di Bayes}
+% =====================================================================
+
+Finora\pag{200} si è supposto che non ci fossero motivi a priori per
+considerare alcuni valori di $\theta \in \Theta$ più probabili di altri.
+Non è sempre così: nell'Esercizio~1.10 si vuole stimare da quale urna
+sia stata fatta l'estrazione, sapendo che ha dato una pallina bianca e
+una rossa. Una strategia ragionevole è calcolare la probabilità
+condizionale $p_i$ che l'urna scelta sia la $i$-esima, dato il
+risultato, e decidere che l'urna scelta è quella con il $p_i$ più alto.
+Il risultato naturalmente cambia a seconda che all'inizio le urne siano
+equiprobabili oppure no.
+
+In generale si suppone che il parametro $\theta \in \Theta$ sia scelto
+con una certa distribuzione di probabilità $q$; per semplicità $\Theta$
+è $\R$ o un suo intervallo. Dire che $\theta$ è scelto con densità $q$
+e che, se $\theta$ è il vero valore, l'osservazione ha densità
+$x \mapsto p_\theta(x)$, equivale a dare per il vettore $(\theta, X)$
+la legge di $\theta$ e la legge condizionale di $X$ dato $\theta$. La
+legge congiunta di $(\theta, X)$ ha quindi densità
+\[
+  g(\theta, x) = q(\theta)\, p_\theta(x),
+\]
+la legge dell'osservazione $X$ è la seconda marginale di $g$,
+\[
+  g_2(x) = \int_\Theta q(\theta)\, p_\theta(x) \,\dd\theta,
+\]
+e la densità condizionale di $\theta$ dato $X = x$ è
+\[
+  \bar q_x(\theta) = \frac{q(\theta)\, p_\theta(x)}{g_2(x)}.
+\]
+Come stimatore si sceglie il valore di $\theta$ che rende minimo il
+rischio quadratico rispetto alla legge $\bar q_x$, cioè il valore
+$\tilde\theta$ che rende minima
+\[
+  R_x(z) = \int_\Theta (z - \theta)^2\, \bar q_x(\theta) \,\dd\theta.
+\]
+Dal paragrafo sulle speranze condizionali si sa che il minimo di $R_x$
+si ha nella media di $\bar q_x$: la quantità
+\[
+  \tilde\theta = \int_\Theta \theta\, \bar q_x(\theta) \,\dd\theta
+\]
+è\pag{201} lo stimatore cercato, purché $\tilde\theta \in \Theta$.
+
+$\tilde\theta$ non è altro che la speranza condizionale di $\theta$
+dato $X = x$.
+
+\begin{definizione}{}[legge a priori, a posteriori, stimatore di Bayes]
+La densità $q$ si chiama \emph{legge a priori}, $\bar q_x$ \emph{legge a
+posteriori}. Lo stimatore $\tilde\theta$, media della legge a
+posteriori, si chiama \emph{stimatore di Bayes}.
+\end{definizione}
+
+\begin{esempio}{6.11}[campione gaussiano con legge a priori normale]
+Si osserva un campione di rango $n$ di leggi $N(\theta, 1)$, con il
+parametro $\theta$ da stimare, e si sa a priori che $\theta$ segue una
+legge $N(0, \sigma^2)$. Si calcolano la legge a posteriori e lo
+stimatore di Bayes. La legge congiunta di $(\theta, X)$ ha densità
+\begin{align*}
+  g(\theta, x) &= \frac{1}{\sqrt{2\pi}\,\sigma} e^{-\theta^2/(2\sigma^2)}
+                  \frac{1}{(2\pi)^{n/2}} e^{-\frac12 \sum_{i=1}^{n} |x_i - \theta|^2} \\
+  &= \frac{1}{(2\pi)^{(n+1)/2}\,\sigma}
+     \exp\Bigl[-\frac12 \Bigl(\theta^2\, \frac{1 + n\sigma^2}{\sigma^2}
+     - 2\theta \sum_{i=1}^{n} x_i + \sum_{i=1}^{n} |x_i|^2\Bigr)\Bigr],
+\end{align*}
+che è una legge normale. Con i metodi del \S3.11 e un po' di pazienza
+(si veda anche l'Esercizio~3.25) si ricava che la legge condizionale di
+$\theta$ dato $X = x$, $x \in \R^n$, è normale di media e varianza
+\begin{equation}
+  \frac{n\sigma^2}{1 + n\sigma^2}\, \bar x, \qquad \frac{\sigma^2}{1 + n\sigma^2}. \tag{6.4}
+\end{equation}
+Lo stimatore di Bayes $\tilde\theta$, media della legge a posteriori,
+è quindi la prima quantità in (6.4).
+
+Si vedono qui due aspetti tipici della procedura bayesiana. Lo
+stimatore di Bayes è distorto:
+\[
+  \E^\theta[\tilde\theta] = \frac{n\sigma^2}{1 + n\sigma^2} \E^\theta[\bar X]
+  = \frac{n\sigma^2}{1 + n\sigma^2}\, \theta,
+\]
+anche se per $n \to \infty$ la differenza fra $\E^\theta[\tilde\theta]$
+e $\theta$ tende a 0. Inoltre la legge a posteriori ha varianza più
+piccola di quella a priori, e decrescente a 0 per $n \to \infty$.
+\end{esempio}
+
+\begin{correzione}[Esempio 6.11, p.~201]
+Il libro dice di calcolare la legge condizionale ``di $Z$ dato
+$X = x$'': si tratta della legge condizionale di $\theta$ (nella
+notazione dell'Esercizio~3.25 il parametro si chiamava $Z$).
+\end{correzione}
+
+Nel prossimo esempio la legge $p_\theta$ dell'osservazione è discreta.
+
+\begin{esempio}{6.12}[moneta con legge a priori Beta]
+Si\pag{202} vuole stimare la probabilità $\theta$, $0 \le \theta \le 1$,
+che il lancio di una moneta dia testa. È ragionevole pensare a priori
+che non tutti i valori di $\theta$ siano equiprobabili, e aspettarsi
+$\theta$ vicino a $\frac12$ piuttosto che a 0 o a 1. Fra le distribuzioni
+su $[0, 1]$ che privilegiano i valori intorno a $\frac12$ ci sono alcune
+leggi Beta: le leggi $\beta(\alpha, \beta)$, $\alpha, \beta > 0$
+(Esercizio~4.5), hanno densità
+\[
+  q(t) = \frac{\Gamma(\alpha + \beta)}{\Gamma(\alpha) \Gamma(\beta)}\, t^{\alpha - 1} (1 - t)^{\beta - 1}
+\]
+per $t \in [0, 1]$, e $q(t) = 0$ altrimenti. Uno studio di funzione
+mostra che se $\alpha = \beta > 1$ la densità $q$ si annulla in 0 e in 1
+e ha un massimo per $t = \frac12$: può quindi servire come legge a
+priori nel problema.
+\end{esempio}
+
+\begin{esempio}{6.12}[continuazione]
+Si calcola lo stimatore di Bayes con una legge a
+priori $\beta(\alpha, \beta)$, quando l'osservazione è il risultato di
+$n$ lanci. Sia $x = (x_1, \dots, x_n)$ l'osservazione, con $x_i$ uguale
+a 0 o a 1 a seconda che l'$i$-esimo lancio abbia dato croce o testa. La
+densità congiunta di $(\theta, x)$ è
+\[
+  g(\theta, x) = \frac{\Gamma(\alpha + \beta)}{\Gamma(\alpha) \Gamma(\beta)}\,
+  \theta^{\alpha - 1} (1 - \theta)^{\beta - 1}\,
+  \theta^{x_1 + \dots + x_n} (1 - \theta)^{n - x_1 - \dots - x_n},
+\]
+cioè, scrivendo $x_1 + \dots + x_n = n\bar x$,
+\begin{equation}
+  g(\theta, x) = \frac{\Gamma(\alpha + \beta)}{\Gamma(\alpha) \Gamma(\beta)}\,
+  \theta^{\alpha + n\bar x - 1} (1 - \theta)^{\beta + n - n\bar x - 1}. \tag{6.5}
+\end{equation}
+La densità (discreta, qui) di $X$ è
+\[
+  g_2(x) = \frac{\Gamma(\alpha + \beta)}{\Gamma(\alpha) \Gamma(\beta)}
+  \int_0^1 \theta^{\alpha + n\bar x - 1} (1 - \theta)^{\beta + n - n\bar x - 1} \,\dd\theta,
+\]
+e la legge condizionale di $\theta$ dato $X = x$ è della forma
+\[
+  \bar q_x(\theta) = \frac{g(\theta, x)}{g_2(x)}
+  = \text{cost} \cdot \theta^{\alpha + n\bar x - 1} (1 - \theta)^{\beta + n - n\bar x - 1}:
+\]
+è la legge $\beta(\alpha + n\bar x, \beta + n - n\bar x)$. Lo stimatore
+di Bayes $\tilde\theta$ è la media di questa densità, quindi
+(Esercizio~4.5)
+\[
+  \tilde\theta = \frac{\alpha + n\bar x}{\alpha + \beta + n}.
+\]
+\end{esempio}
+
+\begin{esempio}{6.12}[continuazione]
+Se\pag{203} per esempio si fosse scelto $\alpha = \beta = 2$ e in 5
+lanci si fossero ottenute 4 teste ($n\bar x = 4$), la legge a
+posteriori sarebbe stata $\beta(6, 3)$ e
+$\tilde\theta = \frac23 = 0{,}66$. La Figura~6.1 riporta le densità a
+priori e a posteriori e i valori di $\bar x$ e $\tilde\theta$. Si
+vede, anche graficamente, che la legge a posteriori ha varianza minore
+di quella a priori e che $\tilde\theta \ne \bar x$: in un certo senso
+$\tilde\theta$ si ottiene ``correggendo'' $\bar x$ per tener conto del
+fatto che a priori il valore più probabile era $\theta = \frac12$.
+\begin{center}
+\input{figure/cap6-bayes}\par
+{\footnotesize\color{grigio}Figura 6.1: legge a priori $\beta(2, 2)$
+(tratteggiata) e legge a posteriori $\beta(6, 3)$}
+\end{center}
+\end{esempio}
+
+L'Esempio~6.12 mette in evidenza un problema frequente nella stima
+bayesiana: la scelta di una distribuzione a priori ragionevole. La
+scelta di $\beta(2, 2)$ non era certo l'unica possibile. L'esempio
+mostra anche che, se la legge a priori è Beta e l'osservazione è un
+campione di Bernoulli, la legge a posteriori è ancora Beta (con
+parametri diversi). Un fenomeno simile (legge a priori della stessa
+famiglia della legge a posteriori) si è già visto nell'Esempio~6.11, e
+si ritroverà negli esercizi.
+
+Per uno stimatore $T$ del parametro $\theta$ si consideri la funzione
+\[
+  R_q(T) = \int_\Theta \E^\theta[(T - \theta)^2]\, q(\theta) \,\dd\theta:
+\]
+in un certo senso $R_q(T)$ è il rischio quadratico di $T$ pesato con la
+distribuzione a priori $q$.
+
+\begin{proposizione}{6.13}
+Lo\pag{204} stimatore di Bayes $\tilde\theta$ è quello che rende minimo
+il rischio $R_q(T)$.
+\end{proposizione}
+
+\begin{proof}
+Se $X$ è l'osservazione, per uno stimatore $V(X)$
+\[
+  R_q(V(X)) = \int_\Theta \E^\theta[(V(X) - \theta)^2]\, q(\theta) \,\dd\theta
+  = \int_\Theta q(\theta) \,\dd\theta \int (V(x) - \theta)^2 p_\theta(x) \,\dd x.
+\]
+Poiché $p_\theta(x) q(\theta) = g(\theta, x) = g_2(x)\, \bar q_x(\theta)$,
+\begin{align*}
+  R_q(V(X)) &= \int g_2(x) \,\dd x \int_\Theta (V(x) - \theta)^2\, \bar q_x(\theta) \,\dd\theta \\
+  &\ge \int g_2(x) \,\dd x \int_\Theta (\tilde\theta(x) - \theta)^2\, \bar q_x(\theta) \,\dd\theta
+   = R_q(\tilde\theta(X)),
+\end{align*}
+perché $\tilde\theta(x)$ è il punto di minimo della funzione
+$y \mapsto \int (y - \theta)^2\, \bar q_x(\theta) \,\dd\theta$, e quindi
+$\int (\tilde\theta(x) - \theta)^2\, \bar q_x(\theta) \,\dd\theta \le
+\int (V(x) - \theta)^2\, \bar q_x(\theta) \,\dd\theta$ per ogni valore
+$V(x)$.
+\end{proof}
+
+Può succedere che la media della distribuzione a posteriori non stia in
+$\Theta$: allora lo stimatore $\tilde\theta$ si calcola cercando il
+valore $\theta \in \Theta$ che rende minimo il rischio a posteriori
+$R_x$.
+
+Una variante di questi metodi è il cosiddetto MAP (\emph{maximum a
+posteriori likelihood}): si stima $\theta$ con il valore di
+$z \in \Theta$ che rende massima la densità a posteriori
+$z \mapsto \bar q_x(z)$. Il MAP è preferibile quando il calcolo di
+$\tilde\theta$ è intrattabile, e quando non è naturale considerare
+$\Theta$ come un sottoinsieme di $\R^n$. È un MAP lo stimatore
+considerato implicitamente nell'Esercizio~1.10.
+
+% =====================================================================
+\section{Test}
+% =====================================================================
+
+Un\pag{205} problema particolare è stabilire se la probabilità incognita
+$\P^\theta$ goda o no di una certa proprietà: nell'Esempio~6.1 ci si
+chiedeva se la moneta fosse equilibrata, cioè se $\theta = \frac12$
+oppure $\theta \ne \frac12$.
+
+In un problema di test c'è una partizione $\{\Theta_H, \Theta_A\}$ di
+$\Theta$ e si vuole stabilire se $\theta \in \Theta_H$ oppure no.
+Nell'Esempio~6.1, $\Theta_H = \{\frac12\}$ e
+$\Theta_A = [0, 1] \setminus \{\frac12\}$.
+
+\begin{definizione}{}[ipotesi, alternativa, regione critica]
+$\Theta_H$ si chiama l'\emph{ipotesi}, $\Theta_A$ l'\emph{alternativa}.
+La regola di decisione è una funzione $T$ dell'osservazione a valori
+nell'insieme $\{H, A\}$, che decide, in funzione dell'osservazione
+$\omega$, se $\theta \in \Theta_H$ oppure no. Poiché $T$ ha due soli
+valori, definirla equivale a dare l'insieme degli $\omega$ in cui vale
+$A$: risolvere un test equivale a dare una partizione $\{D, D\cmp\}$ di
+$\Omega$, dove $D = \{\omega : T(\omega) = A\}$ è la regione di
+$\Omega$ che porta al rigetto dell'ipotesi. $D$ si chiama \emph{regione
+critica} (o \emph{di rigetto}) del test; si suppone sempre $D \in \A$.
+\end{definizione}
+
+\begin{correzione}[p.~205]
+Il libro scrive $D = \{\omega ; T(\omega) = \Theta_A\}$: $T$ ha valori
+in $\{H, A\}$, quindi è $D = \{\omega : T(\omega) = A\}$.
+\end{correzione}
+
+Qualunque sia la regione critica, se l'ipotesi è vera c'è una
+probabilità positiva di osservare un $\omega \in D$ e quindi di
+respingere un'ipotesi vera (\emph{errore di prima specie}). Allo stesso
+modo c'è una probabilità positiva di accettare un'ipotesi falsa
+(\emph{errore di seconda specie}).
+
+\begin{definizione}{}[livello e potenza]
+Si chiama \emph{livello} del test di regione critica $D$ la quantità
+\[
+  \alpha_D = \sup_{\theta \in \Theta_H} \P^\theta(D).
+\]
+Si chiama \emph{potenza} del test la funzione $\pi_D$, definita su
+$\Theta_A$ a valori in $[0, 1]$, data da $\pi_D(\theta) = \P^\theta(D)$.
+\end{definizione}
+
+$\P^\theta(D)$ è la probabilità di rigettare l'ipotesi quando il vero
+parametro è $\theta$: il livello è il sup delle probabilità di
+commettere un errore di prima specie. L'errore di seconda specie ha
+probabilità $\P^\theta(D\cmp) = 1 - \P^\theta(D)$ per $\theta \in
+\Theta_A$: la potenza è 1 meno la probabilità dell'errore di seconda
+specie. Si noti che il livello è un numero, mentre la potenza \emph{è
+una funzione}.
+
+I due tipi di errore non hanno un ruolo simmetrico: un errore di prima
+specie è considerato molto più grave di uno di seconda. Per
+esempio,\pag{206} quando si controlla l'efficacia di un farmaco si fa
+l'ipotesi che \emph{non} sia efficace: è più grave attribuire a torto
+al farmaco proprietà che non ha che il contrario.
+
+L'approccio usuale è quindi il seguente: si fissa il livello $\alpha$
+del test (tipicamente $\alpha = 10\%$, $5\%$, $1\%$) e fra tutti i test
+di livello $\le \alpha$ si cerca quello più potente (quello con la
+funzione di potenza più grande). Non è detto che un test più potente di
+tutti esista: dati due test $D_1$ e $D_2$, può succedere che sia
+$\pi_{D_1}(\theta) > \pi_{D_2}(\theta)$ per alcuni $\theta \in \Theta_A$
+e il contrario per altri, e allora i due test non sono confrontabili.
+
+\begin{esempio}{6.14}[un fenomeno d'imitazione?]
+La settimana dopo il suicidio di un famoso cantante, in una città si
+registrano 12 suicidi, contro una media di 8. Si può dire che c'è stato
+un fenomeno d'imitazione?
+
+Se ogni cittadino ha una probabilità $p$ di suicidarsi e il fatto che
+una persona si suicidi non influenza il comportamento degli altri, il
+numero $X$ di suicidi è una v.a.\ $B(n, p)$, dove $n$ è il numero degli
+abitanti. Poiché è ragionevole supporre $p$ molto piccolo e $n$ molto
+grande, si può approssimare questa legge con una legge di Poisson di
+parametro $\lambda = np$: in condizioni normali la v.a.\ $X$ ``numero di
+suicidi'' è di Poisson di parametro $\lambda = 8$.
+
+Se c'è stato un fenomeno d'imitazione, ora $X$ segue una legge di
+Poisson di parametro $\lambda$ diverso da 8. Come modello si usa
+dunque un campione (di rango 1) di leggi di Poisson di parametro
+$\theta \in \Theta = \mathopen]0, +\infty\mathclose[$, con l'ipotesi
+$\Theta_H = \mathopen]0, 8]$ e l'alternativa
+$\Theta_A = \mathopen]8, +\infty\mathclose[$. È ragionevole respingere
+l'ipotesi se il valore di $X$ è troppo grande. Fissato il livello
+$\alpha = 5\%$, si sceglie come regione di rigetto $D = \{X \ge k\}$, con
+$k$ tale che $\P\{X \ge k\} \le 0{,}05$ se $X$ è di Poisson di parametro
+8 (per l'Esercizio~2.18 la f.r.\ di una legge di Poisson decresce con il
+parametro, quindi il sup su $\Theta_H$ si raggiunge in $\theta = 8$).
+Calcolando numericamente la f.r.\ di questa legge
+\[
+  \P\{X \ge 12\} = 0{,}112, \qquad
+  \P\{X \ge 13\} = 0{,}064, \qquad
+  \P\{X \ge 14\} = 0{,}034.
+\]
+L'ipotesi dunque \emph{non} è respinta: il valore 12 non basta a
+stabilire che si sia manifestato un fenomeno sociale rilevante. La
+regione critica del test al livello $\alpha = 0{,}05$ è
+$D = \{X \ge 14\}$: se si fosse osservato un valore $\ge 14$ il dato
+sarebbe stato significativo.
+\end{esempio}
+
+\begin{correzione}[Esempio 6.14, p.~206]
+Nella scansione del libro i numeri dell'esempio (i suicidi osservati,
+le tre probabilità, il rimando all'esercizio e la regione critica)
+sono corretti a mano. I valori qui sopra sono quelli corretti, ricalcolati
+con la legge di Poisson di parametro 8.
+\end{correzione}
+
+% =====================================================================
+\section{Stima e test per campioni gaussiani}
+% =====================================================================
+
+In\pag{207} questo paragrafo si risolvono i problemi di stima e di test
+per campioni di legge normale.
+
+\begin{definizione}{}[legge $t$ di Student]
+Si chiama \emph{legge $t$ di Student con $n$ gradi di libertà}, e si
+indica con $t(n)$, la legge di una v.a.\ $Z$ della forma
+\[
+  Z = \frac{X}{\sqrt{Y}} \sqrt{n},
+\]
+dove $X$ e $Y$ sono v.a.\ indipendenti di legge rispettivamente
+$N(0, 1)$ e $\chi^2(n)$.
+\end{definizione}
+
+Non è difficile calcolare la densità di una legge $t(n)$, ma per gli
+scopi presenti basta conoscerne numericamente la funzione di
+ripartizione, e per questo ci sono le tavole. I valori tabulati si
+avvicinano per $n$ grande a quelli della legge $N(0, 1)$: si può
+dimostrare (Esercizio~4.4) che se $X_n \sim t(n)$, allora $X_n$ converge
+in legge a una v.a.\ $N(0, 1)$. Lo suggeriscono anche le figure: la
+densità $t(n)$ ha anch'essa un andamento a campana, ma decresce più
+lentamente all'infinito.
+
+\begin{center}
+\begin{tabular}{c@{\qquad}c}
+\input{figure/cap6-student-1} & \input{figure/cap6-student-9} \\[0.2em]
+{\footnotesize\color{grigio}Figura 6.2: $N(0, 1)$ (tratteggiata) e $t(1)$} &
+{\footnotesize\color{grigio}Figura 6.3: $N(0, 1)$ (tratteggiata) e $t(9)$}
+\end{tabular}
+\end{center}
+
+Una v.a.\ $Z$ di Student è simmetrica, cioè $Z$ e $-Z$ hanno la stessa
+legge: le v.a.\ $N(0, 1)$ sono simmetriche e quindi
+\[
+  -Z = \frac{-X}{\sqrt{Y}} \sqrt{n} \sim \frac{X}{\sqrt{Y}} \sqrt{n} = Z.
+\]
+
+\begin{definizione}{}[quantili]
+Si chiama \emph{quantile di ordine $\alpha$}, $0 < \alpha < 1$, di una
+v.a.\ $X$ il più grande numero\pag{208} $q_\alpha$ tale che
+\[
+  F_X(q_\alpha) = \P\{X \le q_\alpha\} \le \alpha.
+\]
+\end{definizione}
+
+Se $X$ è una v.a.\ continua, $F_X$ è continua e per il teorema dei
+valori intermedi l'equazione $F_X(x) = \alpha$ ha soluzione per ogni
+$0 < \alpha < 1$. Se inoltre $F_X$ è strettamente crescente (come quando
+$X$ ha densità strettamente positiva) la soluzione è unica, e $q_\alpha$
+è l'unico numero reale $x$ tale che $\P\{X \le x\} = \alpha$. Nel
+seguito si indicano con
+\begin{itemize}
+  \item $\phi_\alpha$ il quantile di ordine $\alpha$ di una legge
+        $N(0, 1)$;
+  \item $t_\alpha(n)$ il quantile di ordine $\alpha$ di una legge $t(n)$;
+  \item $\chi^2_\alpha(n)$ il quantile di ordine $\alpha$ di una legge
+        $\chi^2(n)$.
+\end{itemize}
+Se $Y \sim N(0, 1)$,
+$\P\{Y \ge \phi_{1-\alpha}\} = 1 - \P\{Y \le \phi_{1-\alpha}\} = \alpha$, e
+per la simmetria della legge normale anche
+$\P\{Y \le -\phi_{1-\alpha}\} = \P\{Y \ge \phi_{1-\alpha}\} = \alpha$
+(quindi $-\phi_\alpha = \phi_{1-\alpha}$). In particolare
+\[
+  \P\{|Y| \ge \phi_{1-\alpha/2}\} = \P\{Y \le -\phi_{1-\alpha/2}\} + \P\{Y \ge \phi_{1-\alpha/2}\}
+  = \frac{\alpha}{2} + \frac{\alpha}{2} = \alpha.
+\]
+Poiché\pag{209} anche le leggi di Student sono simmetriche, se
+$Z \sim t(n)$ allo stesso modo
+\[
+  \P\{Z \le -t_{1-\alpha}(n)\} = \alpha, \qquad
+  \P\{|Z| \ge t_{1-\alpha/2}(n)\} = \alpha.
+\]
+
+\begin{approfondimento}[la definizione di quantile]
+Per una v.a.\ continua, l'unico caso usato nel capitolo, il più grande
+$q_\alpha$ con $F_X(q_\alpha) \le \alpha$ è la soluzione di
+$F_X(x) = \alpha$. Per una v.a.\ discreta la definizione va precisata:
+se $F_X$ salta il valore $\alpha$ in un punto $a$, l'insieme dei $q$ con
+$F_X(q) \le \alpha$ è la semiretta aperta $]-\infty, a[$, che non ha
+massimo (in questi casi si prende di solito $q_\alpha = a$).
+\end{approfondimento}
+
+In questo paragrafo $X_1, \dots, X_n$ è un campione di leggi normali.
+Nel \S6.10 si dimostrerà (Corollario~6.27) un'importante proprietà dei
+campioni gaussiani: posto
+\[
+  \bar X = \frac{1}{n} \sum_{i=1}^{n} X_i, \qquad
+  S^2 = \frac{1}{n - 1} \sum_{i=1}^{n} (X_i - \bar X)^2,
+\]
+si ha
+\[
+  Z = \sqrt{n}\, \frac{\bar X - \mu}{\sigma} \sim N(0, 1), \qquad
+  W = \frac{S^2}{\sigma^2} (n - 1) \sim \chi^2(n - 1),
+\]
+e inoltre queste due v.a.\ \emph{sono indipendenti} (fatto non ovvio,
+perché $\bar X$ interviene nel calcolo di $S^2$). Quindi la v.a.
+\[
+  T = \frac{Z}{\sqrt{W}} \sqrt{n - 1} = \frac{\sqrt{n}\, (\bar X - \mu)}{S}
+\]
+è di Student $t(n - 1)$. È importante perché per calcolare $T$ non
+occorre conoscere la varianza $\sigma^2$, che in genere non è nota.
+
+\subsection*{a) Stima della media}
+
+Si calcola un intervallo di fiducia di livello $\alpha$ per la media
+$\mu$.
+
+\emph{Primo caso}: $X_1, \dots, X_n$ è un campione di leggi
+$N(\theta, \sigma^2)$, dove $\sigma^2 > 0$ è fissata e nota. Allora
+$\frac{\sqrt{n}}{\sigma} (\bar X - \theta) \sim N(0, 1)$ e
+\[
+  1 - \alpha = \P^\theta\Bigl\{\Bigl|\frac{\sqrt{n}}{\sigma} (\bar X - \theta)\Bigr| \le \phi_{1-\alpha/2}\Bigr\}
+  = \P^\theta\Bigl\{\bar X - \frac{\sigma}{\sqrt{n}} \phi_{1-\alpha/2} \le \theta
+    \le \bar X + \frac{\sigma}{\sqrt{n}} \phi_{1-\alpha/2}\Bigr\}.
+\]
+Dunque\pag{210}
+$[\bar X - \frac{\sigma}{\sqrt{n}} \phi_{1-\alpha/2}, \bar X + \frac{\sigma}{\sqrt{n}} \phi_{1-\alpha/2}]$
+è un intervallo di fiducia di livello $\alpha$.
+
+\emph{Secondo caso}: $X_1, \dots, X_n$ è un campione di leggi
+$N(\mu, \sigma^2)$ con $\mu$ e $\sigma^2$ entrambi da stimare: le leggi
+del modello sono indicizzate da $\theta = (\mu, \sigma^2) \in \Theta =
+\R \times \R^+$. Poiché $T = \sqrt{n}\, \frac{\bar X - \mu}{S}$ ha legge
+$t(n - 1)$ qualunque siano $\mu$ e $\sigma^2$,
+\begin{align*}
+  1 - \alpha &= \P^\theta\{|T| \le t_{1-\alpha/2}(n - 1)\}
+  = \P^\theta\Bigl\{\Bigl|\frac{\sqrt{n}\, (\bar X - \mu)}{S}\Bigr| \le t_{1-\alpha/2}(n - 1)\Bigr\} \\
+  &= \P^\theta\Bigl\{\bar X - \frac{S}{\sqrt{n}} t_{1-\alpha/2}(n - 1) \le \mu
+     \le \bar X + \frac{S}{\sqrt{n}} t_{1-\alpha/2}(n - 1)\Bigr\},
+\end{align*}
+cioè
+$[\bar X - \frac{S}{\sqrt{n}} t_{1-\alpha/2}(n - 1), \bar X + \frac{S}{\sqrt{n}} t_{1-\alpha/2}(n - 1)]$
+è un intervallo di fiducia per $\mu$ di livello $\alpha$.
+
+Di intervalli di fiducia per un parametro ce n'è più d'uno. Lo stesso
+calcolo mostra che anche
+\[
+  \Bigl[\bar X - \frac{S}{\sqrt{n}} t_{1-\alpha/4}(n - 1),\
+        \bar X + \frac{S}{\sqrt{n}} t_{1-3\alpha/4}(n - 1)\Bigr]
+  \quad\text{e}\quad
+  \Bigl]-\infty,\ \bar X + \frac{S}{\sqrt{n}} t_{1-\alpha}(n - 1)\Bigr]
+\]
+sono intervalli di fiducia di livello $\alpha$ per $\mu$. È la natura
+del problema a determinare la scelta: se si vuole l'errore più piccolo
+possibile nella stima di $\mu$ si sceglie l'intervallo ``simmetrico''
+$[\bar X - \frac{S}{\sqrt{n}} t_{1-\alpha/2}(n - 1), \bar X + \frac{S}{\sqrt{n}} t_{1-\alpha/2}(n - 1)]$,
+mentre se occorre soprattutto controllare che $\mu$ non prenda valori
+troppo grandi si preferisce l'intervallo ``unilatero''
+$]-\infty, \bar X + \frac{S}{\sqrt{n}} t_{1-\alpha}(n - 1)]$. Queste
+osservazioni valgono anche per la stima con $\sigma^2$ nota e per i
+problemi che seguono.
+
+\subsection*{b) Stima della varianza}
+
+Se la media $\mu$ non è nota, per il Corollario~6.27
+$\frac{(n - 1) S^2}{\sigma^2} \sim \chi^2(n - 1)$, quindi
+\[
+  1 - \alpha = \P^\theta\Bigl\{\frac{n - 1}{\sigma^2} S^2 \ge \chi^2_\alpha(n - 1)\Bigr\}
+  = \P^\theta\Bigl\{\sigma^2 \le \frac{(n - 1) S^2}{\chi^2_\alpha(n - 1)}\Bigr\}
+\]
+e\pag{211} $\bigl[0, \frac{n - 1}{\chi^2_\alpha(n - 1)} S^2\bigr]$ è un
+intervallo di fiducia di livello $\alpha$ per $\sigma^2$. Se invece la
+media è nota si può usare lo stimatore
+$\bar\sigma^2 = \frac{1}{n} \sum_{i=1}^{n} (X_i - \mu)^2$: chiaramente
+$\frac{n\bar\sigma^2}{\sigma^2} \sim \chi^2(n)$, e come sopra
+$\bigl[0, \frac{n\bar\sigma^2}{\chi^2_\alpha(n)}\bigr]$ è un intervallo
+di fiducia di livello $\alpha$.
+
+I risultati di questo paragrafo valgono per i campioni gaussiani, ma
+un'applicazione più attenta del Teorema Limite Centrale mostrerebbe che
+valgono \emph{approssimativamente} anche per campioni di legge non
+necessariamente normale, purché $n$ sia abbastanza grande. Per valutare
+quanto debba essere grande $n$ valgono le considerazioni del \S4.4.
+
+\begin{esempio}{6.15}[intervallo di fiducia per un dado]
+Un dado, di cui non si sa se sia equilibrato, viene lanciato 100 volte
+e dà 13 volte 6. Se $\theta$ è la probabilità di ottenere 6 in un lancio,
+si cerca un intervallo di fiducia per $\theta$. Il modello è un
+campione $X_1, \dots, X_{100}$ di leggi di Bernoulli di rango
+$n = 100$. Poiché 13 osservazioni valgono 1 e 87 valgono 0,
+\[
+  \bar X = 0{,}13, \qquad
+  S^2 = \frac{1}{99} \sum_{i=1}^{100} (X_i - \bar X)^2
+  = \frac{1}{99} \bigl[13\, (1 - 0{,}13)^2 + 87 \cdot 0{,}13^2\bigr] = 0{,}114,
+\]
+e con le tavole l'intervallo di fiducia al $5\%$ è
+\[
+  \Bigl[\bar X - \frac{S}{\sqrt{n}} t_{0,975}(99),\ \bar X + \frac{S}{\sqrt{n}} t_{0,975}(99)\Bigr]
+  = [0{,}063, 0{,}197].
+\]
+Si poteva anche usare il metodo dell'Esempio~6.5. Partendo da
+\[
+  \P\{|\bar X - \theta| \ge \delta\} \simeq 2\Phi\Bigl(-\frac{\delta}{\sqrt{\theta(1 - \theta)}} \sqrt{100}\Bigr)
+\]
+e\pag{212} maggiorando $\theta(1 - \theta)$ con $\frac14$, $\delta$ deve
+risolvere $2\Phi(-20\delta) = 0{,}05$. Poiché $\phi_{0,975} = 1{,}96$,
+$\delta = \frac{1{,}96}{20} = 0{,}098$, e l'intervallo di fiducia è
+\[
+  [0{,}13 - 0{,}098, 0{,}13 + 0{,}098] = [0{,}032, 0{,}228].
+\]
+Qui il metodo dell'Esempio~6.5 dà un risultato peggiore (l'intervallo è
+più grande), perché la maggiorazione di $\theta(1 - \theta)$ con
+$\frac14$ è molto grossolana ($S^2 = 0{,}114$ è molto più piccolo di
+$0{,}25$).
+\end{esempio}
+
+\begin{correzione}[Esempio 6.15, p.~211]
+Il libro dà l'intervallo $[0{,}062, 0{,}197]$: con
+$t_{0,975}(99) = 1{,}984$ e $S = 0{,}338$ l'estremo inferiore è
+$0{,}13 - 0{,}067 = 0{,}063$.
+\end{correzione}
+
+\subsection*{Test sulla media}
+
+Si considera il test dell'ipotesi
+\[
+  H : \mu \le \mu_0 \quad\text{contro}\quad A : \mu > \mu_0
+\]
+e se ne cerca una regione critica di livello $\alpha$. Sia
+$T = \frac{\sqrt{n}\, (\bar X - \mu_0)}{S}$. Se $\mu \le \mu_0$, poiché
+$\frac{\mu - \mu_0}{S} \le 0$,
+\begin{align*}
+  \P^\theta\{T > t_{1-\alpha}(n - 1)\}
+  &= \P^\theta\Bigl\{\frac{\sqrt{n}\, (\bar X - \mu)}{S} + \frac{\sqrt{n}\, (\mu - \mu_0)}{S} > t_{1-\alpha}(n - 1)\Bigr\} \\
+  &\le \P^\theta\Bigl\{\frac{\sqrt{n}\, (\bar X - \mu)}{S} > t_{1-\alpha}(n - 1)\Bigr\} = \alpha,
+\end{align*}
+perché $\frac{\sqrt{n}\, (\bar X - \mu)}{S}$ ha legge $t(n - 1)$ rispetto
+a $\P^\theta$, $\theta = (\mu, \sigma^2)$. Cioè, se l'ipotesi è
+soddisfatta, l'evento
+\[
+  D = \{\omega : T > t_{1-\alpha}(n - 1)\}
+  = \Bigl\{\omega : \frac{\sqrt{n}\, (\bar X - \mu_0)}{S} > t_{1-\alpha}(n - 1)\Bigr\}
+\]
+ha probabilità $\le \alpha$ (qui $\Theta_H$ è l'insieme dei parametri
+$\theta = (\mu, \sigma^2)$ con $\mu \le \mu_0$): $\P^\theta(D) \le \alpha$
+per ogni $\theta \in \Theta_H$, cioè
+$\sup_{\theta \in \Theta_H} \P^\theta(D) \le \alpha$. L'evento
+$D = \{\bar X > \mu_0 + \frac{S}{\sqrt{n}} t_{1-\alpha}(n - 1)\}$ è quindi
+una regione critica di livello $\alpha$.
+
+\begin{formula}[Test di Student]
+Per il test $H : \mu \le \mu_0$ contro $A : \mu > \mu_0$ si calcola
+$T = \frac{\sqrt{n}\, (\bar X - \mu_0)}{S}$ dall'osservazione: se
+$T > t_{1-\alpha}(n - 1)$\pag{213} l'ipotesi è respinta al livello
+$\alpha$.
+\end{formula}
+
+L'idea è la seguente: se l'ipotesi è soddisfatta, $D$ ha probabilità
+più piccola di $\alpha$ di verificarsi. Se invece $\mu > \mu_0$,
+\[
+  T = \frac{\sqrt{n}\, (\bar X - \mu)}{S} + \frac{\sqrt{n}\, (\mu - \mu_0)}{S} = T_1 + T_2,
+\]
+dove $T_1$ ha legge $t(n - 1)$, mentre $T_2$, positivo, tende a
+prendere valori tanto più grandi quanto più $n$ è grande e quanto più
+lo scarto $\mu - \mu_0$ è sensibile. La probabilità che sia
+$T > t_{1-\alpha}(n - 1)$ (e che l'ipotesi venga respinta) è quindi
+tanto più grande quanto più $\mu - \mu_0$ e $n$ sono grandi (e quanto
+più è piccola $\sigma^2$, di cui $S^2$ è uno stimatore).
+
+\emph{Test $H : \mu = \mu_0$ contro $A : \mu \ne \mu_0$.} Sempre perché,
+sotto l'ipotesi, la v.a.\ $\sqrt{n}\, \frac{\bar X - \mu_0}{S}$ segue una
+legge $t(n - 1)$, l'evento
+\[
+  D\cmp = \Bigl\{\bar X \in \Bigl[\mu_0 - \frac{S}{\sqrt{n}} t_{1-\alpha/2}(n - 1),
+  \mu_0 + \frac{S}{\sqrt{n}} t_{1-\alpha/2}(n - 1)\Bigr]\Bigr\}
+\]
+ha probabilità $1 - \alpha$. Quindi
+$D = \{|\bar X - \mu_0| > \frac{S}{\sqrt{n}} t_{1-\alpha/2}(n - 1)\}$ è la
+regione critica di un test di livello $\alpha$.
+
+\subsection*{Test sulla varianza}
+
+\emph{Test $H : \sigma^2 \le \sigma_0^2$ contro $A : \sigma^2 > \sigma_0^2$.}
+Poiché $(n - 1) \frac{S^2}{\sigma^2} \sim \chi^2(n - 1)$, se l'ipotesi è
+vera
+\begin{align*}
+  \alpha &= \P^\theta\Bigl\{(n - 1) \frac{S^2}{\sigma^2} > \chi^2_{1-\alpha}(n - 1)\Bigr\}
+  = \P^\theta\Bigl\{S^2 > \frac{\chi^2_{1-\alpha}(n - 1)\, \sigma^2}{n - 1}\Bigr\} \\
+  &\ge \P^\theta\Bigl\{S^2 > \frac{\chi^2_{1-\alpha}(n - 1)\, \sigma_0^2}{n - 1}\Bigr\}.
+\end{align*}
+Il test di regione critica
+$D = \{S^2 > \frac{\chi^2_{1-\alpha}(n - 1)\, \sigma_0^2}{n - 1}\}$ è
+quindi di livello $\alpha$.
+
+\begin{correzione}[p.~213]
+Il libro chiama questo test ``test di Fischer-Snedecor''. Il nome
+corretto è Fisher, e di solito con questo nome (o ``test $F$'') si
+indica un altro test: quello che confronta le varianze di due campioni
+gaussiani con il rapporto delle varianze campionarie, che ha legge $F$
+(la legge $F$ compare nel \S6.11). Il test qui sopra, che usa la legge
+$\chi^2$, si chiama di solito test del $\chi^2$ sulla varianza.
+\end{correzione}
+
+\begin{esempio}{6.16}[test di Student e sua potenza]
+Per\pag{214} un campione gaussiano di rango $n = 30$ si ottengono i
+valori $\bar X = 1{,}98$ e $S^2 = 9{,}06$. Che cosa si può dire del test
+$H : \mu \le \mu_0 = 1$ contro $A : \mu > 1$?
+
+Al livello $\alpha = 0{,}05$ si ha $t_{0,95}(29) = 1{,}70$, e
+\[
+  T = \sqrt{n}\, \frac{\bar X - \mu_0}{S} = \sqrt{30}\, \frac{1{,}98 - 1}{\sqrt{9{,}06}} = 1{,}78.
+\]
+L'ipotesi è dunque respinta al livello $0{,}05$, perché il valore di $T$
+è più grande di $1{,}70$. Al livello $\alpha = 0{,}01$, invece, il test
+non avrebbe respinto l'ipotesi, perché $t_{0,99}(29) = 2{,}46$.
+
+Si valuta ora la potenza del test (che è una funzione\ldots), cioè la
+probabilità che il test porti al rigetto dell'ipotesi al variare di
+$\mu > 1$ e $\sigma^2 > 0$:
+\[
+  \pi(\mu, \sigma^2) = \P^{\mu,\sigma^2}\Bigl\{\sqrt{n}\, \frac{\bar X - 1}{S} > 1{,}70\Bigr\}.
+\]
+Questa probabilità si può calcolare usando il fatto che, se $\mu \ne 1$,
+la v.a.\ $T = \sqrt{n}\, \frac{\bar X - 1}{S}$ segue una legge (la
+\emph{legge di Student decentrata}) per la quale esistono delle tavole.
+Si vede ora un ragionamento che, pur non essendo del tutto corretto, dà
+un'idea dei valori. Si supponga che il valore di $S^2$ sia il vero
+valore della varianza $\sigma^2$ (invece di esserne solo uno
+stimatore). Allora
+\[
+  T = \sqrt{n}\, \frac{\bar X - 1}{S} = \sqrt{n}\, \frac{\bar X - \mu}{S} + \sqrt{n}\, \frac{\mu - 1}{S}
+  = T_1 + \sqrt{n}\, \frac{\mu - 1}{S}.
+\]
+Con questa approssimazione $T_1$ segue una legge $N(0, 1)$ quando la
+media è $\mu$, e la potenza vale
+\[
+  \pi(\mu, \sigma^2) = \P^{\mu,\sigma^2}\{T > 1{,}70\}
+  = \P^{\mu,\sigma^2}\Bigl\{T_1 > 1{,}70 - \frac{\sqrt{n}}{S} (\mu - 1)\Bigr\}
+  = 1 - \Phi\Bigl(1{,}70 - \frac{\sqrt{n}}{S} (\mu - 1)\Bigr).
+\]
+\end{esempio}
+
+\begin{esempio}{6.16}[continuazione]
+Se\pag{215} $\mu$ è molto vicino a 1 la potenza è vicina al livello
+$\alpha = 0{,}05$ (quindi molto bassa). Se fosse $\mu = 2$ si avrebbe
+invece
+\[
+  1{,}70 - \sqrt{30}\, \frac{\mu - 1}{S} = -0{,}12,
+\]
+e, poiché $\Phi(-0{,}12) = 0{,}452$, la potenza per $\mu = 2$ sarebbe del
+$54{,}8\%$: se la media fosse stata $\mu = 2$, il test non avrebbe
+portato al rigetto dell'ipotesi con probabilità del $45{,}2\%$.
+
+Il calcolo della potenza è importante quando si deve pianificare un
+esperimento. Se nell'esempio $X_1, \dots, X_{30}$ fossero stati il
+risultato di un esperimento fatto per respingere l'ipotesi, e ci fosse
+stato motivo di supporre che $\mu$ fosse 2, sarebbe forse stato
+consigliabile non procedere con un esperimento che con probabilità
+elevata ($45\%$) sarebbe risultato inutile, o meglio fare l'esperimento
+aumentando $n$: con $n = 60$ (e $t_{0,95}(59) = 1{,}67$) la stima di
+poco fa dà una potenza per $\mu = 2$ pari all'$81{,}7\%$.
+\end{esempio}
+
+\begin{correzione}[Esempio 6.16, pp.~214--215]
+Il libro usa $t_{0,95}(29) = 1{,}67$; il valore corretto è
+$t_{0,95}(29) = 1{,}699$ ($1{,}67$ è circa $t_{0,95}(60)$). La
+conclusione del test non cambia ($1{,}78 > 1{,}70$). Con $1{,}67$ il
+libro trova $\Phi(-0{,}15) = 0{,}4405$ e scrive che la potenza per
+$\mu = 2$ ``varrebbe $55{,}05\%$'': con i suoi stessi numeri sarebbe
+$1 - 0{,}4405 = 55{,}95\%$. Con il quantile corretto la potenza è
+$54{,}8\%$ e la probabilità di non respingere l'ipotesi $45{,}2\%$ (il
+libro: $44{,}05\%$). Il valore $81{,}7\%$ per $n = 60$ resta giusto.
+\end{correzione}
+
+% =====================================================================
+\section{Il test del \texorpdfstring{$\chi^2$}{chi quadro}}
+% =====================================================================
+
+Nel paragrafo precedente si è usata un'idea comune a molti test
+statistici: si cerca una funzione $T$ dell'osservazione che abbia una
+legge nota se l'ipotesi è vera, ma che tenda a prendere valori molto
+grandi (o molto piccoli) se l'ipotesi è falsa. Ecco un altro esempio di
+questa idea.
+
+Si supponga che l'osservazione sia una sequenza $X_1, \dots, X_n$ di
+v.a.\ indipendenti ed equidistribuite, a valori in un insieme finito di
+$m$ elementi, che si può supporre $\{1, \dots, m\}$. Sia
+$p_i = \P\{X_1 = i\}$, $i = 1, \dots, m$: la legge delle $X_i$ è
+determinata dal vettore $\theta = (p_1, \dots, p_m)$, al variare di
+$\theta$ fra tutti i vettori con componenti $p_i \ge 0$ e
+$p_1 + \dots + p_m = 1$.
+
+Fissato $\theta_0 = (p_1, \dots, p_m)$, si vuole stabilire, a partire
+dall'osservazione, se $\theta = \theta_0$ oppure no. Si suppone che
+tutte le componenti $p_i$ di $\theta_0$ siano strettamente positive e
+si pone, per $i = 1, \dots, m$,
+\[
+  N_i^{(n)} = \card\{k : k \le n, X_k = i\}, \qquad
+  \bar p_i^{(n)} = \frac{N_i^{(n)}}{n}.
+\]
+$N_i^{(n)}$ è il numero di volte in cui si osserva il risultato $i$,
+quindi $\sum_{i=1}^{m} N_i^{(n)} = n$\pag{216} mentre
+$\sum_{i=1}^{m} \bar p_i^{(n)} = 1$. Le quantità $\bar p_i$ si chiamano
+\emph{frequenze empiriche}; nel seguito si omette l'indice ${}^{(n)}$ e
+si scrive $N_i$, $\bar p_i$. Per ogni $n$ si considera la v.a.
+\[
+  T_n = \sum_{i=1}^{m} \frac{1}{np_i} (N_i - np_i)^2
+  = n \sum_{i=1}^{m} \frac{(\bar p_i - p_i)^2}{p_i}.
+\]
+
+\begin{teorema}{6.17}[Pearson]
+Se le v.a.\ $X_1, X_2, \dots, X_n, \dots$ sono indipendenti e di legge
+$\theta_0 = (p_1, \dots, p_m)$, per $n \to \infty$ $T_n$ converge in
+legge verso una v.a.\ $\chi^2(m - 1)$.
+\end{teorema}
+
+Dunque, se l'ipotesi è vera e $n$ è abbastanza grande, l'evento
+\[
+  D = \{T_n > \chi^2_{1-\alpha}(m - 1)\}
+\]
+ha probabilità approssimativamente pari ad $\alpha$: nella terminologia
+del \S6.5, $D$ è la regione critica di un test di livello $\alpha$. È il
+cosiddetto \emph{test del $\chi^2$} (o \emph{di Pearson}). In genere si
+considera che, perché si possa supporre $T_n \simeq \chi^2(m - 1)$,
+occorre $n$ abbastanza grande da avere $np_i \ge 5$ per ogni
+$i = 1, \dots, m$.
+
+\begin{esempio}{6.18}[un dado è equilibrato?]
+Un dado viene lanciato 2000 volte, con i risultati
+\begin{center}
+\begin{tabular}{*{6}{c}}
+\toprule
+1 & 2 & 3 & 4 & 5 & 6 \\
+\midrule
+388 & 322 & 314 & 316 & 344 & 316 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Si può pensare che il dado sia equilibrato? Il risultato 1 è apparso
+più spesso degli altri: le frequenze empiriche sono
+\[
+  \bar p_1 = 0{,}194, \quad \bar p_2 = 0{,}161, \quad \bar p_3 = 0{,}157, \quad
+  \bar p_4 = 0{,}158, \quad \bar p_5 = 0{,}172, \quad \bar p_6 = 0{,}158,
+\]
+contro una frequenza teorica $p_1 = \dots = p_6 = \frac16 = 0{,}167$.
+Per concludere che il dado non è equilibrato occorre un test
+dell'ipotesi $\theta = \theta_0$, dove
+$\theta_0 = (\frac16, \dots, \frac16)$, contro l'alternativa
+$\theta \ne \theta_0$. Qui $np_i = \frac{2000}{6}$ è molto più grande di
+5 e si può supporre $T_n \sim \chi^2(m - 1)$. Il calcolo dà
+\[
+  T_n = 2000 \times \sum_{i=1}^{6} \Bigl(\bar p_i - \frac16\Bigr)^2 \times 6 = 12{,}6.
+\]
+Le tavole danno $\chi^2_{0,95}(5) = 11{,}07$: il test di Pearson al
+livello $5\%$ respinge l'ipotesi che il dado sia equilibrato (l'ipotesi
+non\pag{217} sarebbe però stata respinta a un livello più basso). I
+dati di questo esempio sono stati simulati con le distribuzioni
+teoriche $p_1 = 0{,}2$, $p_2 = \dots = p_6 = 0{,}16$.
+\end{esempio}
+
+Il test segue l'idea esposta all'inizio del paragrafo: se l'ipotesi è
+vera $T_n$ ha una legge nota; se invece fosse
+$\theta = (q_1, \dots, q_m) \ne (p_1, \dots, p_m)$ si avrebbe
+$p_i \ne q_i$ per qualche indice $i$, e quindi
+\[
+  \sum_{i=1}^{m} \frac{(q_i - p_i)^2}{p_i} = A > 0.
+\]
+Poiché per la legge dei grandi numeri $\bar p_i^{(n)} \to q_i$ per
+$n \to \infty$,
+\[
+  T_n = n \sum_{i=1}^{m} \frac{(\bar p_i - p_i)^2}{p_i}
+  \simeq n \sum_{i=1}^{m} \frac{(q_i - p_i)^2}{p_i} = nA,
+\]
+e $T_n$ tende a prendere valori grandi.
+
+% =====================================================================
+\section{Un esempio di analisi statistica}
+% =====================================================================
+
+In un campione di 200 famiglie con 4 figli si osserva il numero di
+figli maschi, con il risultato
+\begin{equation}
+  \begin{array}{c|ccccc}
+    i & 0 & 1 & 2 & 3 & 4 \\
+    \hline
+    N_i & 26 & 49 & 54 & 45 & 26
+  \end{array} \tag{6.6}
+\end{equation}
+Se si suppone che i sessi dei figli di una famiglia siano indipendenti
+e che ogni figlio sia maschio o femmina con probabilità $\frac12$, il
+numero di figli maschi in una famiglia con 4 figli segue una legge
+$B(4, \frac12)$: la probabilità di osservare in una famiglia $i$ figli
+maschi è $p_i = \binom{4}{i} 2^{-4}$, cioè
+\begin{center}
+\begin{tabular}{c*{5}{c}}
+\toprule
+$i$ & 0 & 1 & 2 & 3 & 4 \\
+\midrule
+$p_i$ & 0,0625 & 0,25 & 0,375 & 0,25 & 0,0625 \\
+$\bar p_i$ & 0,130 & 0,245 & 0,270 & 0,225 & 0,130 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Qui\pag{218} le probabilità teoriche $p_i$ sono confrontate con quelle
+empiriche $\bar p_i$, ottenute dividendo per 200 i valori $N_i$ della
+(6.6): c'è una certa discrepanza.
+
+Si può applicare il test del $\chi^2$ del paragrafo precedente per
+controllare se le frequenze empiriche vengono davvero da una
+distribuzione $B(4, \frac12)$: il più piccolo dei $p_i$ è $0{,}0625$, che
+moltiplicato per 200 dà un valore più grande di 5. Per il teorema di
+Pearson si può supporre che
+\[
+  X = 200 \sum_{i=0}^{4} \frac{(\bar p_i - p_i)^2}{p_i}
+\]
+segua una legge $\chi^2(4)$ (qui $m = 5$). Il calcolo dà $X = 35{,}56$,
+valore nettamente più grande del quantile $\chi^2_{0,95}(4) = 9{,}49$.
+L'ipotesi che i dati vengano da una distribuzione $B(4, \frac12)$ è
+quindi respinta: il modello proposto non è soddisfacente.
+
+Si potrebbe modificare l'ipotesi iniziale supponendo che i sessi dei
+figli successivi siano ancora v.a.\ indipendenti, ma con parametro $p$
+diverso da $\frac12$. Confrontando però i valori $\bar p_i$ e $p_i$
+(Figura~6.4), le frequenze empiriche risultano più grandi di quelle
+teoriche per i valori estremi e più piccole per i valori centrali.
+\begin{center}
+\input{figure/cap6-binomiale}\par
+{\footnotesize\color{grigio}Figura 6.4: le sbarre piene sono i valori
+teorici $p_i$, quelle vuote i valori empirici $\bar p_i$}
+\end{center}
+Nel capitolo~2 si è visto che, aumentando $p$ in una legge $B(n, p)$,
+la densità per valori piccoli di $k$ diminuisce: questo non farebbe che
+aumentare la discrepanza fra valori teorici ed empirici per $i = 0$.
+Allo stesso modo, con un valore di $p$ minore di $\frac12$ aumenterebbe
+la discrepanza per $i = 4$. È dunque improbabile che un semplice
+aggiustamento del valore di $p$ dia valori di $X$ più bassi.
+
+Il\pag{219} modello considerato è quindi insufficiente e bisogna
+cercarne uno più complesso. Un'idea naturale è supporre che in ogni
+famiglia i sessi dei figli successivi siano indipendenti, ma che la
+probabilità di un figlio maschio sia $t$, dove $t$ varia da una
+famiglia all'altra e la probabilità di osservare in una famiglia un
+dato valore di $t$ segue una legge di densità $f$. In altre parole, la
+v.a.\ $Y$ ``numero di figli maschi'' segue una legge $B(4, T)$, dove $T$
+è una v.a.\ di densità $f$.
+
+Se $T$ segue una legge Beta $\beta(\alpha, \beta)$, la legge di $Y$
+dato $T = t$ è binomiale di parametri 4 e $t$, e quindi per
+$i = 0, \dots, 4$
+\begin{equation}
+  \begin{aligned}
+    p_i = \P\{Y = i\}
+    &= \frac{\Gamma(\alpha + \beta)}{\Gamma(\alpha) \Gamma(\beta)} \binom{4}{i}
+       \int_0^1 t^{\alpha - 1} (1 - t)^{\beta - 1}\, t^i (1 - t)^{4 - i} \,\dd t \\
+    &= \frac{\Gamma(\alpha + \beta)}{\Gamma(\alpha) \Gamma(\beta)} \binom{4}{i}
+       \int_0^1 t^{\alpha + i - 1} (1 - t)^{\beta + 4 - i - 1} \,\dd t \\
+    &= \frac{\Gamma(\alpha + \beta)}{\Gamma(\alpha) \Gamma(\beta)}\,
+       \frac{\Gamma(\alpha + i) \Gamma(\beta + 4 - i)}{\Gamma(\alpha + \beta + 4)} \binom{4}{i}.
+  \end{aligned} \tag{6.7}
+\end{equation}
+L'espressione si può semplificare con le proprietà della funzione
+$\Gamma$. Per esempio, con $\alpha = 3$, $\beta = 3$ si otterrebbero i
+valori
+\begin{equation}
+  \begin{array}{c|ccccc}
+    i & 0 & 1 & 2 & 3 & 4 \\
+    \hline
+    p_i & \frac{5}{42} = 0{,}119 & \frac{5}{21} = 0{,}238 & \frac27 = 0{,}285 & \frac{5}{21} = 0{,}238 & \frac{5}{42} = 0{,}119 \\[0.4ex]
+    \bar p_i & 0{,}130 & 0{,}245 & 0{,}270 & 0{,}225 & 0{,}130
+  \end{array} \tag{6.8}
+\end{equation}
+L'accordo con le frequenze empiriche è ora migliore: il valore di $X$ è
+$0{,}76$, e l'ipotesi che le osservazioni seguano una legge teorica con
+i valori della (6.7) per $\alpha = 3$, $\beta = 3$ non può essere
+respinta.
+
+In questo esempio si è cercato di dare un'idea di come si svolge
+concretamente un'analisi statistica di dati. Si comincia con
+un'ipotesi semplice; se un test mostra che non è corretta, si cerca di
+spiegare i dati formulando altre ipotesi. Nell'analisi esplorativa dei
+dati aiutano molto i metodi grafici (istogrammi\ldots), che possono
+suggerire spiegazioni delle anomalie osservate e indirizzare
+l'indagine.
+
+La soluzione data ha però aspetti\pag{220} un po' artificiosi,
+soprattutto la scelta dei valori $\alpha = \beta = 3$, che non è
+motivata. Si sarebbe dovuto cercare prima quali fossero i valori
+$\alpha_0$ e $\beta_0$ ``più plausibili'', magari calcolando lo stimatore
+di massima verosimiglianza di $\alpha$ e $\beta$, e poi fare il test
+del $\chi^2$ per vedere se le osservazioni seguivano una legge con i
+valori $p_i$ dati dalla (6.7) per i valori di $\alpha_0$ e $\beta_0$
+stimati.
+
+Questa procedura è corretta, anche se il teorema di Pearson va
+modificato quando si confrontano le distribuzioni empiriche con
+distribuzioni teoriche a loro volta stimate dalle osservazioni. Non si
+sviluppa qui questa trattazione, che porta a calcoli più complessi,
+anche perché il teorema di Pearson nel caso di confronto con una
+distribuzione stimata va oltre il livello di questo testo (anche se ha
+una grande importanza applicativa).
+
+% =====================================================================
+\section{Regressione lineare}
+% =====================================================================
+
+Un problema statistico molto frequente è quello in cui una variabile
+$y$ è funzione di altre variabili $x_1, \dots, x_k$ più una
+perturbazione aleatoria. Per esempio, studiando l'assorbimento di una
+sostanza chimica da parte di una pianta, si considera che la quantità
+assorbita $y$ sia una funzione, per semplicità affine, della
+concentrazione $x$ della sostanza nel terreno, più un effetto casuale
+che tiene conto della diversa ricettività delle singole piante, della
+diversa ripartizione della sostanza nel terreno, ecc. Si suppone cioè
+\[
+  y = \beta_0 + \beta_1 x + w,
+\]
+dove $\beta_0$ e $\beta_1$ sono da determinare. Si fanno esperimenti
+con concentrazioni $x_1, \dots, x_n$, che danno quantità assorbite
+misurate $y_1, \dots, y_n$, e da queste osservazioni si stimano
+$\beta_0$ e $\beta_1$.
+
+\begin{definizione}{}[regressione lineare]
+In un problema di \emph{regressione lineare} si hanno osservazioni
+$y_1, x_1, \dots, y_n, x_n$ e si suppone che siano legate dalla
+relazione
+\begin{equation}
+  y_i = \beta_0 + \beta_1 x_i + w_i, \tag{6.9}
+\end{equation}
+dove $w_1, \dots, w_n$ sono v.a.\ indipendenti $N(0, \sigma^2)$ e
+$\sigma^2$ è una quantità incognita ma indipendente da $i$. La variabile
+$y$ si chiama \emph{variabile dipendente}, la $x$
+\emph{predittore}.
+\end{definizione}
+
+Il modello dipende dai parametri incogniti $\beta_0$, $\beta_1$,
+$\sigma^2$. In questo paragrafo si studiano i problemi di stima e di
+test per questi parametri; più avanti si vedrà il caso in cui
+ci\pag{221} sono più predittori (la \emph{regressione multipla}).
+
+Il problema più delicato nell'applicazione concreta dei modelli di
+regressione è che non è detto che il modello sia adatto al problema.
+Può succedere che la variabile dipendente sia una funzione più
+complessa del predittore e dell'errore, oppure che non sia corretta
+l'ipotesi che la varianza $\sigma^2$ dell'errore sia la stessa per
+tutte le osservazioni. Occorrono quindi metodi per verificare se il
+modello è corretto e per correggerlo se non lo è: è l'oggetto
+dell'ultimo paragrafo.
+
+Per stimare $\beta_0$ e $\beta_1$ si può ragionare così: si immaginano
+i punti $(x_1, y_1), \dots, (x_n, y_n)$ nel piano e si cerca la retta
+$y = \beta_0 + \beta_1 x$ tale che la distanza della retta dai punti sia
+minima, cioè i valori di $\beta_0, \beta_1$ per cui è minima
+\[
+  S = S(\beta_0, \beta_1) = \sum_{i=1}^{n} (y_i - \beta_0 - \beta_1 x_i)^2.
+\]
+È un normale problema di minimo di una funzione di due variabili, che si
+studia cercando i punti che annullano le derivate parziali:
+\begin{equation}
+  \frac{\partial S}{\partial\beta_0} = -2 \sum_{i=1}^{n} (y_i - \beta_0 - \beta_1 x_i) = 0, \qquad
+  \frac{\partial S}{\partial\beta_1} = -2 \sum_{i=1}^{n} x_i (y_i - \beta_0 - \beta_1 x_i) = 0. \tag{6.10}
+\end{equation}
+Se $b_0, b_1$ sono le soluzioni, dalla prima delle (6.10) si ricava
+$b_0 = \bar y - b_1 \bar x$, che sostituita nella seconda dà
+\[
+  b_1 = \frac{\sum_{i=1}^{n} (y_i - \bar y) x_i}{\sum_{i=1}^{n} x_i (x_i - \bar x)}.
+\]
+Sui testi si trova talvolta un'espressione diversa ma equivalente per
+$b_1$, perché
+\begin{equation}
+  \sum_{i=1}^{n} (y_i - \bar y) x_i = \sum_{i=1}^{n} (y_i - \bar y)(x_i - \bar x)
+  = \sum_{i=1}^{n} y_i (x_i - \bar x), \qquad
+  \sum_{i=1}^{n} x_i (x_i - \bar x) = \sum_{i=1}^{n} (x_i - \bar x)^2. \tag{6.11}
+\end{equation}
+Si\pag{222} indicano con $\sigma_{xy}$ la quantità nella prima delle
+(6.11) e con $\sigma_x^2$ quella nella seconda. In conclusione gli
+stimatori $b_0$ e $b_1$ di $\beta_0$ e $\beta_1$ sono
+\begin{equation}
+  b_1 = \frac{\sigma_{xy}}{\sigma_x^2}, \qquad b_0 = \bar y - b_1 \bar x. \tag{6.12}
+\end{equation}
+Si scrive $b_0, b_1$ per i valori stimati, per distinguerli dai veri
+valori $\beta_0, \beta_1$ dei parametri.
+
+\begin{approfondimento}[$\sigma_x^2$ e $\sigma_{xy}$ sono somme]
+Qui $\sigma_x^2 = \sum_{i=1}^{n} (x_i - \bar x)^2$ e
+$\sigma_{xy} = \sum_{i=1}^{n} (x_i - \bar x)(y_i - \bar y)$ sono somme,
+non medie: non sono divise per $n$, a differenza della varianza e della
+covarianza empiriche.
+\end{approfondimento}
+
+Si vedono ora alcune proprietà di questi stimatori, cominciando col
+mostrare che sono non distorti. Nei calcoli che seguono le quantità
+$x_1, \dots, x_n$ sono deterministiche, mentre i valori della variabile
+dipendente sono casuali, perché dipendono dall'errore $w$ tramite la
+(6.9). Poiché le $w_i$ hanno tutte media 0,
+\[
+  \E[y_i] = \beta_0 + \beta_1 x_i, \qquad
+  \E[\bar y] = \frac{1}{n} \sum_{i=1}^{n} \E[y_i] = \beta_0 + \beta_1 \bar x.
+\]
+Dunque
+\begin{align*}
+  \E[b_1] &= \frac{\sum_{i=1}^{n} (x_i - \bar x) \E[y_i - \bar y]}{\sum_{i=1}^{n} (x_i - \bar x)^2}
+  = \frac{\sum_{i=1}^{n} (x_i - \bar x)(\beta_0 + \beta_1 x_i - \beta_0 - \beta_1 \bar x)}{\sum_{i=1}^{n} (x_i - \bar x)^2} \\
+  &= \beta_1 \frac{\sum_{i=1}^{n} (x_i - \bar x)^2}{\sum_{i=1}^{n} (x_i - \bar x)^2} = \beta_1.
+\end{align*}
+Anche $b_0$ è non distorto:
+\[
+  \E[b_0] = \E[\bar y] - \bar x \E[b_1] = \beta_0 + \beta_1 \bar x - \beta_1 \bar x = \beta_0.
+\]
+È semplice anche il calcolo delle varianze degli stimatori (e quindi
+del loro rischio quadratico). Posto
+$v_i = \frac{x_i - \bar x}{\sigma_x^2}$, in modo che
+$b_1 = \sum_{i=1}^{n} v_i (y_i - \bar y) = \sum_{i=1}^{n} v_i y_i$, per le
+proprietà della varianza e poiché $\Var(y_i) = \sigma^2$
+\begin{equation}
+  \Var(b_1) = \sum_{i=1}^{n} v_i^2 \Var(y_i)
+  = \frac{\sigma^2}{\sum_{i=1}^{n} (x_i - \bar x)^2} = \frac{\sigma^2}{\sigma_x^2}, \tag{6.13}
+\end{equation}
+mentre\pag{223} per la formula della varianza di una somma
+\begin{equation}
+  \Var(b_0) = \Var(\bar y) + \bar x^2 \Var(b_1) - 2\bar x \Cov(\bar y, b_1)
+  = \sigma^2 \Bigl(\frac{1}{n} + \frac{\bar x^2}{\sigma_x^2}\Bigr). \tag{6.14}
+\end{equation}
+Infatti $\Var(\bar y) = \frac{\sigma^2}{n}$, mentre $\bar y$ e $b_1$ sono
+non correlate, perché
+\begin{equation}
+  \Cov(\bar y, b_1) = \sum_{i=1}^{n} v_i \Cov(\bar y, y_i - \bar y)
+  = \sum_{i=1}^{n} v_i \bigl(\Cov(y_i, \bar y) - \Cov(\bar y, \bar y)\bigr)
+  = \sum_{i=1}^{n} v_i \Bigl(\frac{\sigma^2}{n} - \frac{\sigma^2}{n}\Bigr) = 0. \tag{6.15}
+\end{equation}
+Finora non si è usata l'ipotesi che le v.a.\ $w_i$ della (6.9) siano
+gaussiane. Con questa ipotesi anche le $y_i$ sono gaussiane e
+indipendenti, e la loro legge congiunta è normale. Poiché $b_0$ e $b_1$
+sono funzioni affini delle $y_i$, hanno anch'essi legge normale:
+\[
+  b_0 \sim N\Bigl(\beta_0, \sigma^2 \Bigl(\frac{1}{n} + \frac{\bar x^2}{\sigma_x^2}\Bigr)\Bigr), \qquad
+  b_1 \sim N\Bigl(\beta_1, \frac{\sigma^2}{\sigma_x^2}\Bigr).
+\]
+Per gli intervalli di fiducia per $\beta_0$ e $\beta_1$ occorre stimare
+$\sigma^2$.
+
+\begin{definizione}{}[valori stimati e residui]
+Si chiamano \emph{valori stimati} le quantità
+$\hat y_i = b_0 + b_1 x_i$ e \emph{residui} le quantità
+$r_i = y_i - \hat y_i$. Si pone infine
+\[
+  s^2 = \frac{1}{n - 2} \sum_{i=1}^{n} r_i^2.
+\]
+\end{definizione}
+
+Nel paragrafo sulla regressione multipla si vedrà che
+\begin{equation}
+  X := \frac{s^2}{\sigma^2} (n - 2) \sim \chi^2(n - 2) \tag{6.16}
+\end{equation}
+e che $s^2$ è indipendente da $b_0$ e $b_1$. Poiché la media di
+una\pag{224} v.a.\ $\chi^2(n - 2)$ vale $n - 2$, $s^2$ è uno stimatore
+non distorto di $\sigma^2$. Inoltre, per la definizione delle leggi di
+Student, poiché
+\[
+  Z := \frac{b_0 - \beta_0}{\sqrt{\Var(b_0)}} \sim N(0, 1),
+\]
+si ha
+\begin{equation}
+  T_0 := \frac{Z}{\sqrt{X}} \sqrt{n - 2}
+  = \frac{b_0 - \beta_0}{s \sqrt{\frac{1}{n} + \frac{\bar x^2}{\sigma_x^2}}} \sim t(n - 2). \tag{6.17}
+\end{equation}
+Allo stesso modo
+\begin{equation}
+  T_1 := \frac{b_1 - \beta_1}{s}\, \sigma_x \sim t(n - 2). \tag{6.18}
+\end{equation}
+Da questi fatti si ricavano intervalli di fiducia e test per $\beta_0$
+e $\beta_1$. Ripetendo i ragionamenti del \S6.6,
+\begin{gather*}
+  \Bigl[b_0 - s\sqrt{\tfrac{1}{n} + \tfrac{\bar x^2}{\sigma_x^2}}\, t_{1-\alpha/2}(n - 2),\
+        b_0 + s\sqrt{\tfrac{1}{n} + \tfrac{\bar x^2}{\sigma_x^2}}\, t_{1-\alpha/2}(n - 2)\Bigr], \\
+  \Bigl[b_1 - \frac{s}{\sigma_x} t_{1-\alpha/2}(n - 2),\
+        b_1 + \frac{s}{\sigma_x} t_{1-\alpha/2}(n - 2)\Bigr]
+\end{gather*}
+sono intervalli di fiducia di livello $\alpha$ rispettivamente per
+$\beta_0$ e $\beta_1$.
+
+Come esempio di test si considera quello dell'ipotesi
+\[
+  H : \beta_1 = 0 \quad\text{contro}\quad A : \beta_1 \ne 0,
+\]
+cioè l'ipotesi che la variabile dipendente non dipenda dal predittore.
+Con le stesse idee del \S6.6 e grazie alla (6.18),
+\[
+  \Bigl\{\Bigl|\frac{b_1}{s}\, \sigma_x\Bigr| \ge t_{1-\alpha/2}(n - 2)\Bigr\}
+\]
+è una regione critica di livello $\alpha$ per il test.
+
+\begin{correzione}[p.~224]
+Nella (6.18), nell'intervallo di fiducia per $\beta_1$ e nella regione
+critica del test il libro ha un fattore $\sqrt{n}$ in più:
+$T_1 = \frac{b_1 - \beta_1}{s}\, \sigma_x \sqrt{n}$, intervallo
+$b_1 \pm \frac{s}{\sigma_x \sqrt{n}} t_{1-\alpha/2}(n - 2)$. Per la (6.13)
+$\Var(b_1) = \frac{\sigma^2}{\sigma_x^2}$, con
+$\sigma_x^2 = \sum (x_i - \bar x)^2$ (senza dividere per $n$): il
+$\sqrt{n}$ non c'è. Lo confermano i risultati numerici della p.~227,
+dove la deviazione standard di $b_1$ è proprio $\frac{s}{\sigma_x}$.
+\end{correzione}
+
+I residui hanno le proprietà
+\begin{equation}
+  \sum_{i=1}^{n} r_i = 0, \qquad \sum_{i=1}^{n} r_i \hat y_i = 0. \tag{6.19}
+\end{equation}
+La\pag{225} prima segue dalla definizione dei residui e dalla prima
+delle (6.10). Per la seconda basta osservare che
+\[
+  \sum_{i=1}^{n} r_i \hat y_i = b_0 \sum_{i=1}^{n} r_i + b_1 \sum_{i=1}^{n} r_i x_i:
+\]
+la prima somma a destra è nulla, e la seconda è nulla per la seconda
+delle (6.10). Dalla prima delle (6.19) si ricava
+\begin{equation}
+  \frac{1}{n} \sum_{i=1}^{n} \hat y_i = \frac{1}{n} \sum_{i=1}^{n} y_i = \bar y. \tag{6.20}
+\end{equation}
+
+\begin{definizione}{}[coefficiente $R^2$]
+Una quantità spesso utile è
+\[
+  R^2 = \frac{\sum_{i=1}^{n} (\hat y_i - \bar y)^2}{\sum_{i=1}^{n} (y_i - \bar y)^2}.
+\]
+\end{definizione}
+
+Poiché
+\begin{align*}
+  \sum_{i=1}^{n} (y_i - \bar y)^2
+  &= \sum_{i=1}^{n} \bigl((y_i - \hat y_i) + (\hat y_i - \bar y)\bigr)^2
+   = \sum_{i=1}^{n} (y_i - \hat y_i)^2 + \sum_{i=1}^{n} (\hat y_i - \bar y)^2
+     + 2 \sum_{i=1}^{n} (y_i - \hat y_i)(\hat y_i - \bar y) \\
+  &= \underbrace{\sum_{i=1}^{n} r_i^2}_{\ge 0} + \sum_{i=1}^{n} (\hat y_i - \bar y)^2
+     + 2 \underbrace{\sum_{i=1}^{n} r_i (\hat y_i - \bar y)}_{= 0}
+   \ge \sum_{i=1}^{n} (\hat y_i - \bar y)^2,
+\end{align*}
+si ha $0 \le R^2 \le 1$. $R^2$ è \emph{la proporzione della variazione
+di $y$ spiegata dal modello}: è uno degli indici da considerare per
+valutare la bontà del modello o la sua correttezza. Valori di $R^2$
+vicini a 1 indicano un buon modello; valori piccoli possono essere
+spiegati da valori elevati di $\sigma^2$, oppure suggeriscono che il
+modello non spieghi completamente il comportamento della variabile
+dipendente. Si tornerà su questi punti nell'ultimo paragrafo, dove si
+vedrà che altre considerazioni, anche più importanti del valore di
+$R^2$, intervengono nella valutazione dei modelli di regressione
+lineare.
+
+\begin{osservazione}[6.19]
+Anche\pag{226} il modello di regressione lineare è un modello
+statistico nel senso della Definizione~6.2, parametrizzato da
+$\theta = (\beta_0, \beta_1, \sigma^2) \in \R^2 \times \R^+$. Inoltre, se
+$y = (y_1, \dots, y_n)$ e $x = (x_1, \dots, x_n)$ sono i vettori dei
+valori della variabile dipendente e del predittore, per le ipotesi
+fatte all'inizio del paragrafo, rispetto a $\P^\theta$ il vettore $y$
+segue una legge normale multivariata
+$N(\beta_0 + \beta_1 x, \sigma^2 I)$ ($I$ è la matrice identità, e
+$\sigma^2 I$ è la matrice nulla tranne il valore $\sigma^2$ sulla
+diagonale). A differenza dei paragrafi precedenti, per semplicità si è
+scritto e si continuerà a scrivere $\P$ invece di $\P^\theta$.
+\end{osservazione}
+
+\begin{osservazione}[6.20]
+Gli stimatori $b_0$ e $b_1$ di $\beta_0$ e $\beta_1$ si sono ottenuti
+risolvendo il problema di minimo (6.10). Poiché il modello è
+parametrizzato da $\theta = (\beta_0, \beta_1, \sigma^2)$ e per ogni
+$\theta$ si conosce la densità dell'osservazione $y$, si può pensare di
+calcolare lo stimatore di massima verosimiglianza, cioè il valore di
+$\theta$ per cui è massima
+\[
+  \theta \mapsto f_\theta(y) = \frac{1}{(2\pi\sigma^2)^{n/2}}
+  \exp\Bigl(-\frac{|y - \beta_0 - \beta_1 x|^2}{2\sigma^2}\Bigr).
+\]
+L'equazione di verosimiglianza è
+\begin{gather*}
+  \frac{\partial}{\partial\beta_0} \log f_\theta(y) = \frac{1}{\sigma^2} \sum_{i=1}^{n} (y_i - \beta_0 - \beta_1 x_i) = 0, \\
+  \frac{\partial}{\partial\beta_1} \log f_\theta(y) = \frac{1}{\sigma^2} \sum_{i=1}^{n} x_i (y_i - \beta_0 - \beta_1 x_i) = 0, \\
+  \frac{\partial}{\partial\sigma^2} \log f_\theta(y) = -\frac{n}{2\sigma^2} + \frac{|y - \beta_0 - \beta_1 x|^2}{2\sigma^4} = 0.
+\end{gather*}
+Le prime due equazioni, a meno di una costante moltiplicativa, sono
+identiche alle (6.10), e hanno quindi per soluzione i valori $b_0$ e
+$b_1$ già calcolati: questi sono anche gli stimatori di massima
+verosimiglianza di $\beta_0$ e $\beta_1$. L'ultima equazione è invece
+soddisfatta per
+\[
+  \hat\sigma^2 = \frac{1}{n} |y - \beta_0 - \beta_1 x|^2
+  = \frac{1}{n} \sum_{i=1}^{n} (y_i - \beta_0 - \beta_1 x_i)^2
+\]
+(calcolata in $\beta_0 = b_0$, $\beta_1 = b_1$), che è un valore
+diverso da $s^2$. In particolare lo stimatore di massima
+verosimiglianza di $\sigma^2$ è distorto, anche se per $n \to \infty$
+il\pag{227} suo comportamento è simile a quello di $s^2$.
+\end{osservazione}
+
+\begin{correzione}[Osservazione 6.20, p.~226]
+Il libro scrive $\frac{1}{2\sigma^2}$ davanti alle prime due somme: la
+derivata di $-\frac{1}{2\sigma^2} \sum (y_i - \beta_0 - \beta_1 x_i)^2$
+dà $\frac{1}{\sigma^2}$. Non cambia nulla, perché le somme sono uguagliate
+a 0.
+\end{correzione}
+
+Gli stimatori $b_0$ e $b_1$ calcolati con la (6.10) si chiamano anche
+\emph{stimatori dei minimi quadrati}, perché si ottengono cercando il
+punto di minimo di una somma di quadrati. Si è visto che sono comunque
+non distorti e che, se le perturbazioni sono gaussiane, coincidono con
+gli stimatori di massima verosimiglianza.
+
+In pratica i calcoli di regressione si fanno con programmi appositi,
+che calcolano automaticamente le quantità d'interesse. Ecco una tipica
+risposta di uno di essi, per i dati seguenti.
+\begin{center}
+\begin{tabular}{rrr@{\qquad\qquad}rrr}
+\toprule
+& $x$ & $y$ & & $x$ & $y$ \\
+\midrule
+1 & 6,9081 & 6,9836 & 9 & 14,9512 & 14,2328 \\
+2 & 7,8457 & 4,6727 & 10 & 16,7334 & 19,5923 \\
+3 & 8,9108 & 7,3232 & 11 & 16,5496 & 17,3762 \\
+4 & 10,4873 & 8,4019 & 12 & 18,4442 & 12,1657 \\
+5 & 10,1862 & 12,3931 & 13 & 19,1214 & 20,0553 \\
+6 & 11,5097 & 9,3290 & 14 & 20,6789 & 16,1889 \\
+7 & 13,2755 & 10,0553 & 15 & 21,0701 & 19,0677 \\
+8 & 14,5349 & 16,0239 & 16 & 21,6860 & 11,8632 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Il risultato del calcolatore è
+\uscita{$y = 1{,}72 + 0{,}765\, x$}
+  {$b_0$ & 1,717 & 2,593 & 0,66 & 0,519 \\
+   $b_1$ & 0,765 & 0,169 & 4,52 & 0,000 \\}
+  {$s = 3{,}203$ \qquad $R^2 = 59{,}3\%$}
+La prima riga dà l'equazione della retta di regressione, e quindi i
+valori di $b_0$ e $b_1$ ($1{,}72$ e $0{,}765$). L'ultima riga dà i
+valori di $s$ (la radice quadrata di $s^2$) e di $R^2$. Nel gruppo di
+righe centrale, per ogni stimatore la prima colonna ne riporta il
+valore e la seconda la deviazione standard (la radice quadrata della
+varianza, calcolata con le (6.13) e (6.14) sostituendo al valore
+sconosciuto $\sigma^2$ la sua stima $s^2$). La colonna $t$ contiene le
+quantità $T_0$ e $T_1$ delle (6.17) e (6.18) calcolate supponendo
+$\beta_0 = \beta_1 = 0$. L'ultima\pag{228} colonna riporta le
+probabilità $\P\{|t(14)| \ge |T_0|\}$ e $\P\{|t(14)| \ge |T_1|\}$: sono le
+quantità che servono per il test dell'ipotesi $H : \beta_0 = 0$ oppure
+$\beta_1 = 0$ (qui $n - 2 = 14$). Perché l'ipotesi venga respinta
+occorre che siano più piccole del livello $\alpha$. Qui l'ipotesi
+$H : \beta_1 = 0$ viene respinta a qualunque livello, mentre
+$H : \beta_0 = 0$ non può essere respinta ai livelli $\alpha$ abituali.
+
+In genere questi programmi danno anche una rappresentazione grafica
+della regressione, cioè un grafico con i punti $(x_i, y_i)$ e la retta
+di regressione (Figura~6.5).
+\begin{center}
+\input{figure/cap6-retta}\par
+{\footnotesize\color{grigio}Figura 6.5: i dati e la retta di
+regressione}
+\end{center}
+Nell'ultimo paragrafo si vedrà che grafici di questo tipo aiutano a
+valutare se il modello di regressione è adeguato ai dati. Qui si può già
+osservare che, mentre per piccoli valori di $x$ i punti sono abbastanza
+vicini alla retta, per valori grandi tendono a discostarsene di più.
+All'inizio del paragrafo si è invece supposto che gli scarti
+$y_i - \beta_0 - \beta_1 x_i$ siano v.a.\ indipendenti con \emph{la
+medesima} varianza $\sigma^2$: il grafico fa dubitare che il modello sia
+adeguato all'analisi di questi dati.
+
+\begin{esempio}{6.21}[l'acqua alta a Venezia]
+I dati seguenti sono i valori del massimo livello dell'acqua alta a
+Venezia, anno per anno, fino al 1980 (da R.\,L.~Smith, \emph{J.\
+Hydrology}, 1986):
+\begin{center}
+\begin{tabular}{*{10}{r}}
+\toprule
+103\pag{229} & 78 & 121 & 116 & 115 & 147 & 119 & 114 & 89 & 102 \\
+99 & 91 & 97 & 106 & 105 & 136 & 126 & 132 & 104 & 117 \\
+151 & 116 & 107 & 112 & 97 & 95 & 119 & 124 & 118 & 145 \\
+122 & 114 & 118 & 107 & 110 & 194 & 138 & 144 & 138 & 123 \\
+122 & 120 & 114 & 96 & 125 & 124 & 120 & 132 & 166 & 134 \\
+\bottomrule
+\end{tabular}
+\end{center}
+C'è evidenza che il massimo livello dell'acqua alta sia andato
+crescendo? Si considera un modello di regressione lineare semplice, con
+variabile dipendente $y$ il livello dell'acqua alta e predittore $x$
+l'anno, nella forma $x = 31, \dots, 80$. Il risultato della regressione
+è
+\uscita{$y = 88{,}3 + 0{,}56\, x$}
+  {$b_0$ & 88,35 & 10,57 & 8,36 & 0,000 \\
+   $b_1$ & 0,56 & 0,18 & 3,02 & 0,004 \\}
+  {$s = 18{,}80$ \qquad $R^2 = 16{,}0\%$}
+Il valore di $p$ per $b_1$ è $0{,}004$: l'ipotesi
+$H : \beta_1 = 0$, contro $A : \beta_1 \ne 0$, è respinta a ogni livello
+$\alpha$ maggiore di $0{,}4\%$. Se ne conclude che il livello dell'acqua alta
+è effettivamente aumentato nel periodo considerato.
+\end{esempio}
+
+\begin{correzione}[Esempio 6.21, pp.~228--229]
+Il libro presenta i dati come relativi agli anni ``tra il 1930 e il
+1980'', con $x = 30, 31, \dots, 80$: sarebbero 51 anni, ma i dati sono
+50. Il risultato riportato (in particolare $b_0 = 88{,}35$) si ottiene
+con $x = 31, \dots, 80$, cioè con gli anni dal 1931 al 1980; con
+$x = 30, \dots, 79$ si avrebbe $b_0 = 88{,}90$.
+\end{correzione}
+
+% =====================================================================
+\section{Il teorema di Cochran}
+% =====================================================================
+
+In questo paragrafo si vede un'importante proprietà delle distribuzioni
+normali multivariate. Sue conseguenze sono già state usate nel \S6.6 e
+lo saranno più avanti. Hanno un ruolo importante i proiettori ortogonali
+su un sottospazio di $\R^m$, di cui si richiamano alcune proprietà.
+
+Su $\R^m$ è definito il prodotto scalare
+$\langle x, y\rangle = \sum_{i=1}^{m} x_i y_i$. Due vettori
+$x, y \in \R^m$ sono \emph{ortogonali} se $\langle x, y\rangle = 0$. Se
+$A$ è una matrice $m \times m$ e $A^*$ è la sua trasposta, è immediato
+che $\langle Ax, y\rangle = \langle x, A^* y\rangle$. In\pag{230}
+particolare, per una matrice $O$ ortogonale, cioè tale che
+$O^* = O^{-1}$,
+\[
+  \langle Ox, Oy\rangle = \langle x, O^* O y\rangle = \langle x, y\rangle:
+\]
+se $x$ e $y$ sono ortogonali, lo sono anche $Ox$ e $Oy$.
+
+Due sottospazi vettoriali $E$ e $F$ sono ortogonali se ogni vettore di
+$E$ è ortogonale a ogni vettore di $F$. Se $E$ è un sottospazio
+vettoriale di $\R^m$, si indica con $E^\perp$ il suo ortogonale, cioè
+l'insieme dei vettori $x \in \R^m$ tali che $\langle x, z\rangle = 0$
+per ogni $z \in E$. $E^\perp$ è anch'esso un sottospazio vettoriale di
+$\R^m$, di dimensione $m - k$ se $k$ è la dimensione di $E$. Inoltre
+ogni $x \in \R^m$ si scrive in modo unico come $x = x_1 + x_2$, con
+$x_1 \in E$, $x_2 \in E^\perp$. Si indica con $P_E$ il \emph{proiettore
+ortogonale} su $E$, cioè l'applicazione $P_E : x \mapsto x_1$ che a ogni
+$x \in \R^m$ associa la sua componente su $E$. È immediato verificare
+che $P_E$ è un operatore lineare.
+
+\begin{esempio}{6.22}[proiezione sulle prime coordinate]
+Sia $E$ il sottospazio di $\R^m$ dei vettori con le ultime $m - k$
+coordinate nulle (della forma $(x_1, \dots, x_k, 0, \dots, 0)$): è un
+sottospazio di dimensione $k$, e il suo ortogonale $E^\perp$ è formato
+dai vettori della forma $(0, \dots, 0, x_{k+1}, \dots, x_m)$.
+L'ortogonalità dei due sottospazi è immediata, perché nel prodotto
+scalare tutti i termini della somma sono nulli. Qui, se
+$x = (x_1, \dots, x_m)$,
+\[
+  P_E x = (x_1, \dots, x_k, 0, \dots, 0), \qquad
+  P_{E^\perp} x = (0, \dots, 0, x_{k+1}, \dots, x_m).
+\]
+\end{esempio}
+
+Se $O$ è una matrice ortogonale, i sottospazi $OE$ e $OE^\perp$ sono
+ancora ortogonali, e quindi $(OE)^\perp = OE^\perp$. Se $x = x_1 + x_2$
+con $x_1 \in E$ e $x_2 \in E^\perp$, allora $Ox = Ox_1 + Ox_2$ con
+$Ox_1 \in OE$ e $Ox_2 \in OE^\perp$. Sono immediate anche le relazioni
+($I$ è la matrice identità)
+\begin{equation}
+  P_E P_E = P_E, \qquad I - P_E = P_{E^\perp}. \tag{6.21}
+\end{equation}
+La prima segue dal fatto che $P_E x = x$ se $x \in E$. La seconda è
+particolarmente utile, perché permette di calcolare subito
+$P_{E^\perp}$ a partire da $P_E$.
+
+\begin{correzione}[p.~230]
+Il libro scrive ``se $x = x_1 + x_2$ con $x_1 \in E_1$ e $x_2 \in E_2$'':
+si intende $x_1 \in E$ e $x_2 \in E^\perp$.
+\end{correzione}
+
+Il lemma seguente dà un metodo utile per calcolare i proiettori
+ortogonali.
+
+\begin{lemma}{6.23}
+$P_E x$\pag{231} è il vettore di $E$ a distanza minima da $x$.
+\end{lemma}
+
+\begin{proof}
+Sia $y$ un generico vettore di $E$ e $x = x_1 + x_2$, con $x_1 \in E$,
+$x_2 \in E^\perp$. Allora
+\begin{align*}
+  |y - x|^2 &= |(y - x_1) - x_2|^2 = \langle (y - x_1) - x_2, (y - x_1) - x_2\rangle \\
+  &= |y - x_1|^2 - 2 \underbrace{\langle y - x_1, x_2\rangle}_{= 0} + |x_2|^2
+   = |y - x_1|^2 + |x_2|^2
+\end{align*}
+($\langle y - x_1, x_2\rangle = 0$ perché $y - x_1 \in E$ mentre
+$x_2 \in E^\perp$). La quantità $|y - x|^2$ è quindi sempre
+$\ge |x_2|^2$, ed è uguale a $|x_2|^2$ se e solo se $y = x_1 = P_E x$.
+\end{proof}
+
+\begin{esempio}{6.24}[proiezione sui vettori costanti]
+Sia $E$ il sottospazio (di dimensione 1) di $\R^m$ dei vettori con
+tutte le componenti uguali; si calcola il proiettore ortogonale su $E$.
+Per il Lemma~6.23 $P_E x$ è il vettore $z \in E$ per cui $|z - x|^2$ è
+minima. Poiché $z$ è della forma $(t, t, \dots, t)$, si cerca il punto
+di minimo di
+\[
+  \psi : t \mapsto |z - x|^2 = \sum_{i=1}^{m} (x_i - t)^2.
+\]
+Derivando e cercando i punti critici,
+\[
+  \psi'(t) = -2 \sum_{i=1}^{m} (x_i - t), \qquad
+  0 = \sum_{i=1}^{m} (x_i - t) = \sum_{i=1}^{m} x_i - mt,
+\]
+cioè $t = \frac{1}{m} \sum_{i=1}^{m} x_i = \bar x$, e quindi
+$z = (\bar x, \dots, \bar x)$: la proiezione ortogonale di $x$ su $E$ è
+il vettore con tutte le coordinate uguali alla media delle coordinate
+di $x$. In questo e nei prossimi esempi non si verifica che il punto
+critico sia effettivamente un punto di minimo, cosa comunque facile,
+perché si minimizza una funzione quadratica.
+\end{esempio}
+
+\begin{esempio}{6.25}[proiezione su un sottospazio generato da $k$ vettori]
+Si\pag{232} supponga più in generale che $E$ sia generato dai vettori
+$z_1, \dots, z_k$, $k < m$, linearmente indipendenti. Un generico
+vettore $z \in E$ si scrive $z = \theta_1 z_1 + \dots + \theta_k z_k$:
+se $Z$ è la matrice $m \times k$ che ha per colonne i vettori
+$z_1, \dots, z_k$ e $\theta = (\theta_1, \dots, \theta_k)$, un generico
+vettore di $E$ si scrive $z = Z\theta$ al variare di $\theta \in \R^k$.
+Per il Lemma~6.23, per calcolare $P_E$ basta trovare il valore
+$\theta_0$ che rende minima
+\[
+  \theta \mapsto \phi(\theta) = |x - Z\theta|^2,
+\]
+dopo di che $P_E x = Z\theta_0$. Si cercano al solito i punti critici del
+gradiente. Ora
+\[
+  \phi(\theta) = |x - Z\theta|^2 = |x|^2 + |Z\theta|^2 - 2\langle x, Z\theta\rangle
+  = |x|^2 + \langle Z^* Z\theta, \theta\rangle - 2\langle Z^* x, \theta\rangle:
+\]
+a meno di costanti, $\phi$ è la somma della funzione lineare
+$\theta \mapsto -2\langle Z^* x, \theta\rangle$ e della funzione
+quadratica $\theta \mapsto \langle Z^* Z\theta, \theta\rangle$, quindi
+\[
+  \operatorname{grad} \phi(\theta) = 2Z^* Z\theta - 2Z^* x.
+\]
+\end{esempio}
+
+\begin{esempio}{6.25}[continuazione]
+L'equazione $\operatorname{grad} \phi(\theta) = 0$ si risolve
+facilmente se la matrice $Z^* Z$ è invertibile, e con le ipotesi fatte
+lo è. Infatti, se fosse $Z^* Z\theta = 0$, si avrebbe
+$0 = \langle Z^* Z\theta, \theta\rangle = \langle Z\theta, Z\theta\rangle = |Z\theta|^2$:
+è possibile solo se $Z\theta = \theta_1 z_1 + \dots + \theta_k z_k = 0$,
+e poiché i vettori $z_1, \dots, z_k$ sono linearmente indipendenti ciò
+implica $\theta_1 = \dots = \theta_k = 0$. Dunque $Z^* Z\theta = 0$ se e
+solo se $\theta = 0$, e $Z^* Z$ è invertibile. Risolvendo
+$\operatorname{grad} \phi(\theta) = 0$ si trova
+$\theta_0 = (Z^* Z)^{-1} Z^* x$, da cui
+\begin{equation}
+  P_E x = Z\theta_0 = Z (Z^* Z)^{-1} Z^* x. \tag{6.22}
+\end{equation}
+La (6.22) riconduce il calcolo di $P_E$ a un prodotto di matrici, che si
+può fare numericamente in modo abbastanza semplice con un calcolatore.
+\end{esempio}
+
+\begin{teorema}{6.26}[Cochran]
+Sia\pag{233} $X$ una v.a.\ $m$-dimensionale di legge $N(0, I)$ e siano
+$E_1, \dots, E_k$ sottospazi vettoriali di $\R^m$ a due a due
+ortogonali. Per $i = 1, \dots, k$ siano $n_i$ la dimensione di $E_i$ e
+$P_i$ il proiettore ortogonale su $E_i$. Allora le v.a.\ $P_i X$,
+$i = 1, \dots, k$, sono indipendenti e la v.a.\ $|P_i X|^2$ ha
+distribuzione $\chi^2(n_i)$.
+\end{teorema}
+
+\begin{proof}
+Si suppone per semplicità $k = 2$ e si considera prima il caso in cui
+$E_1$ è il sottospazio delle prime $n_1$ coordinate ed $E_2$ quello
+delle successive $n_2$. Allora
+\[
+  P_1 X = (X_1, \dots, X_{n_1}, 0, \dots, 0), \qquad
+  P_2 X = (0, \dots, 0, X_{n_1+1}, \dots, X_{n_1+n_2}, 0, \dots, 0).
+\]
+Se $Y = P_1 X$, $Z = P_2 X$, è chiaro che $\Cov(Y_i, Z_j) = 0$ per ogni
+$i, j = 1, \dots, m$, perché $X_1, \dots, X_m$ sono indipendenti. Per il
+criterio del \S3.11, $P_1 X$ e $P_2 X$ sono indipendenti. Inoltre,
+poiché la somma dei quadrati di $k$ v.a.\ $N(0, 1)$ indipendenti segue
+una legge $\chi^2(k)$,
+\[
+  |P_1 X|^2 = X_1^2 + \dots + X_{n_1}^2 \sim \chi^2(n_1), \qquad
+  |P_2 X|^2 = X_{n_1+1}^2 + \dots + X_{n_1+n_2}^2 \sim \chi^2(n_2).
+\]
+Se $E_1$ ed $E_2$ non sono come in questo caso particolare, si può
+mostrare che esiste una trasformazione ortogonale $O$ tale che $OE_1$ e
+$OE_2$ siano proprio i sottospazi generati dalle prime $n_1$ coordinate
+e dalle successive $n_2$. Usando il fatto che la legge $N(0, I)$ è
+invariante per l'azione di una matrice ortogonale, ci si riconduce al
+caso appena trattato. Si omettono i dettagli, peraltro elementari, di
+questa seconda parte della prova.
+\end{proof}
+
+\begin{correzione}[Teorema 6.26, p.~233]
+Nella dimostrazione il libro scrive ``per ogni $i, j = 1, \dots, n$'':
+i vettori sono in $\R^m$, quindi $i, j = 1, \dots, m$.
+\end{correzione}
+
+Il teorema di Cochran è fondamentale nei problemi di stima per un
+modello gaussiano. Ecco un suo corollario importante, già usato nel
+\S6.6.
+
+Sia $E$ il sottospazio di $\R^m$ generato dal vettore
+$e = (1, 1, \dots, 1)$ (il sottospazio dei vettori con tutte le
+coordinate uguali dell'Esempio~6.24) e $W$ il suo ortogonale, cioè
+l'insieme dei vettori con la somma delle coordinate uguale a 0.
+Dall'Esempio~6.24 il proiettore ortogonale $P_E : \R^m \to E$ è dato da
+$P_E x = (\bar x, \dots, \bar x)$. Se $X \sim N(0, I)$ e
+$\bar X = \frac{1}{m} (X_1 + \dots + X_m)$, la proiezione ortogonale di
+$X$ su $E$ è $P_E X = (\bar X, \dots, \bar X)$, e quindi, per la seconda
+delle (6.21), la proiezione ortogonale di $X$ su $W$ è
+\[
+  P_W X = (I - P_E) X = X - P_E X = (X_1 - \bar X, \dots, X_m - \bar X).
+\]
+Per\pag{234} il Teorema~6.26 $\bar X$ e $|P_W X|^2$ sono v.a.\
+indipendenti. Ora
+\begin{equation}
+  |P_W X|^2 = \sum_{i=1}^{m} (X_i - \bar X)^2, \tag{6.23}
+\end{equation}
+cioè $|P_W X|^2$ è lo stimatore $S^2$ della varianza moltiplicato per
+$m - 1$. Per il teorema di Cochran dunque $(m - 1) S^2 \sim \chi^2(m - 1)$
+e $S^2$ \emph{è indipendente da $\bar X$}. Inoltre, poiché $\bar X$ ha
+legge $N(0, \frac{1}{m})$, $\sqrt{m}\, \bar X$ è $N(0, 1)$ e per la
+definizione delle leggi di Student
+\begin{equation}
+  T = \frac{\sqrt{m}\, \bar X}{S} \sim t(m - 1). \tag{6.24}
+\end{equation}
+Riassumendo: se $X_1, \dots, X_m$ sono indipendenti e $N(0, 1)$, allora
+$\bar X$ e $S^2$ sono indipendenti, $\bar X \sim N(0, \frac{1}{m})$,
+$(m - 1) S^2 \sim \chi^2(m - 1)$ e vale la (6.24). Ne segue subito il
+corollario seguente.
+
+\begin{corollario}{6.27}
+Siano $Z_1, \dots, Z_m$ v.a.\ indipendenti, tutte di legge
+$N(\mu, \sigma^2)$, e
+\[
+  \bar Z = \frac{1}{m} (Z_1 + \dots + Z_m), \qquad
+  S^2 = \frac{1}{m - 1} \sum_{i=1}^{m} (Z_i - \bar Z)^2.
+\]
+Allora $\bar Z$ e $S^2$ sono indipendenti e
+\begin{equation}
+  \frac{m - 1}{\sigma^2} S^2 \sim \chi^2(m - 1), \qquad
+  \frac{\sqrt{m}\, (\bar Z - \mu)}{S} \sim t(m - 1). \tag{6.25}
+\end{equation}
+\end{corollario}
+
+\begin{proof}
+Ci si riconduce al caso di v.a.\ $N(0, 1)$ già visto. Posto
+$X_i = \frac{Z_i - \mu}{\sigma}$, il vettore $X = (X_1, \dots, X_m)$ è
+$N(0, I)$ e per quanto visto $\bar X$ e
+$\sum_{i=1}^{m} (X_i - \bar X)^2$ sono indipendenti. Poiché
+\begin{equation}
+  \bar Z = \sigma \bar X + \mu, \qquad
+  \sum_{i=1}^{m} (X_i - \bar X)^2 = \frac{1}{\sigma^2} \sum_{i=1}^{m} (Z_i - \bar Z)^2
+  = \frac{m - 1}{\sigma^2} S^2, \tag{6.26}
+\end{equation}
+anche\pag{235} $\bar Z$ e $S^2$ sono indipendenti, come funzioni di
+v.a.\ indipendenti. Infine $\frac{m - 1}{\sigma^2} S^2 \sim \chi^2(m - 1)$
+per la (6.26), e poiché
+\[
+  \frac{\sqrt{m}\, (\bar Z - \mu)}{S}
+  = \frac{\sqrt{m}\, \bar X}{\sqrt{\frac{1}{m - 1} \sum_{i=1}^{m} (X_i - \bar X)^2}},
+\]
+la (6.25) segue dalla (6.24).
+\end{proof}
+
+\begin{correzione}[pp.~234--235]
+Nel riassunto prima del Corollario~6.27 il libro scrive
+$(m - 1) S^2 \sim \chi(m - 1)$, senza il quadrato; nella dimostrazione
+scrive $\frac{\sqrt{m}\, (\bar Z - z)}{S}$ invece di
+$\frac{\sqrt{m}\, (\bar Z - \mu)}{S}$.
+\end{correzione}
+
+% =====================================================================
+\section{Regressione multipla}
+% =====================================================================
+
+Prima di considerare il problema della regressione multipla conviene
+rivedere alcuni aspetti della regressione lineare semplice del \S6.9 da
+un altro punto di vista. La relazione fra predittori e variabile
+dipendente si può scrivere in forma vettoriale: posto
+\[
+  y = \begin{pmatrix} y_1 \\ \vdots \\ y_n \end{pmatrix}, \qquad
+  x = \begin{pmatrix} x_1 \\ \vdots \\ x_n \end{pmatrix}, \qquad
+  e = \begin{pmatrix} 1 \\ \vdots \\ 1 \end{pmatrix}, \qquad
+  w = \begin{pmatrix} w_1 \\ \vdots \\ w_n \end{pmatrix},
+\]
+si può scrivere
+\[
+  y = \beta_0 e + \beta_1 x + w.
+\]
+Al variare di $\beta_0$ e $\beta_1$ in $\R$, il vettore
+$\beta_0 e + \beta_1 x$ varia fra tutti i vettori di $\R^n$ del piano
+generato da $e$ e da $x$, che d'ora in avanti si indica con $E$.
+Un'idea per stimare $\beta_0$ e $\beta_1$ potrebbe essere di prendere i
+valori per cui il punto $\beta_0 e + \beta_1 x$ si trova a distanza
+minima da $y$. È esattamente quello che si è fatto nel \S6.9 per
+ottenere gli stimatori $b_0$ e $b_1$: sono stati ottenuti cercando il
+minimo di $\sum_{i=1}^{n} (y_i - \beta_0 - \beta_1 x_i)^2$, che è il
+quadrato della distanza fra $y$ e $\beta_0 e + \beta_1 x$. Dunque il
+vettore $\hat y = b_0 e + b_1 x$ dei valori stimati è il vettore di $E$
+che si trova a distanza minima da $y$, cioè, per le definizioni del
+paragrafo precedente, $\hat y$ è la proiezione ortogonale di $y$ su $E$.
+Ne\pag{236} segue in particolare che, poiché il vettore dei residui è
+\[
+  r = y - \hat y = (I - P_E) y,
+\]
+$r$ è ortogonale a $E$ (per la seconda delle (6.21); anzi, $r$ è la
+proiezione ortogonale di $y$ su $E^\perp$). In particolare $r$ è
+ortogonale sia a $e$ sia a $x$:
+\[
+  0 = \langle r, e\rangle = \sum_{i=1}^{n} r_i, \qquad
+  0 = \langle r, x\rangle = \sum_{i=1}^{n} r_i x_i.
+\]
+È un'interpretazione geometrica delle proprietà (6.19) dei residui.
+
+\begin{definizione}{}[regressione lineare multipla]
+Un modello di regressione lineare multipla è un modello
+\begin{equation}
+  y = \beta_1 x_1 + \dots + \beta_k x_k + w, \tag{6.27}
+\end{equation}
+in cui la variabile dipendente $y$ è funzione lineare dei predittori
+$x_1, \dots, x_k$ più una perturbazione $w$, con le $w_i$ indipendenti
+e di legge $N(0, \sigma^2)$ ($\sigma^2$ al solito da stimare, ma non
+dipendente da $i$).
+\end{definizione}
+
+Salvo avviso contrario si suppone sempre che il primo predittore, $x_1$,
+assuma sempre il valore 1, cioè
+\[
+  x_1 = \begin{pmatrix} 1 \\ \vdots \\ 1 \end{pmatrix};
+\]
+$x_1$ si chiama anche \emph{il fattore costante}. Si suppone inoltre che
+i vettori $x_1, \dots, x_k$ siano linearmente indipendenti.
+
+\begin{osservazione}[6.28]
+\begin{enumerate}[label=\alph*)]
+  \item Il modello di regressione multipla appena definito è un modello
+        statistico nel senso della Definizione~6.2: il parametro
+        $\theta = (\beta_1, \dots, \beta_k, \sigma^2)$ varia in
+        $\Theta = \R^k \times \R^+$. Rispetto a $\P^\theta$ la v.a.\ $w$ ha
+        legge $N(0, \sigma^2 I)$, e quindi l'osservazione $y$, uguale a
+        $w$ più il vettore $\beta_1 x_1 + \dots + \beta_k x_k$, ha legge
+        $N(\beta_1 x_1 + \dots + \beta_k x_k, \sigma^2 I)$.
+  \item Il termine \emph{lineare} nei problemi di regressione non si
+        riferisce al fatto che $y$ sia una funzione lineare dei
+        predittori. Si\pag{237} vedrà infatti che si possono far
+        rientrare in questo modello anche situazioni in cui $y$ è una
+        funzione più complessa di $x_1, \dots, x_k$. Il termine lineare
+        si riferisce invece al fatto che la perturbazione $w$
+        \emph{influisce sull'osservazione in maniera lineare}. In
+        particolare un modello del tipo
+        \[
+          y = \beta_1 x_1 + \beta_2 x_1^2 + w
+        \]
+        rientra nel quadro della regressione lineare, mentre ciò non è
+        vero per
+        \[
+          y = \beta_1 x_1 + \beta_2 (x_2 + w)^2.
+        \]
+  \item L'ipotesi che i vettori $x_1, \dots, x_k$ siano indipendenti è
+        importante dal punto di vista matematico, ma è comunque
+        abbastanza naturale: se i vettori $x_1, \dots, x_k$ fossero
+        dipendenti, ce ne sarebbe uno ($x_k$ per esempio) ottenibile
+        come combinazione lineare degli altri, e non si potrebbe
+        distinguere l'effetto di $x_k$ da quello degli altri predittori.
+\end{enumerate}
+\end{osservazione}
+
+Il primo problema, come per la regressione semplice, è la stima di
+$\beta_1, \dots, \beta_k$ e di $\sigma^2$. Si riprende l'idea esposta
+all'inizio del paragrafo per la regressione semplice: al variare di
+$\beta_1, \dots, \beta_k$ il vettore $\beta_1 x_1 + \dots + \beta_k x_k$
+descrive l'iperpiano di $\R^n$ ($n$ al solito è il numero delle
+osservazioni) generato dai vettori $x_1, \dots, x_k$. Si cercano
+dunque i valori di $\beta_1, \dots, \beta_k$ per cui è minima la
+distanza $|y - \beta_1 x_1 - \dots - \beta_k x_k|$, il che equivale a
+calcolare la proiezione ortogonale del vettore $y$ sull'iperpiano $E$
+generato da $x_1, \dots, x_k$.
+
+Se $X$ è la matrice $n \times k$ che ha per colonne i vettori
+$x_1, \dots, x_k$ e
+\[
+  \beta = \begin{pmatrix} \beta_1 \\ \vdots \\ \beta_k \end{pmatrix},
+\]
+ogni vettore dell'iperpiano $E$ generato da $x_1, \dots, x_k$ si scrive
+nella forma $X\beta$ al variare di $\beta \in \R^k$. Per l'Esempio~6.25
+il valore di $\beta$ per cui $X\beta$ è la proiezione ortogonale di $y$
+su $E$ è
+\begin{equation}
+  b = (X^* X)^{-1} X^* y. \tag{6.28}
+\end{equation}
+Il vettore $b$ è uno stimatore di $\beta$, di cui si studiano ora le
+proprietà. Poiché $y \sim N(X\beta, \sigma^2 I)$ e $b$ è una funzione
+lineare di $y$, dal \S3.11 anche $b$ segue una legge normale, di media
+\[
+  (X^* X)^{-1} X^* \E[y] = (X^* X)^{-1} X^* X\beta = \beta,
+\]
+poiché\pag{238} $\E[y] = X\beta$. In particolare $b$ è uno stimatore non
+distorto di $\beta$. Per la matrice di covarianza di $b$, si ricorda
+che se $C_Y$ è la matrice di covarianza di una v.a.\ $Y$, la matrice di
+covarianza di $AY$ è $AC_Y A^*$. Con $A = (X^* X)^{-1} X^*$ la matrice di
+covarianza di $b$ è
+\[
+  (X^* X)^{-1} X^* \sigma^2 I \bigl((X^* X)^{-1} X^*\bigr)^*
+  = \sigma^2 (X^* X)^{-1} X^* X (X^* X)^{-1} = \sigma^2 (X^* X)^{-1}
+\]
+(si è usato che $(AB)^* = B^* A^*$ e che $(X^* X)^{-1}$ è una matrice
+simmetrica). In conclusione lo stimatore $b$ segue una legge
+$N(\beta, \sigma^2 (X^* X)^{-1})$, e le sue componenti $b_i$ hanno legge
+$N(\beta_i, \sigma^2 m_{ii})$, dove $m_{ij}$ è l'elemento di posto $ij$
+della matrice $(X^* X)^{-1}$.
+
+Come per la regressione semplice si pone
+$\hat y = Xb = X(X^* X)^{-1} X^* y$: $\hat y$ è il vettore dei valori
+stimati, e non è altro che la proiezione ortogonale di $y$ sul
+sottospazio $E$ generato dai predittori $x_1, \dots, x_k$.
+
+Resta da stimare il parametro $\sigma^2$; a questo scopo si definisce il
+vettore dei residui
+\[
+  r = y - \hat y = (I - P_E) y.
+\]
+
+\begin{lemma}{6.29}
+Le v.a.\ $n$-dimensionali $r$ e $\hat y$ sono indipendenti. Inoltre,
+posto
+\[
+  s^2 = \frac{1}{n - k} |r|^2 = \frac{1}{n - k} \sum_{i=1}^{n} r_i^2,
+\]
+si ha
+\[
+  \frac{s^2}{\sigma^2} (n - k) \sim \chi^2(n - k).
+\]
+\end{lemma}
+
+\begin{proof}
+È una semplice applicazione del teorema di Cochran: poiché
+$w \sim N(0, \sigma^2 I)$, si può supporre $w = \sigma W$ con
+$W \sim N(0, I)$. Per ipotesi $y = X\beta + \sigma W$ e quindi, poiché
+$P_E X\beta = X\beta$ ($X\beta$ è un vettore di $E$) mentre
+$P_{E^\perp} X\beta = 0$,
+\[
+  \hat y = P_E (X\beta + \sigma W) = X\beta + \sigma P_E W, \qquad
+  r = P_{E^\perp} (X\beta + \sigma W) = \sigma P_{E^\perp} W.
+\]
+Per il teorema di Cochran le v.a.\ $P_E W$ e $P_{E^\perp} W$ sono
+indipendenti, quindi lo sono anche $\hat y$ e $r$. Inoltre, sempre per
+il teorema di Cochran, poiché $\dim E^\perp = n - \dim E = n - k$, la
+v.a.\ $|P_{E^\perp} W|^2$ ha legge $\chi^2(n - k)$; basta ora osservare
+che
+\[
+  \frac{s^2}{\sigma^2} (n - k) = |P_{E^\perp} W|^2 \sim \chi^2(n - k). \qedhere
+\]
+\end{proof}
+
+Si\pag{239} sono dunque trovati buoni stimatori dei parametri $\beta$ e
+$\sigma^2$, con cui affrontare i problemi di stima e di test. Poiché
+$b_i \sim N(\beta_i, \sigma^2 m_{ii})$ e $b_i$ è indipendente da $s^2$,
+\[
+  \frac{b_i - \beta_i}{s \sqrt{m_{ii}}} \sim t(n - k),
+\]
+per cui
+\[
+  I = \bigl[b_i - s\sqrt{m_{ii}}\, t_{1-\alpha/2}(n - k),\ b_i + s\sqrt{m_{ii}}\, t_{1-\alpha/2}(n - k)\bigr]
+\]
+è un intervallo di fiducia per $\beta_i$ di livello $\alpha$. Infatti
+\[
+  \P\{\beta_i \notin I\} = \P\Bigl\{\Bigl|\frac{b_i - \beta_i}{s \sqrt{m_{ii}}}\Bigr| \ge t_{1-\alpha/2}(n - k)\Bigr\} = \alpha.
+\]
+Allo stesso modo si vede che
+\[
+  \Bigl\{\Bigl|\frac{b_i - z}{s \sqrt{m_{ii}}}\Bigr| \ge t_{1-\alpha/2}(n - k)\Bigr\}
+\]
+è la regione di rigetto per il test $H : \beta_i = z$ contro
+$A : \beta_i \ne z$.
+
+\begin{approfondimento}[perché $b$ è indipendente da $s^2$]
+Il libro dice solo che ``$b_i$ è indipendente da $s^2$''. Il motivo:
+poiché $r$ è ortogonale ai predittori, $X^* r = 0$, cioè
+$X^* y = X^* \hat y$; quindi $b = (X^* X)^{-1} X^* \hat y$ è funzione di
+$\hat y$, che per il Lemma~6.29 è indipendente da $r$, e quindi da
+$s^2$.
+\end{approfondimento}
+
+Nei problemi di regressione multipla sono però spesso utili test (o
+intervalli di fiducia) in cui intervengono più componenti di $\beta$
+insieme. Un esempio è il test
+\[
+  H : \beta_{k-1} = \beta_k \quad\text{contro}\quad A : \beta_{k-1} \ne \beta_k,
+\]
+in cui ci si chiede se l'effetto della variabile $x_k$ sia lo stesso di
+quello della variabile $x_{k-1}$. Si vedrà come esempio solo il più
+importante di questi test; altri si trovano negli esercizi.
+
+\begin{definizione}{}[legge $F$ di Fisher]
+Si chiama \emph{legge $F$} (o \emph{di Fisher}) a $n, m$ gradi di
+libertà la legge di una v.a.\ della forma
+\[
+  \frac{Z_n}{Z_m}\, \frac{m}{n},
+\]
+dove $Z_n$ e $Z_m$ sono v.a.\ indipendenti di legge rispettivamente
+$\chi^2(n)$ e $\chi^2(m)$. Questa legge si indica con $F(n, m)$, e se ne
+indicano al solito con $F_\alpha(n, m)$ i quantili.
+\end{definizione}
+
+\begin{esempio}{6.30}[test globale di dipendenza lineare]
+Si\pag{240} tratta del test dell'ipotesi
+\[
+  H : \beta_2 = \dots = \beta_k = 0 \quad\text{contro l'alternativa}\quad
+  A : \beta_i \ne 0 \text{ per qualche } i = 2, \dots, k.
+\]
+Poiché si è supposto che $x_1$ sia un fattore costante, se l'ipotesi è
+vera non c'è alcuna dipendenza fra la $y$ e i ``veri'' predittori
+$x_2, \dots, x_k$. Con $E$ il sottospazio di $\R^n$ generato dai
+vettori $x_1, \dots, x_k$, si considerano i tre sottospazi di $\R^n$
+\begin{itemize}
+  \item $E_1$: il sottospazio generato da $x_1$ (di dimensione 1);
+  \item $E_2$: l'insieme dei vettori di $E$ ortogonali a $x_1$
+        (dimensione $k - 1$);
+  \item $E_3 = E^\perp$ (dimensione $n - k$).
+\end{itemize}
+$E_1$, $E_2$ ed $E_3$ sono chiaramente ortogonali fra loro. Inoltre per
+l'Esempio~6.24 $P_{E_1} y = \bar y x_1$ ($\bar y x_1$ è il vettore con
+tutte le componenti uguali a $\bar y$), mentre, poiché $P_E y = \hat y$
+e $P_{E_2} y = P_E y - P_{E_1} y$,
+\[
+  P_{E_2} y = \hat y - \bar y x_1,
+\]
+e infine, per la seconda delle (6.21), $P_{E_3} y = y - \hat y = r$.
+\end{esempio}
+
+\begin{esempio}{6.30}[continuazione]
+Se l'ipotesi è vera, nelle notazioni di poco fa $y = \beta_1 x_1 + \sigma W$,
+e poiché $P_{E_1} \beta_1 x_1 = \beta_1 x_1$ mentre
+$P_{E_2} \beta_1 x_1 = P_{E_3} \beta_1 x_1 = 0$, si ha anche
+\[
+  P_{E_1} y = \beta_1 x_1 + \sigma P_{E_1} W, \qquad
+  P_{E_2} y = \sigma P_{E_2} W, \qquad
+  P_{E_3} y = \sigma P_{E_3} W.
+\]
+Poiché $\dim E_2 = k - 1$, per il teorema di Cochran
+\[
+  \frac{1}{\sigma^2} |P_{E_2} y|^2 = |P_{E_2} W|^2 \sim \chi^2(k - 1), \qquad
+  \frac{1}{\sigma^2} |P_{E_3} y|^2 = |P_{E_3} W|^2 \sim \chi^2(n - k),
+\]
+e le due v.a.\ sono indipendenti. Dunque sotto l'ipotesi la v.a.
+\[
+  F = \frac{|P_{E_2} y|^2}{|P_{E_3} y|^2}\, \frac{n - k}{k - 1}
+  = \frac{|\hat y - \bar y x_1|^2}{|r|^2}\, \frac{n - k}{k - 1}
+\]
+segue\pag{241} una legge $F(k - 1, n - k)$, e
+\[
+  \Bigl\{\frac{\sum_{i=1}^{n} (\hat y_i - \bar y)^2}{\sum_{i=1}^{n} (y_i - \hat y_i)^2}\,
+  \frac{n - k}{k - 1} \ge F_{1-\alpha}(k - 1, n - k)\Bigr\}
+\]
+è una regione critica di livello $\alpha$. L'idea del test è simile a
+quella esposta all'inizio del \S6.7: non è difficile rendersi conto che,
+se l'ipotesi non è vera, $F$ tende a prendere valori grandi.
+\end{esempio}
+
+\begin{correzione}[Esempio 6.30, p.~240]
+Il libro scrive $P_{E_2} = P_E(y) - P_{E_1}(y)$: a sinistra c'è
+$P_{E_2} y$.
+\end{correzione}
+
+Anche per la regressione multipla si può considerare la quantità
+\[
+  R^2 = \frac{\sum_{i=1}^{n} (\hat y_i - \bar y)^2}{\sum_{i=1}^{n} (y_i - \bar y)^2}.
+\]
+Se c'è un fattore costante si può ripetere il calcolo fatto nel \S6.9 e
+verificare che $0 \le R^2 \le 1$. $R^2$ ha lo stesso significato che
+nella regressione semplice, \emph{a condizione però che ci sia un
+fattore costante} (altrimenti non si potrebbe affermare che la somma dei
+residui valga 0 e non varrebbe più la relazione $0 \le R^2 \le 1$).
+
+\begin{esempio}{6.31}[il vino di Bordeaux]
+I dati seguenti riportano, per gli anni dal 1924 al 1955, la qualità
+del vino di Bordeaux ($y$) e quattro misurazioni meteorologiche del mese
+di aprile precedente la vendemmia: la somma delle temperature medie
+giornaliere ($x_2$), il numero di ore di insolazione ($x_3$), il numero
+di giorni in cui la temperatura ha superato la media stagionale ($x_4$)
+e i millimetri di pioggia caduti ($x_5$).
+\begin{center}
+\small
+\begin{tabular}{rrrrrr@{\qquad}rrrrrr}
+\toprule
+anno & $y$ & $x_2$ & $x_3$ & $x_4$ & $x_5$ & anno & $y$ & $x_2$ & $x_3$ & $x_4$ & $x_5$ \\
+\midrule
+24 & 1 & 3064 & 1201 & 10 & 361 & 40 & 0 & 3094 & 1329 & 11 & 339 \\
+25 & $-1$ & 3000 & 1053 & 11 & 338 & 41 & $-2$ & 3009 & 1210 & 15 & 536 \\
+26 & 1 & 3155 & 1133 & 19 & 393 & 42 & 1 & 3227 & 1331 & 21 & 414 \\
+27 & $-2$ & 3080 & 970 & 4 & 467 & 43 & 2 & 3308 & 1368 & 24 & 282 \\
+28 & 2 & 3245 & 1258 & 36 & 294 & 44 & 1 & 3212 & 1289 & 17 & 302 \\
+29 & 3 & 3267 & 1386 & 35 & 225 & 45 & 3 & 3381 & 1444 & 25 & 253 \\
+30 & $-2$ & 3080 & 966 & 13 & 417 & 46 & 0 & 3061 & 1175 & 12 & 261 \\
+31 & $-2$ & 2974 & 1185 & 12 & 488 & 47 & 3 & 3478 & 1317 & 42 & 259 \\
+32 & $-3$ & 3038 & 1103 & 14 & 677 & 48 & 1 & 3126 & 1248 & 11 & 315 \\
+33 & 1 & 3318 & 1310 & 29 & 427 & 49 & 3 & 3468 & 1508 & 43 & 286 \\
+34\pag{242} & 2 & 3317 & 1362 & 25 & 326 & 50 & 1 & 3252 & 1361 & 26 & 346 \\
+35 & $-1$ & 3182 & 1171 & 28 & 326 & 51 & $-2$ & 3052 & 1186 & 14 & 443 \\
+36 & $-2$ & 2998 & 1102 & 9 & 349 & 52 & 2 & 3270 & 1399 & 24 & 306 \\
+37 & 2 & 3221 & 1424 & 21 & 382 & 53 & 2 & 3198 & 1299 & 20 & 367 \\
+38 & 0 & 3019 & 1239 & 16 & 275 & 54 & $-2$ & 2904 & 1164 & 6 & 311 \\
+39 & 0 & 3022 & 1285 & 9 & 303 & 55 & 2 & 3247 & 1277 & 19 & 375 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{esempio}
+
+\begin{esempio}{6.31}[continuazione]
+La regressione di $y$ rispetto ai quattro predittori dà come risultato
+\uscita{$y = -26{,}8 + 0{,}00767\, x_2 + 0{,}00441\, x_3 - 0{,}0237\, x_4 - 0{,}00597\, x_5$}
+  {$b_1$ & $-26{,}77400$ & 5,384 & $-4{,}97$ & 0,000 \\
+   $b_2$ & 0,00767 & 0,00193 & 3,97 & 0,000 \\
+   $b_3$ & 0,00441 & 0,00144 & 3,06 & 0,005 \\
+   $b_4$ & $-0{,}02361$ & 0,02574 & $-0{,}92$ & 0,366 \\
+   $b_5$ & $-0{,}00597$ & 0,00154 & $-3{,}88$ & 0,001 \\}
+  {$s = 0{,}7002$ \qquad $R^2 = 87{,}3\%$}
+\end{esempio}
+
+\begin{esempio}{6.31}[continuazione]
+Il valore di $R^2$ e le deviazioni standard dei predittori sono buoni.
+Solo il valore di $p$ per $b_4$ fa sospettare che il predittore $x_4$
+non sia davvero rilevante. Per verificarlo si può fare una regressione
+con i soli predittori $x_2, x_3, x_5$; il risultato è
+\uscita{$y = -22{,}9 + 0{,}00632\, x_2 + 0{,}00434\, x_3 - 0{,}00592\, x_5$}
+  {$b_1$ & $-22{,}86900$ & 3,30200 & $-6{,}93$ & 0,000 \\
+   $b_2$ & 0,00632 & 0,00125 & 5,07 & 0,000 \\
+   $b_3$ & 0,00434 & 0,00143 & 3,02 & 0,005 \\
+   $b_4$ & $-0{,}00592$ & 0,00153 & $-3{,}85$ & 0,001 \\}
+  {$s = 0{,}6983$ \qquad $R^2 = 86{,}9\%$}
+Come si vede, il valore di $R^2$ è rimasto praticamente lo stesso e $s$ è
+anzi diminuito.
+\end{esempio}
+
+% =====================================================================
+\section{Regressione lineare: predizione}
+% =====================================================================
+
+Gli\pag{243} obiettivi che possono portare a usare un modello di
+regressione lineare sono molti. Uno di questi è prevedere il valore
+della variabile dipendente per valori assegnati dei predittori. Con i
+dati dell'Esempio~6.21 sarebbe certo molto utile poter prevedere, dalle
+osservazioni degli anni precedenti, il livello dell'acqua alta per il
+1981, per esempio. Nel modello considerato tale valore è
+$\beta_0 + \beta_1 \times 81 + w$. È possibile, a partire dai valori
+degli anni precedenti, prevedere il valore dell'acqua alta per il 1981?
+
+Più in generale, si vuole stimare il valore della variabile dipendente
+per una nuova osservazione in cui il predittore vale $z$. Il valore
+dell'osservazione sarà $y = \beta_0 + \beta_1 z + w$, ed è abbastanza
+naturale stimarlo con $b_0 + b_1 z$; si calcola ora l'errore che si
+commette con questa approssimazione. La v.a.
+\[
+  y - b_0 - b_1 z = w + (\beta_0 - b_0) + (\beta_1 - b_1) z
+\]
+è la somma di $w$ e di $(\beta_0 - b_0) + (\beta_1 - b_1) z$, che con le
+ipotesi fatte sono v.a.\ normali centrate e indipendenti. Dunque anche
+$y - b_0 - b_1 z$ è normale centrata, e
+\[
+  \Var(y - b_0 - b_1 z) = \Var(w) + \Var\bigl(\beta_0 - b_0 + (\beta_1 - b_1) z\bigr),
+\]
+dove $\Var(w) = \sigma^2$. Poiché la varianza non cambia aggiungendo una
+costante,
+\[
+  \Var\bigl(\beta_0 - b_0 + (\beta_1 - b_1) z\bigr) = \Var(b_0 + b_1 z)
+  = \Var(b_0) + z^2 \Var(b_1) + 2z \Cov(b_0, b_1).
+\]
+$\Var(b_0)$ e $\Var(b_1)$ sono date dalle (6.13) e (6.14); resta da
+calcolare $\Cov(b_0, b_1)$:
+\[
+  \Cov(b_0, b_1) = \Cov(\bar y - b_1 \bar x, b_1)
+  = \underbrace{\Cov(\bar y, b_1)}_{= 0 \text{ per la (6.15)}} - \bar x \Cov(b_1, b_1)
+  = -\bar x\, \frac{\sigma^2}{\sigma_x^2}.
+\]
+In conclusione
+\[
+  \Var(y - b_0 - b_1 z)
+  = \sigma^2 + \sigma^2 \Bigl(\frac{1}{n} + \frac{\bar x^2}{\sigma_x^2}\Bigr)
+    + z^2 \frac{\sigma^2}{\sigma_x^2} - 2z\bar x\, \frac{\sigma^2}{\sigma_x^2}
+  = \sigma^2 \Bigl(1 + \frac{1}{n} + \frac{(z - \bar x)^2}{\sigma_x^2}\Bigr).
+\]
+Quindi\pag{244}
+\[
+  \frac{y - b_0 - b_1 z}{s \sqrt{1 + \frac{1}{n} + \frac{(\bar x - z)^2}{\sigma_x^2}}} \sim t(n - 2),
+\]
+da cui
+\[
+  \alpha = \P\Bigl\{\Bigl|\frac{y - b_0 - b_1 z}{s \sqrt{1 + \frac{1}{n} + \frac{(\bar x - z)^2}{\sigma_x^2}}}\Bigr|
+  > t_{1-\alpha/2}(n - 2)\Bigr\}.
+\]
+
+\begin{formula}[Intervallo di previsione]
+Con probabilità $1 - \alpha$ il valore $y$ della variabile dipendente
+in corrispondenza del predittore $z$ si trova nell'intervallo
+\begin{equation}
+  \Bigl[b_0 + b_1 z - s \sqrt{1 + \frac{1}{n} + \frac{(\bar x - z)^2}{\sigma_x^2}}\, t_{1-\alpha/2}(n - 2),\
+        b_0 + b_1 z + s \sqrt{1 + \frac{1}{n} + \frac{(\bar x - z)^2}{\sigma_x^2}}\, t_{1-\alpha/2}(n - 2)\Bigr]. \tag{6.29}
+\end{equation}
+\end{formula}
+
+L'intervallo è tanto più stretto quanto più il valore $z$ del predittore
+è vicino a $\bar x$. Con i valori numerici dell'Esempio~6.21 si ottiene
+$b_0 + b_1 z = 133{,}43$ e, al livello $\alpha = 0{,}05$, l'intervallo
+$[94{,}10, 172{,}77]$. L'ampiezza di questo intervallo lo rende poco utile
+(come del resto era prevedibile, dato l'elevato valore di $s^2$). Per
+inciso, il livello massimo dell'acqua alta nel 1981 fu di 138.
+
+\begin{correzione}[p.~244]
+Il libro dà l'intervallo $[93{,}12, 173{,}75]$. Con i dati
+dell'Esempio~6.21 ($n = 50$, $\bar x = 55{,}5$, $\sigma_x^2 = 10412{,}5$,
+$s = 18{,}80$, $t_{0,975}(48) = 2{,}011$) la semiampiezza è $39{,}33$ e
+l'intervallo è $[94{,}10, 172{,}77]$. La conclusione non cambia.
+\end{correzione}
+
+Un problema diverso, anche se simile in apparenza, è la stima della
+\emph{media} di $y$ per un dato valore del predittore. La media di $y$
+quando il predittore vale $z$ è $\beta_0 + \beta_1 z$, e $b_0 + b_1 z$ è
+uno stimatore non distorto di questa quantità; inoltre $b_0 + b_1 z$
+segue una legge normale la cui varianza, per il calcolo appena fatto,
+vale
+\begin{equation}
+  \Var(b_0 + b_1 z) = \sigma^2 \Bigl(\frac{1}{n} + \frac{(z - \bar x)^2}{\sigma_x^2}\Bigr). \tag{6.30}
+\end{equation}
+Dunque $b_0 + b_1 z$ è normale di media $\beta_0 + \beta_1 z$ e varianza
+data dalla (6.30), da cui
+\[
+  \frac{(b_0 + b_1 z) - (\beta_0 + \beta_1 z)}{s \sqrt{\frac{1}{n} + \frac{(z - \bar x)^2}{\sigma_x^2}}} \sim t(n - 2),
+\]
+e un intervallo di fiducia di livello $\alpha$ per $\beta_0 + \beta_1 z$
+è
+\[
+  \Bigl[b_0 + b_1 z - s \sqrt{\frac{1}{n} + \frac{(z - \bar x)^2}{\sigma_x^2}}\, t_{1-\alpha/2}(n - 2),\
+        b_0 + b_1 z + s \sqrt{\frac{1}{n} + \frac{(z - \bar x)^2}{\sigma_x^2}}\, t_{1-\alpha/2}(n - 2)\Bigr].
+\]
+Occorre\pag{245} fare attenzione a non confondere questo problema di
+stima della media di $y$ per un dato valore $z$ del predittore con
+quello della predizione del valore di $y$ per una nuova osservazione in
+cui il predittore vale $z$. In entrambi i casi il valore stimato è
+$b_0 + b_1 z$, ma nel primo caso la varianza della stima è più piccola e
+l'intervallo di fiducia più stretto.
+
+\begin{esempio}{6.32}[un enzima e l'età]
+Nei dati che seguono la variabile $y$ è la concentrazione di un certo
+enzima misurata nel sangue di 43 individui, e il predittore $x$ è l'età
+dei soggetti. Si vuole stimare il valore medio della concentrazione
+dell'enzima nei pazienti di 80 anni.
+\end{esempio}
+
+\begin{esempio}{6.32}[continuazione]
+\begin{center}
+\small
+\begin{tabular}{rrr@{\qquad}rrr@{\qquad}rrr}
+\toprule
+& $x$ & $y$ & & $x$ & $y$ & & $x$ & $y$ \\
+\midrule
+1 & 48 & 1,801 & 16 & 68 & 1,912 & 30 & 82 & 1,823 \\
+2 & 33 & 1,982 & 17 & 79 & 1,531 & 31 & 80 & 1,578 \\
+3 & 35 & 1,893 & 18 & 76 & 1,502 & 32 & 87 & 1,754 \\
+4 & 46 & 2,068 & 19 & 72 & 1,844 & 33 & 89 & 1,707 \\
+5 & 47 & 2,029 & 20 & 74 & 1,893 & 34 & 82 & 1,689 \\
+6 & 47 & 1,765 & 21 & 72 & 1,723 & 35 & 84 & 1,557 \\
+7 & 55 & 1,742 & 22 & 70 & 2,271 & 36 & 86 & 1,670 \\
+8 & 52 & 1,852 & 23 & 71 & 1,940 & 37 & 86 & 1,653 \\
+9 & 53 & 1,783 & 24 & 74 & 1,398 & 38 & 80 & 1,960 \\
+10 & 51 & 1,851 & 25 & 70 & 1,444 & 39 & 81 & 1,744 \\
+11 & 63 & 1,505 & 26 & 76 & 1,489 & 40 & 80 & 1,422 \\
+12 & 66 & 1,962 & 27 & 76 & 1,889 & 41 & 93 & 1,707 \\
+13 & 60 & 1,978 & 28 & 82 & 1,753 & 42 & 93 & 1,385 \\
+14 & 68 & 1,987 & 29 & 85 & 1,692 & 43 & 96 & 1,605 \\
+15 & 61 & 1,640 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{esempio}
+
+\begin{esempio}{6.32}[continuazione]
+Il risultato della regressione di $y$ su $x$ è
+\uscita{$y = 2{,}17 - 0{,}00591\, x$}
+  {$b_0$ & 2,1694 & 0,1259 & 17,23 & 0,000 \\
+   $b_1$ & $-0{,}005906$ & 0,001745 & $-3{,}39$ & 0,002 \\}
+  {$s = 0{,}1792$ \qquad $R^2 = 21{,}8\%$}
+Il calcolo numerico dà, per la media di $y$ in corrispondenza di
+$x = 80$, l'intervallo di fiducia di livello $\alpha = 5\%$
+\[
+  I_1 = [1{,}63, 1{,}76].
+\]
+\end{esempio}
+
+\begin{esempio}{6.32}[continuazione]
+Se\pag{246} invece si fosse voluto un intervallo di fiducia per il
+valore misurato in un nuovo paziente di 80 anni, si sarebbe dovuta usare
+la (6.29), che avrebbe dato
+\[
+  I_2 = [1{,}33, 2{,}06].
+\]
+Fra i dati ci sono tre pazienti di 80 anni: i valori corrispondenti
+($1{,}578$, $1{,}96$, $1{,}422$) stanno tutti in $I_2$, ma nessuno di essi
+sta in $I_1$; la media dei tre valori ($1{,}65$) sta invece
+nell'intervallo più piccolo $I_1$.
+
+Si userà l'intervallo $I_1$ per studiare la fisiologia dell'enzima al
+variare dell'età, mentre si userà $I_2$ per stabilire quali siano i
+valori normali della concentrazione per un paziente di 80 anni.
+\end{esempio}
+
+Lo stesso problema si può considerare per la regressione multipla. Si
+supponga di voler prevedere il valore di $y$ per una nuova osservazione
+in cui i predittori valgono $z_1, z_2, \dots, z_k$. Il valore della
+variabile dipendente sarà $y = \beta_1 z_1 + \dots + \beta_k z_k + w$,
+cioè, in notazione vettoriale, $y = \langle\beta, z\rangle + w$. Per
+stimare un intervallo di fiducia per $y$ si considera la v.a.\
+$y - \langle b, z\rangle$ (dove naturalmente
+$\langle b, z\rangle = b_1 z_1 + \dots + b_k z_k$). Poiché
+\[
+  y - \langle b, z\rangle = w + \langle\beta - b, z\rangle
+\]
+e le v.a.\ $\beta - b$ e $w$ sono normali centrate e indipendenti, anche
+$y - \langle b, z\rangle$ è normale e centrata ($\beta - b$ è ora una
+v.a.\ multidimensionale, mentre $\langle\beta - b, z\rangle$ è a valori
+reali). La sua varianza è
+\[
+  \Var(y - \langle b, z\rangle) = \Var(w) + \Var(\langle\beta - b, z\rangle)
+  = \sigma^2 + \Var(\langle b, z\rangle).
+\]
+Dal \S3.11, poiché $b$ ha matrice di covarianza $\sigma^2 (X^* X)^{-1}$,
+$\Var(\langle b, z\rangle) = \sigma^2 \langle (X^* X)^{-1} z, z\rangle$. In
+conclusione
+\[
+  \Var(y - \langle b, z\rangle) = \sigma^2 \bigl(1 + \langle (X^* X)^{-1} z, z\rangle\bigr),
+\]
+da cui
+\[
+  \frac{y - \langle b, z\rangle}{s \sqrt{1 + \langle (X^* X)^{-1} z, z\rangle}} \sim t(n - k),
+\]
+e dunque $y$ si trova in
+\[
+  \Bigl[\langle b, z\rangle - s \sqrt{1 + \langle (X^* X)^{-1} z, z\rangle}\, t_{1-\alpha/2}(n - k),\
+        \langle b, z\rangle + s \sqrt{1 + \langle (X^* X)^{-1} z, z\rangle}\, t_{1-\alpha/2}(n - k)\Bigr]
+\]
+con\pag{247} probabilità maggiore di $1 - \alpha$.
+
+Se invece si fosse voluta stimare la media di $y$ in corrispondenza dei
+valori $z_1, \dots, z_k$ dei predittori, che nelle ipotesi di
+regressione vale $\langle\beta, z\rangle$, ripetendo i calcoli di poco
+fa si sarebbe visto che la v.a.\ $\langle b, z\rangle$ ha media
+$\langle\beta, z\rangle$ (ed è dunque uno stimatore non distorto di
+questa quantità) e varianza $\sigma^2 \langle (X^* X)^{-1} z, z\rangle$.
+Dunque
+\[
+  \frac{\langle b, z\rangle - \langle\beta, z\rangle}{s \sqrt{\langle (X^* X)^{-1} z, z\rangle}} \sim t(n - k),
+\]
+e un intervallo di fiducia di livello $\alpha$ per la media è
+\[
+  \Bigl[\langle b, z\rangle - s \sqrt{\langle (X^* X)^{-1} z, z\rangle}\, t_{1-\alpha/2}(n - k),\
+        \langle b, z\rangle + s \sqrt{\langle (X^* X)^{-1} z, z\rangle}\, t_{1-\alpha/2}(n - k)\Bigr].
+\]
+
+\begin{esempio}{6.33}[previsione della qualità del vino]
+Si riprende l'Esempio~6.31. I dati meteorologici del mese di aprile per
+gli anni 1956 e 1957 sono
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+& $x_2$ & $x_3$ & $x_5$ \\
+\midrule
+1956 & 3083 & 1195 & 441 \\
+1957 & 3043 & 1208 & 371 \\
+\bottomrule
+\end{tabular}
+\end{center}
+I programmi statistici in commercio sanno fornire anche la matrice
+$(X^* X)^{-1}$ (la matrice di covarianza di $b$ divisa per $\sigma^2$),
+che qui è, arrotondata alla terza cifra decimale,
+\[
+  (X^* X)^{-1} =
+  \begin{pmatrix}
+    22{,}366 & -0{,}007 & 0{,}002 & -0{,}005 \\
+    -0{,}007 & 0 & 0 & 0 \\
+    0{,}002 & 0 & 0 & 0 \\
+    -0{,}005 & 0 & 0 & 0
+  \end{pmatrix}.
+\]
+Il calcolo degli intervalli di previsione al livello $5\%$ per la
+qualità del vino (con $z = (1, x_2, x_3, x_5)$: la prima componente
+corrisponde al fattore costante) dà (fra parentesi la valutazione del vino nelle due
+annate)
+\[
+  1956: \ [-2{,}29, 0{,}66] \quad (-2), \qquad
+  1957: \ [-2{,}07, 0{,}87] \quad (-1).
+\]
+\end{esempio}
+
+\begin{correzione}[Esempio 6.33, p.~247]
+Il libro dà gli intervalli $[-2{,}56, 0{,}56]$ e $[-2{,}68, 0{,}38]$. Rifacendo
+il calcolo con i dati dell'Esempio~6.31 (la regressione con
+$x_2, x_3, x_5$ riproduce esattamente i coefficienti del libro) i
+valori previsti sono $\langle b, z\rangle = -0{,}82$ e $-0{,}60$ e gli
+intervalli sono quelli scritti qui sopra; in entrambi i casi la
+valutazione vera del vino resta dentro l'intervallo. La matrice
+arrotondata non basta per rifare il conto a mano: gli elementi scritti
+come 0 vanno moltiplicati per valori dell'ordine delle migliaia.
+Inoltre il libro chiama $(X^* X)^{-1}$ ``la matrice di covarianza di
+$b$'': la matrice di covarianza è $\sigma^2 (X^* X)^{-1}$.
+\end{correzione}
+
+% =====================================================================
+\section{Regressione lineare: l'analisi del modello}
+% =====================================================================
+
+Si\pag{248} è già accennato che nei problemi di regressione lineare la
+questione più delicata è verificare che i dati soddisfino le ipotesi
+alla base del modello. In particolare non è detto a priori che la
+variabile dipendente sia una funzione affine dei predittori, né che la
+varianza $\sigma^2$ della perturbazione sia la stessa per tutte le
+osservazioni.
+
+Interi libri sono stati scritti per analizzare queste questioni e per
+suggerire come correggere il modello perché sia più adeguato ai dati.
+Qui ci si limita ad alcuni casi particolari e ad alcune idee di base.
+
+Uno strumento importante per controllare la bontà di un modello di
+regressione è l'analisi dei residui. Si è visto infatti che, se il
+modello è corretto, i residui $r$ e i valori stimati $\hat y$ sono v.a.\
+indipendenti. Nel grafico dei punti $(\hat y_i, r_i)$ dovrebbe quindi
+sembrare che i valori di una delle\pag{249} coordinate non influiscano
+sui valori dell'altra. È di questo tipo, per esempio, il grafico della
+Figura~6.6; non si può dire lo stesso della Figura~6.7, in cui i punti
+tendono a disporsi lungo una curva, lasciando supporre una dipendenza di
+$r_i$ da $\hat y_i$, né della Figura~6.8, in cui la dispersione dei
+punti $r_i$ tende ad aumentare al crescere di $\hat y_i$.
+\begin{center}
+\input{figure/cap6-residui-buoni}\par
+{\footnotesize\color{grigio}Figura 6.6: residui senza un andamento
+riconoscibile}
+
+\medskip
+\input{figure/cap6-residui-curva}\par
+{\footnotesize\color{grigio}Figura 6.7: è chiara una dipendenza fra
+residui e valori stimati (i punti si dispongono lungo una curva)}
+
+\medskip
+\input{figure/cap6-residui-varianza}\par
+{\footnotesize\color{grigio}Figura 6.8: la varianza di $r_i$ cresce
+all'aumentare di $\hat y_i$}
+\end{center}
+{\footnotesize\color{grigio}(Le Figure 6.6--6.8 sono simulate: nel libro
+sono grafici di esempio senza dati.)}
+
+Un andamento come quello della Figura~6.7 fa pensare a una dipendenza
+più complicata fra la variabile dipendente e i predittori, mentre la
+Figura~6.8 suggerisce che la varianza $\sigma^2$ non sia costante ma
+cresca al crescere di $y$ (fenomeno chiamato
+\emph{eteroschedasticità}).
+
+\begin{esempio}{6.34}[una dipendenza quadratica]
+Si considerano i dati
+\begin{center}
+\begin{tabular}{rrr@{\qquad\qquad}rrr}
+\toprule
+& $x$ & $y$ & & $x$ & $y$ \\
+\midrule
+1 & 0,3184 & 1,5955 & 10 & 6,5169 & 15,2764 \\
+2 & 0,9591 & 1,2329 & 11 & 6,6506 & 16,4691 \\
+3 & 0,9602 & 0,4848 & 12 & 6,8316 & 14,9625 \\
+4 & 2,8274 & 5,3041 & 13 & 7,5106 & 18,1863 \\
+5 & 3,3197 & 0,3174 & 14 & 8,9595 & 16,2520 \\
+6 & 3,7972 & 0,0610 & 15 & 9,5587 & 21,8228 \\
+7 & 3,9353 & 11,4514 & 16 & 11,4281 & 32,5456 \\
+8 & 4,6157 & 8,0251 & 17 & 11,8845 & 37,2964 \\
+9 & 5,9065 & 9,9127 & 18 & 12,0237 & 33,1905 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{esempio}
+
+\begin{esempio}{6.34}[continuazione]
+Il risultato della regressione di $y$ rispetto a $x$ è\pag{250}
+\uscita{$y = -3{,}58 + 2{,}92\, x$}
+  {$b_0$ & $-3{,}583$ & 1,493 & $-2{,}40$ & 0,029 \\
+   $b_1$ & 2,924 & 0,212 & 13,73 & 0,000 \\}
+  {$s = 3{,}277$ \qquad $R^2 = 92{,}2\%$}
+Il valore di $R^2$ e quelli di $p$ sono abbastanza soddisfacenti, ma il
+grafico dei residui nella Figura~6.9 ha un andamento sospetto:
+verrebbe da pensare che la variabile dipendente sia una funzione del
+predittore più complicata di una funzione affine. L'andamento, che fa
+pensare a una parabola, suggerisce una dipendenza di tipo quadratico.
+\begin{center}
+\input{figure/cap6-es634-lineare}\par
+{\footnotesize\color{grigio}Figura 6.9: i residui tendono a disporsi
+lungo una curva}
+\end{center}
+\end{esempio}
+
+\begin{esempio}{6.34}[continuazione]
+Per verificare questa ipotesi si considerano i due predittori $x_1$ e
+$x_2$, dove $x_1 = x$ mentre $x_2$ contiene i quadrati dei valori di
+$x$. Considerare una dipendenza del tipo
+$y = \beta_0 + \beta_1 x + \beta_2 x^2$ è chiaramente equivalente a
+considerare una regressione rispetto ai due predittori $x_1, x_2$. Il
+risultato\pag{251} di questa regressione è
+\uscita{$y = 0{,}54 + 0{,}964\, x_1 + 0{,}155\, x_2$}
+  {$b_0$ & 0,538 & 1,727 & 0,31 & 0,760 \\
+   $b_1$ & 0,964 & 0,623 & 1,55 & 0,143 \\
+   $b_2$ & 0,155 & 0,047 & 3,26 & 0,005 \\}
+  {$s = 2{,}588$ \qquad $R^2 = 95{,}4\%$}
+Il nuovo modello appare migliore, non tanto perché il valore di $R^2$
+è più alto e quello di $s$ più piccolo: soprattutto il valore di $p$ per
+$\beta_2$ è $0{,}005$, e quindi l'ipotesi $H : \beta_2 = 0$ è
+respinta, il che indica che la dipendenza di $y$ da $x$ è di tipo
+(almeno) quadratico. E, cosa ancora più importante, il grafico dei
+residui nella Figura~6.10 non presenta più l'anomalia della
+Figura~6.9.
+\begin{center}
+\input{figure/cap6-es634-quadratico}\par
+{\footnotesize\color{grigio}Figura 6.10: residui del modello
+$y = \beta_0 + \beta_1 x + \beta_2 x^2$}
+\end{center}
+\end{esempio}
+
+\begin{correzione}[Esempio 6.34, pp.~249--251]
+Con i dati stampati nel libro le due regressioni non danno i risultati
+riportati, ma
+\begin{itemize}
+  \item $y = -4{,}39 + 2{,}99\, x$, con deviazioni standard $1{,}753$ e
+        $0{,}250$, $s = 3{,}847$, $R^2 = 90{,}0\%$;
+  \item $y = 0{,}12 + 0{,}848\, x_1 + 0{,}170\, x_2$, con deviazioni
+        standard $2{,}120$, $0{,}765$, $0{,}058$ e valori di $p$
+        $0{,}954$, $0{,}286$, $0{,}011$; $s = 3{,}176$, $R^2 = 93{,}6\%$.
+\end{itemize}
+Probabilmente qualche dato è stampato male (il risultato non si
+riproduce correggendo un solo valore). Le conclusioni non cambiano: il
+termine quadratico è significativo (al livello $5\%$) e i residui del
+primo modello si dispongono lungo una curva. Le Figure~6.9 e~6.10 sono
+calcolate dai dati stampati.
+\end{correzione}
+
+L'Esempio~6.34 è un caso di \emph{regressione polinomiale}: si possono
+considerare nei modelli di regressione dipendenze polinomiali della
+variabile dipendente aggiungendo nuovi predittori i cui valori siano le
+potenze dei predittori\pag{252} considerati.
+
+Un'altra possibilità per considerare una dipendenza non affine della
+variabile dipendente dai predittori consiste nell'effettuare una
+\emph{trasformazione dei dati}. Nel caso di una regressione semplice si
+possono per esempio considerare i modelli
+\begin{equation}
+  \log y = \beta_0 + \beta_1 x, \qquad
+  \log y = \beta_0 + \beta_1 \log x, \qquad
+  \frac{1}{y} = \beta_0 + \beta_1 x \tag{6.31}
+\end{equation}
+(naturalmente ne sono possibili altri), che corrispondono alle
+dipendenze ($\tilde\beta_0 = e^{\beta_0}$)
+\[
+  y = \tilde\beta_0 e^{\beta_1 x}, \qquad
+  y = \tilde\beta_0 x^{\beta_1}, \qquad
+  y = \frac{1}{\beta_0 + \beta_1 x}.
+\]
+I modelli (6.31) si studiano con regressioni semplici: per il primo, per
+esempio, si considera la nuova variabile dipendente $y' = \log y$,
+ponendo $y'_i = \log y_i$, e se ne fa una regressione lineare rispetto
+a $x$.
+
+La scelta di uno di questi modelli può essere motivata dalla natura del
+problema. Per esempio, se $y$ è la dimensione di una popolazione di
+batteri e $x$ il tempo, un modello $y = \tilde\beta_0 e^{\beta_1 x}$ è
+certo ragionevole: nella dinamica di questa popolazione ogni batterio
+si riproduce generando un certo numero di discendenti, ed $e^{\beta_1}$
+sarebbe il numero medio di discendenti di un batterio nell'unità di
+tempo.
+
+Se invece non ci sono informazioni sui dati che permettano di
+individuare a priori un modello adatto, si possono fare regressioni
+lineari con modelli diversi e scegliere poi quello che dà i risultati
+migliori.
+
+\begin{esempio}{6.35}[quattro modelli a confronto]
+Si considerano i dati
+\begin{center}
+\begin{tabular}{rr@{\qquad\qquad}rr}
+\toprule
+$x$ & $y$ & $x$ & $y$ \\
+\midrule
+1 & 0,37588 & 9 & 1,81403 \\
+2 & 1,00450 & 10 & 1,55026 \\
+3 & 0,83363 & 11 & 1,29721 \\
+4 & 1,14230 & 12 & 1,62657 \\
+5 & 0,69800 & 13 & 1,37217 \\
+6 & 1,85084 & 14 & 1,78812 \\
+7 & 0,96593 & 15 & 1,79291 \\
+8 & 1,01001 & 16 & 1,68171 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Si\pag{253} analizzano con i quattro modelli
+\[
+  y = \beta_0 + \beta_1 x, \qquad
+  y = \beta_0 + \beta_1 x + \beta_2 x^2, \qquad
+  \log y = \beta_0 + \beta_1 x, \qquad
+  \log y = \beta_0 + \beta_1 \log x.
+\]
+Per valutare i risultati si usano i criteri già introdotti
+nell'Esempio~6.34, confrontando i valori di $s$, di $R^2$ e il grafico
+dei residui. Occorre però fare attenzione: il valore di $s$, che è
+sensibile ai cambiamenti di scala, non si può usare per confrontare
+modelli in cui la variabile dipendente subisce trasformazioni diverse.
+\end{esempio}
+
+\begin{esempio}{6.35}[continuazione]
+Modello 1 ($y = \beta_0 + \beta_1 x$):
+\uscita{$y = 0{,}692 + 0{,}072\, x$}
+  {$b_0$ & 0,6916 & 0,1639 & 4,22 & 0,001 \\
+   $b_1$ & 0,0716 & 0,0169 & 4,22 & 0,001 \\}
+  {$s = 0{,}3125$ \qquad $R^2 = 56{,}0\%$}
+\begin{center}
+\input{figure/cap6-es635-m1}\par
+{\footnotesize\color{grigio}Figura 6.11: residui del modello
+$y = \beta_0 + \beta_1 x$}
+\end{center}
+\end{esempio}
+
+\begin{esempio}{6.35}[continuazione]
+Modello\pag{254} 2 ($y = \beta_0 + \beta_1 x + \beta_2 x^2$):
+\uscita{$y = 0{,}483 + 0{,}141\, x - 0{,}00410\, x^2$}
+  {$b_0$ & 0,4825 & 0,2673 & 1,81 & 0,094 \\
+   $b_1$ & 0,1412 & 0,0724 & 1,95 & 0,073 \\
+   $b_2$ & $-0{,}0041$ & 0,0041 & $-0{,}99$ & 0,340 \\}
+  {$s = 0{,}3127$ \qquad $R^2 = 59{,}1\%$}
+\begin{center}
+\input{figure/cap6-es635-m2}\par
+{\footnotesize\color{grigio}Figura 6.12: residui del modello
+$y = \beta_0 + \beta_1 x + \beta_2 x^2$}
+\end{center}
+\end{esempio}
+
+\begin{esempio}{6.35}[continuazione]
+Modello 3 ($\log y = \beta_0 + \beta_1 x$):
+\uscita{$\log y = -0{,}391 + 0{,}068\, x$}
+  {$b_0$ & $-0{,}3906$ & 0,1592 & $-2{,}45$ & 0,028 \\
+   $b_1$ & 0,0679 & 0,01646 & 4,13 & 0,001 \\}
+  {$s = 0{,}3035$ \qquad $R^2 = 54{,}9\%$}
+\begin{center}
+\input{figure/cap6-es635-m3}\par
+{\footnotesize\color{grigio}Figura\pag{255} 6.13: residui del modello
+$\log y = \beta_0 + \beta_1 x$}
+\end{center}
+\end{esempio}
+
+\begin{esempio}{6.35}[continuazione]
+Modello 4 ($\log y = \beta_0 + \beta_1 \log x$):
+\uscita{$\log y = -0{,}686 + 0{,}455 \log x$}
+  {$b_0$ & $-0{,}685$ & 0,173 & $-3{,}95$ & 0,001 \\
+   $b_1$ & 0,455 & 0,084 & 5,41 & 0,000 \\}
+  {$s = 0{,}2570$ \qquad $R^2 = 67{,}7\%$}
+\begin{center}
+\input{figure/cap6-es635-m4}\par
+{\footnotesize\color{grigio}Figura 6.14: residui del modello
+$\log y = \beta_0 + \beta_1 \log x$}
+\end{center}
+I modelli 1 e 3 sono chiaramente meno validi degli altri per via del
+grafico dei residui, in cui i punti tendono a disporsi lungo una curva.
+Fra i modelli 2 e 4 il valore di $R^2$ rende preferibile il modello 4;
+per di più, per il modello 2 l'ipotesi $H : \beta_2 = 0$ non può essere
+respinta per livelli $\alpha$ più piccoli di $0{,}34$, e rimane quindi
+qualche dubbio sulla dipendenza polinomiale.
+\end{esempio}
+
+\begin{correzione}[Esempio 6.35, pp.~254--255]
+Il libro non dà il titolo ``Modello 2'' prima del secondo risultato, e
+intitola l'ultimo ``Modello 1 ($\log y = \beta_0 + \beta_1 \log x$)'':
+è il modello 4.
+\end{correzione}
+
+Si vede ora come si affrontano le situazioni in cui i residui hanno
+l'aspetto della Figura~6.8. Il grafico suggerisce che la varianza della
+perturbazione $w_i$ non sia costante ma dipenda da $i$. In altre
+parole, che si possa ancora usare il modello
+\begin{equation}
+  y_i = \beta_1 x_{1i} + \dots + \beta_k x_{ki} + w_i, \tag{6.32}
+\end{equation}
+dove\pag{256} però la varianza di $w_i$ è uguale a $c_i \sigma^2$. Se le
+quantità $c_i$ (i \emph{pesi}) sono note si può porre
+$\tilde w_i = w_i / \sqrt{c_i}$. Le v.a.\ $\tilde w_i$ hanno ora varianza
+costante $\sigma^2$, e dividendo la (6.32) per $\sqrt{c_i}$ si ottiene il
+modello
+\begin{equation}
+  \tilde y_i = \beta_1 \tilde x_{1i} + \dots + \beta_k \tilde x_{ki} + \tilde w_i, \tag{6.33}
+\end{equation}
+dove
+\[
+  \tilde y_i = \frac{y_i}{\sqrt{c_i}}, \qquad
+  \tilde x_{1i} = \frac{x_{1i}}{\sqrt{c_i}}, \qquad \dots, \qquad
+  \tilde x_{ki} = \frac{x_{ki}}{\sqrt{c_i}}.
+\]
+La (6.33) soddisfa le ipotesi dei modelli di regressione considerati
+all'inizio di questo paragrafo, e i parametri
+$\beta_1, \dots, \beta_k, \sigma^2$ si stimano facendo una regressione
+lineare della nuova variabile dipendente $\tilde y$ rispetto ai nuovi
+predittori $\tilde x_1, \dots, \tilde x_k$.
+
+Il problema naturalmente sta nel determinare i pesi $c_i$. Ci sono
+molti modi di affrontarlo; ci si limita a considerare l'esempio
+seguente.
+
+\begin{esempio}{6.36}[una regressione pesata]
+Si considerano i dati
+\begin{center}
+\small
+\begin{tabular}{rrr@{\qquad\qquad}rrr}
+\toprule
+& $x$ & $y$ & & $x$ & $y$ \\
+\midrule
+1 & 8,8420 & 10,6333 & 17 & 14,7956 & 18,2909 \\
+2 & 5,2488 & 6,6556 & 18 & 9,4455 & 11,5201 \\
+3 & 16,0995 & 17,7677 & 19 & 0,6850 & 1,6579 \\
+4 & 12,4424 & 14,2605 & 20 & 5,6277 & 5,6534 \\
+5 & 15,3011 & 19,1616 & 21 & 3,4656 & 4,6781 \\
+6 & 12,6330 & 17,4337 & 22 & 13,1946 & 17,9145 \\
+7\pag{257} & 19,1191 & 21,0635 & 23 & 9,3232 & 11,0113 \\
+8 & 9,8846 & 12,3057 & 24 & 5,4009 & 7,1646 \\
+9 & 15,5755 & 24,2271 & 25 & 15,1128 & 22,1857 \\
+10 & 6,9411 & 7,2943 & 26 & 9,1028 & 12,6174 \\
+11 & 7,6355 & 10,4654 & 27 & 17,8537 & 23,4526 \\
+12 & 14,4380 & 14,2452 & 28 & 11,7157 & 14,0966 \\
+13 & 4,7545 & 5,2435 & 29 & 4,4564 & 7,2006 \\
+14 & 14,3149 & 20,0394 & 30 & 17,0554 & 19,7391 \\
+15 & 9,3577 & 13,6098 & 31 & 11,9259 & 18,6410 \\
+16 & 9,7184 & 11,8791 & 32 & 10,7331 & 12,2473 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Una prima regressione dà come risultato
+\uscita{$y = 0{,}39 + 1{,}23\, x$}
+  {$b_0$ & 0,392 & 0,845 & 0,46 & 0,646 \\
+   $b_1$ & 1,233 & 0,073 & 16,95 & 0,000 \\}
+  {$s = 1{,}872$ \qquad $R^2 = 90{,}5\%$}
+\end{esempio}
+
+\begin{esempio}{6.36}[continuazione]
+\begin{center}
+\input{figure/cap6-es636-nonpesata}\par
+{\footnotesize\color{grigio}Figura 6.15: residui della regressione non
+pesata}
+\end{center}
+I residui della Figura~6.15 mostrano però l'andamento tipico
+dell'eteroschedasticità con varianza crescente. Poiché l'aumento della
+dispersione\pag{258} sembra lineare come funzione di $\hat y$, si prova
+a supporre che la varianza sia una funzione lineare del predittore,
+cioè che i pesi siano $c_i = x_i$ (la deviazione standard della
+perturbazione è allora $\sigma\sqrt{x_i}$). Il modello è cioè
+\[
+  y_i = \beta_0 + \beta_1 x_i + \sqrt{x_i}\, \tilde w_i,
+\]
+dove le perturbazioni $\tilde w_i$ hanno ora varianza costante
+$\sigma^2$ (anche se da stimare). Dividendo per $\sqrt{x_i}$
+\[
+  \frac{y_i}{\sqrt{x_i}} = \beta_0 \frac{1}{\sqrt{x_i}} + \beta_1 \sqrt{x_i} + \tilde w_i,
+\]
+che è un modello di regressione lineare multipla della nuova variabile
+dipendente $\tilde y_i = y_i / \sqrt{x_i}$ rispetto ai nuovi predittori
+$x_{1i} = 1/\sqrt{x_i}$ e $x_{2i} = \sqrt{x_i}$, \emph{senza fattore
+costante}: il coefficiente di $x_1$ stima $\beta_0$, quello di $x_2$
+stima $\beta_1$.
+\end{esempio}
+
+\begin{esempio}{6.36}[continuazione]
+I risultati di questa regressione sono
+\uscita{$\tilde y = 0{,}62\, x_1 + 1{,}21\, x_2$}
+  {$b_1$ & 0,617 & 0,387 & 1,59 & 0,122 \\
+   $b_2$ & 1,212 & 0,046 & 26,18 & 0,000 \\}
+  {$s = 0{,}533$}
+\begin{center}
+\input{figure/cap6-es636-pesata}\par
+{\footnotesize\color{grigio}Figura 6.16: residui della regressione
+pesata}
+\end{center}
+\end{esempio}
+
+\begin{esempio}{6.36}[continuazione]
+Si noti l'assenza nel risultato della quantità $R^2$, che senza fattore
+costante perde di significato.
+
+Il grafico dei residui (Figura~6.16), pur lasciando ancora qualche
+dubbio,\pag{259} è comunque migliorato. La regressione pesata dà ora
+una stima di $\beta_0$ e $\beta_1$ molto più precisa, perché le
+deviazioni standard degli stimatori sono sensibilmente migliori. Gli
+intervalli di fiducia al livello $95\%$ sono
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+& $\beta_0$ & $\beta_1$ \\
+\midrule
+regressione non pesata & $[-1{,}33, 2{,}12]$ & $[1{,}08, 1{,}38]$ \\
+regressione pesata & $[-0{,}17, 1{,}41]$ & $[1{,}12, 1{,}31]$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{esempio}
+
+\begin{correzione}[Esempio 6.36, pp.~258--259]
+\begin{itemize}
+  \item Il libro dice che i pesi sono ``della forma
+        $c_i = \sigma\sqrt{x_i}$ (in modo che $c_i^2$ sia una funzione
+        lineare di $x_i$)''. Con la convenzione data subito prima
+        ($\Var(w_i) = c_i \sigma^2$) i pesi sono $c_i = x_i$, e
+        $\sigma\sqrt{x_i}$ è la deviazione standard della perturbazione:
+        il modello usato, $y_i = \beta_0 + \beta_1 x_i + \sqrt{x_i}\,\tilde w_i$,
+        è quello giusto.
+  \item Nel risultato della regressione pesata il libro scrive
+        l'equazione come ``$y = 1{,}21\, x_1 + 0{,}62\, x_1$'': dalla
+        tabella è $\tilde y = 0{,}62\, x_1 + 1{,}21\, x_2$.
+  \item Gli intervalli del libro, $[-1{,}25, 2{,}04]$ e $[1{,}09, 1{,}37]$
+        (non pesata), $[-0{,}14, 1{,}38]$ e $[1{,}20, 1{,}30]$ (pesata),
+        sono calcolati con il quantile $1{,}96$ della legge normale
+        invece di $t_{0,975}(30) = 2{,}04$; con $1{,}96$ l'ultimo sarebbe
+        comunque $[1{,}12, 1{,}30]$. Qui sono ricalcolati con i quantili
+        di Student.
+\end{itemize}
+\end{correzione}
+
+Come si vede, la ricerca di un buon modello di regressione comincia con
+una normale regressione della variabile dipendente rispetto ai
+predittori, per poi adattare il modello considerando modelli polinomiali
+o di trasformazione, eventualmente con pesi. La bontà del modello si
+valuta confrontando i valori di $s$, di $R^2$ e, soprattutto,
+l'andamento del grafico dei residui.
+
+% =====================================================================
+\sezionesn{Esercizi}
+% =====================================================================
+
+\begin{esercizio}{6.1}
+Per $\theta \in [-2, 2]$ si consideri la funzione definita da
+\[
+  f_\theta(x) = \theta x + 1 - \frac{\theta}{2}
+\]
+se $x \in [0, 1]$ e $f_\theta(x) = 0$ altrimenti.
+\begin{enumerate}[label=\alph*)]
+  \item Mostrare che per ogni $\theta \in [-2, 2]$ $f_\theta$ è una
+        densità di probabilità.
+  \item Sia $X$ una v.a.\ di densità $f_\theta$. Calcolare in funzione di
+        $\theta$ media e varianza di $X$ e di $\log X$.
+  \item Qual è per $\theta = 0$ la legge di $-2 \log X$?
+\end{enumerate}
+Sia ora $X_1, \dots, X_n$ un campione di rango $n$ di legge di densità
+$f_\theta$ e sia
+\[
+  T_n = 12 \Bigl(\frac{1}{n} \sum_{k=1}^{n} X_k - \frac12\Bigr).
+\]
+\begin{enumerate}[label=\alph*), start=4]
+  \item Mostrare che $T_n$ è uno stimatore non distorto di $\theta$. Che
+        cosa si può dire della successione di v.a.\
+        $\{\sqrt{n}\, (T_n - \theta)\}_n$ per $n \to +\infty$? Converge in
+        legge verso qualche legge nota?
+  \item Trovare una funzione affine $U$ di
+        $\frac{1}{n} \sum_{k=1}^{n} \log X_k$ che sia uno stimatore non
+        distorto di $\theta$.
+  \item Confrontare i due stimatori $U$ e $T$. Quale dei due è
+        preferibile?
+  \item Usando il risultato di c), determinare un valore di $z$ tale che
+        la regione
+        \[
+          \Bigl\{\prod_{k=1}^{n} X_k > z\Bigr\}
+        \]
+        sia la regione critica di un test $H : \theta \le 0$ contro
+        $\theta > 0$ di livello $\alpha$, per $n = 10$.
+\end{enumerate}
+\end{esercizio}
+
+\begin{correzione}[Esercizio 6.1, p.~259]
+Nel punto g) il libro scrive la regione come
+$\{\prod_{k=1}^{n} X_i > z\}$: l'indice del prodotto è $k$, quindi
+$\{\prod_{k=1}^{n} X_k > z\}$.
+\end{correzione}
+
+\begin{esercizio}{6.2}
+Sia\pag{260} $X_1, \dots, X_n$ un campione di legge di densità
+\[
+  f_\theta(x) =
+  \begin{cases}
+    \dfrac{3x^{1/2}}{2\theta^{3/2}} & \text{se } 0 \le x \le \theta \\[1.5ex]
+    0 & \text{altrimenti,}
+  \end{cases}
+\]
+dove $\theta \in \Theta = \mathopen]0, 2]$.
+\begin{enumerate}[label=\alph*)]
+  \item Calcolare $\E(\bar X)$ e $\Var(\bar X)$. Dedurne uno stimatore
+        non distorto $U$ di $\theta$. Qual è il suo rischio quadratico?
+  \item Determinare lo stimatore di massima verosimiglianza
+        $\hat\theta$ di $\theta$. Calcolare la legge di $\hat\theta$,
+        $\E(\hat\theta)$, $\Var(\hat\theta)$. Dedurne uno stimatore non
+        distorto $V$ di $\theta$ e calcolarne il rischio quadratico.
+  \item Si supponga $n = 100$. Paragonare i due stimatori $U$ e $V$.
+        Quale dei due è preferibile? Usando l'approssimazione normale,
+        costruire un intervallo di fiducia di livello $0{,}95$ per
+        $\theta$.
+  \item Usando l'espressione della legge di $\hat\theta$, costruire un
+        intervallo di fiducia di livello $0{,}95$ per $\theta$.
+\end{enumerate}
+\end{esercizio}
+
+\begin{correzione}[Esercizio 6.2, p.~260]
+Il libro scrive la condizione come ``se $0 \le \theta \le 1$'', che non
+coinvolge $x$: è $0 \le x \le \theta$. Così $f_\theta$ è una densità
+($\int_0^\theta \frac{3x^{1/2}}{2\theta^{3/2}} \,\dd x = 1$) e
+l'osservazione dà informazioni su $\theta$, che è il massimo valore
+possibile delle $X_i$.
+\end{correzione}
+
+\begin{esercizio}{6.3}
+Una moneta, non necessariamente equilibrata, viene lanciata più volte e
+si osserva il numero $X$ di lanci necessari per ottenere testa $r$
+volte, dove $r$ è un intero positivo prefissato.
+\begin{enumerate}[label=\alph*)]
+  \item Calcolare la legge di $X$ in funzione della probabilità $p$ di
+        ottenere testa in un singolo lancio. Dedurne la relazione
+        \[
+          \sum_{n=r}^{\infty} \binom{n}{r} (1 - p)^n = \frac{(1 - p)^r}{p^{r+1}}.
+        \]
+  \item Mostrare che, per $r \ge 2$, $\frac{r - 1}{X - 1}$ è uno
+        stimatore non distorto di $p$.
+  \item Calcolare lo stimatore di massima verosimiglianza $\hat p$ di $p$.
+\end{enumerate}
+\end{esercizio}
+
+\begin{esercizio}{6.4}
+Calcolare lo stimatore di massima verosimiglianza di $p$ per un
+campione $X_1, \dots, X_n$ di rango $n$ di una legge geometrica di
+parametro $p$. Mostrare che $\bar X + 1$ è uno stimatore non distorto di
+$\frac{1}{p}$. Inoltre, posto
+$S^2 = \frac{1}{n - 1} \sum (X_i - \bar X)^2$, e usando il fatto che
+\[
+  \frac{\bar X + 1 - \frac{1}{p}}{S} \sqrt{n}
+\]
+segue approssimativamente una legge $t(n - 1)$ (per $n$ abbastanza
+grande), determinare un intervallo di fiducia per $p$ al livello
+$\alpha = 0{,}05$.
+\end{esercizio}
+
+\begin{esercizio}{6.5}
+Si\pag{261} considera un campione $X_1, \dots, X_n$ di una legge di
+densità
+\[
+  f_\theta(x) =
+  \begin{cases}
+    2\theta x e^{-\theta x^2} & \text{se } x > 0 \\
+    0 & \text{altrimenti,}
+  \end{cases}
+\]
+dove il parametro $\theta$ varia in $\Theta = \R^+$.
+\begin{enumerate}[label=\alph*)]
+  \item Calcolare lo stimatore di massima verosimiglianza di $\theta$.
+  \item Calcolare lo stimatore di Bayes di $\theta$ supponendo una legge
+        a priori esponenziale di parametro $\lambda$.
+\end{enumerate}
+\end{esercizio}
+
+\begin{esercizio}{6.6}
+Si considera un campione $X_1, \dots, X_n$ di legge di densità
+\[
+  f_\theta(x) =
+  \begin{cases}
+    \dfrac{1}{\theta^3}\, x^5 e^{-x^2/\theta} & \text{se } x > 0 \\[1.5ex]
+    0 & \text{altrimenti,}
+  \end{cases}
+\]
+dove $\theta$ è un parametro $> 0$. Calcolare lo stimatore di massima
+verosimiglianza di $\theta$. È non distorto?
+\end{esercizio}
+
+\begin{correzione}[Esercizio 6.6, p.~261]
+Il libro scrive l'esponente come $-x^2/\theta^2$: con questa scelta
+$\int_0^{+\infty} \frac{1}{\theta^3}\, x^5 e^{-x^2/\theta^2} \,\dd x = \theta^3$,
+e $f_\theta$ non sarebbe una densità. Con $e^{-x^2/\theta}$ invece
+l'integrale vale 1 (si pone $u = x^2/\theta$: $\int_0^{+\infty} x^5
+e^{-x^2/\theta} \,\dd x = \frac{\theta^3}{2} \Gamma(3) = \theta^3$).
+\end{correzione}
+
+\begin{esercizio}{6.7}
+Sia $X_1, \dots, X_n$ un campione di legge di densità
+\[
+  f_\theta(x) =
+  \begin{cases}
+    \dfrac{4x^2}{\theta^3 \sqrt{\pi}}\, e^{-x^2/\theta^2} & \text{se } x > 0 \\[1.5ex]
+    0 & \text{se } x \le 0,
+  \end{cases}
+\]
+dove $\theta$ varia in $\Theta = \R^+$.
+\begin{enumerate}[label=\alph*)]
+  \item Determinare lo stimatore $\hat\theta$ di massima verosimiglianza
+        di $\theta$.
+  \item Calcolare $\E(\hat\theta^2)$. Si può dedurre che $\hat\theta$ è
+        uno stimatore non distorto di $\theta$?
+  \item Calcolare $\E(X_1)$. Se ne può dedurre uno stimatore non
+        distorto di $\theta$?
+\end{enumerate}
+\end{esercizio}
+
+\begin{esercizio}{6.8}
+Si vuole controllare l'efficienza di un generatore aleatorio che
+dovrebbe produrre sequenze di v.a.\ indipendenti e uniformemente
+distribuite sugli interi da 0 a 9. A questo scopo si considera la
+seguente sequenza di 99 numeri da esso generata.
+\begin{center}
+\texttt{3 0 3 4 2 2 7 2 1 5 4 5 8 1 3 7 1 9 8 6 8 3 0 4 7 0 1 5 2 4 7 6 9}\\
+\texttt{2 0 4 6 3 9 8 1 5 7 6 7 7 3 9 5 4 9 4 4 7 6 1 6 2 2 9 3 2 4 8 0 9}\\
+\texttt{4 3 9 9 5 6 8 5 8 2 1 6 1 0 1 6 3 3 6 4 7 9 5 9 8 1 6 8 2 2 9 6 6}
+\end{center}
+\begin{enumerate}[label=\alph*)]
+  \item Calcolare gli effettivi e le frequenze relative di ogni singolo
+        valore. Effettuare quindi il test del $\chi^2$: si può
+        respingere l'ipotesi che il generatore sia uniforme su
+        $\{0, \dots, 9\}$?
+  \item Date tre v.a.\ $X, Y, Z$, indipendenti e uniformi su
+        $\{0, \dots, 9\}$, qual è la probabilità che $Y$ sia minore o
+        uguale sia di $X$ che di $Z$?
+  \item Che cosa si pensa del generatore in questione?
+\end{enumerate}
+\end{esercizio}
+
+\begin{esercizio}{6.9}
+Si\pag{262} considera un problema di regressione multipla con le
+notazioni del \S6.11. Si vuole studiare un test dell'ipotesi
+\[
+  H : \beta_2 = \beta_3 \quad\text{contro l'alternativa}\quad \beta_2 \ne \beta_3
+\]
+(cioè dell'ipotesi che il predittore $x_2$ abbia lo stesso effetto sulla
+variabile dipendente del predittore $x_3$). Sia $m_{ij}$ il termine di
+posto $ij$ della matrice $(X^* X)^{-1}$; si ricorda che il vettore $b$
+degli stimatori segue una legge $N(\beta, \sigma^2 (X^* X)^{-1})$.
+\begin{enumerate}[label=\alph*)]
+  \item Mostrare che la v.a.\ (reale) $b_2 - b_3$ segue una legge normale
+        di media $\beta_2 - \beta_3$ e di varianza
+        $\sigma^2 (m_{22} + m_{33} - 2m_{23})$.
+  \item Mostrare che
+        \[
+          T = \frac{b_2 - b_3}{s \sqrt{m_{22} + m_{33} - 2m_{23}}} \sim t(n - k).
+        \]
+  \item Mostrare che $\{|T| \ge t_{1-\alpha/2}(n - k)\}$ è una regione
+        critica di livello $\alpha$ per il test considerato.
+\end{enumerate}
+\end{esercizio}
+
+\begin{correzione}[Esercizio 6.9, p.~262]
+La v.a.\ $T$ del punto b) segue la legge $t(n - k)$ solo \emph{sotto
+l'ipotesi} $H : \beta_2 = \beta_3$: in generale è
+$\frac{(b_2 - b_3) - (\beta_2 - \beta_3)}{s \sqrt{m_{22} + m_{33} - 2m_{23}}}$
+a seguire la legge $t(n - k)$.
+\end{correzione}
+
+% =====================================================================
+\sezionesn{Soluzioni}
+% =====================================================================
+
+\begin{soluzione}{6.1}{dispensa}
+\begin{enumerate}[label=\alph*)]
+  \item $f_\theta$ è affine su $[0, 1]$, quindi è $\ge 0$ se lo è agli
+        estremi: $f_\theta(0) = 1 - \frac{\theta}{2} \ge 0$ per
+        $\theta \le 2$ e $f_\theta(1) = 1 + \frac{\theta}{2} \ge 0$ per
+        $\theta \ge -2$. Inoltre
+        $\int_0^1 f_\theta(x) \,\dd x = \frac{\theta}{2} + 1 - \frac{\theta}{2} = 1$.
+  \item Si ha
+        \[
+          \E(X) = \int_0^1 \Bigl(\theta x^2 + \bigl(1 - \tfrac{\theta}{2}\bigr) x\Bigr) \dd x
+          = \frac{\theta}{3} + \frac12 - \frac{\theta}{4} = \frac12 + \frac{\theta}{12},
+          \qquad
+          \E(X^2) = \frac{\theta}{4} + \frac13 - \frac{\theta}{6} = \frac13 + \frac{\theta}{12},
+        \]
+        quindi $\Var(X) = \frac13 + \frac{\theta}{12} - \bigl(\frac12 + \frac{\theta}{12}\bigr)^2
+        = \frac{1}{12} - \frac{\theta^2}{144}$. Per $\log X$ servono
+        gli integrali (per parti)
+        $\int_0^1 x^a \log x \,\dd x = -\frac{1}{(a+1)^2}$ e
+        $\int_0^1 x^a (\log x)^2 \,\dd x = \frac{2}{(a+1)^3}$:
+        \[
+          \E(\log X) = -\frac{\theta}{4} - \Bigl(1 - \frac{\theta}{2}\Bigr) = -1 + \frac{\theta}{4},
+          \qquad
+          \E\bigl((\log X)^2\bigr) = \frac{\theta}{4} + 2\Bigl(1 - \frac{\theta}{2}\Bigr) = 2 - \frac{3\theta}{4},
+        \]
+        e $\Var(\log X) = 2 - \frac{3\theta}{4} - \bigl(1 - \frac{\theta}{4}\bigr)^2
+        = 1 - \frac{\theta}{4} - \frac{\theta^2}{16}$.
+  \item Per $\theta = 0$ $X$ è uniforme su $[0, 1]$ e, per $t \ge 0$,
+        $\P\{-2 \log X > t\} = \P\{X < e^{-t/2}\} = e^{-t/2}$: $-2 \log X$
+        è esponenziale di parametro $\frac12$, cioè $\Gamma(1, \frac12) = \chi^2(2)$.
+  \item $\E(T_n) = 12\bigl(\frac12 + \frac{\theta}{12} - \frac12\bigr) = \theta$.
+        Poiché $\sqrt{n}\, (T_n - \theta) = 12 \sqrt{n}\, (\bar X - \E X)$,
+        per il teorema limite centrale la successione converge in legge
+        verso $N(0, 144 \Var X) = N(0, 12 - \theta^2)$.
+  \item Posto $L = \frac1n \sum_{k=1}^{n} \log X_k$, si ha
+        $\E(L) = -1 + \frac{\theta}{4}$, quindi $U = 4L + 4$ è non
+        distorto.
+  \item Entrambi sono non distorti, quindi il rischio quadratico è la
+        varianza:
+        \[
+          \Var(T) = \frac{144}{n} \Var(X) = \frac{12 - \theta^2}{n},
+          \qquad
+          \Var(U) = \frac{16}{n} \Var(\log X) = \frac{16 - 4\theta - \theta^2}{n}.
+        \]
+        La differenza $\Var(U) - \Var(T) = \frac{4(1 - \theta)}{n}$ è
+        positiva per $\theta < 1$ e negativa per $\theta > 1$: $T$ è
+        preferibile per $\theta < 1$, $U$ per $\theta > 1$, e nessuno
+        dei due è preferibile all'altro per ogni valore di $\theta$.
+  \item $\{\prod_{k=1}^{n} X_k > z\} = \{-2 \sum_{k=1}^{n} \log X_k < -2 \log z\}$.
+        Per $\theta = 0$, per c), $-2 \sum_{k=1}^{n} \log X_k$ è somma di
+        $n = 10$ v.a.\ $\chi^2(2)$ indipendenti, cioè ha legge
+        $\chi^2(20)$. Il livello $\alpha$ si ottiene con
+        $-2 \log z = \chi^2_\alpha(20)$, cioè
+        \[
+          z = e^{-\chi^2_\alpha(20)/2};
+        \]
+        per $\alpha = 0{,}05$, $\chi^2_{0,05}(20) = 10{,}85$ e
+        $z = 0{,}0044$. Resta da vedere che per $\theta < 0$ la
+        probabilità della regione critica è più piccola: la f.r.\ di $X$
+        è $F_\theta(x) = x + \frac{\theta}{2}(x^2 - x)$ per $x \in [0, 1]$,
+        e poiché $x^2 - x \le 0$ è decrescente in $\theta$. Le $X_k$
+        tendono quindi a essere più grandi al crescere di $\theta$ (si
+        può scrivere $X_k = F_\theta^{-1}(V_k)$, con $V_k$ uniformi, e
+        $F_\theta^{-1}$ cresce con $\theta$), e così il loro prodotto:
+        $\P_\theta\{\prod_k X_k > z\} \le \P_0\{\prod_k X_k > z\} = \alpha$
+        per ogni $\theta \le 0$.
+\end{enumerate}
+\end{soluzione}
+
+\begin{soluzione}{6.2}{dispensa}
+Si usa la densità corretta, positiva per $0 \le x \le \theta$.
+\begin{enumerate}[label=\alph*)]
+  \item $\E(X) = \frac{3}{2\theta^{3/2}} \int_0^\theta x^{3/2} \,\dd x = \frac35 \theta$,
+        $\E(X^2) = \frac{3}{2\theta^{3/2}} \int_0^\theta x^{5/2} \,\dd x = \frac37 \theta^2$,
+        quindi $\Var(X) = \frac37 \theta^2 - \frac{9}{25} \theta^2 = \frac{12}{175} \theta^2$
+        e
+        \[
+          \E(\bar X) = \frac35 \theta, \qquad \Var(\bar X) = \frac{12\theta^2}{175 n}.
+        \]
+        $U = \frac53 \bar X$ è non distorto, con rischio quadratico
+        $\Var(U) = \frac{25}{9} \cdot \frac{12\theta^2}{175 n} = \frac{4\theta^2}{21 n}$.
+  \item La verosimiglianza è
+        $L(\theta) = \bigl(\frac32\bigr)^n \prod_i x_i^{1/2}\, \theta^{-3n/2}$
+        se $\theta \ge \max_i x_i$, e 0 altrimenti: è decrescente su
+        $[\max_i x_i, 2]$, quindi $\hat\theta = \max_i X_i$. Poiché
+        $\P\{X \le t\} = (t/\theta)^{3/2}$ per $0 \le t \le \theta$,
+        \[
+          \P\{\hat\theta \le t\} = \Bigl(\frac{t}{\theta}\Bigr)^{3n/2}, \quad 0 \le t \le \theta,
+        \]
+        e $\hat\theta$ ha densità $\frac{3n}{2}\, t^{3n/2 - 1} \theta^{-3n/2}$
+        su $[0, \theta]$. Quindi
+        \[
+          \E(\hat\theta) = \frac{3n}{3n + 2} \theta, \qquad
+          \E(\hat\theta^2) = \frac{3n}{3n + 4} \theta^2, \qquad
+          \Var(\hat\theta) = \frac{12 n \theta^2}{(3n + 4)(3n + 2)^2}.
+        \]
+        $V = \frac{3n + 2}{3n} \hat\theta$ è non distorto, con rischio
+        quadratico
+        $\Var(V) = \frac{(3n + 2)^2}{9n^2} \Var(\hat\theta) = \frac{4\theta^2}{3n(3n + 4)}$.
+  \item Per $n = 100$, $\Var(U) = \frac{\theta^2}{525}$ e
+        $\Var(V) = \frac{\theta^2}{22800}$: $V$ è molto migliore (il suo
+        rischio decresce come $\frac{1}{n^2}$ invece che come
+        $\frac1n$). Per l'approssimazione normale (teorema limite
+        centrale) $U$ è approssimativamente $N(\theta, \frac{4\theta^2}{21 n})$,
+        quindi
+        \[
+          0{,}95 \approx \P\Bigl\{\frac{|U - \theta|}{2\theta / \sqrt{21 n}} \le 1{,}96\Bigr\}
+          = \P\{\theta(1 - c) \le U \le \theta(1 + c)\},
+          \qquad c = \frac{2 \cdot 1{,}96}{\sqrt{2100}} = 0{,}0855,
+        \]
+        e l'intervallo di fiducia è
+        $\bigl[\frac{U}{1 + c}, \frac{U}{1 - c}\bigr] = [0{,}921\, U, 1{,}094\, U]$
+        (intersecato con $\mathopen]0, 2]$).
+  \item $\hat\theta / \theta$ ha f.r.\ $t^{3n/2}$ su $[0, 1]$, che non
+        dipende da $\theta$. Posto $a = 0{,}05^{2/(3n)}$ si ha
+        $\P\{\hat\theta / \theta \ge a\} = 1 - a^{3n/2} = 0{,}95$, e
+        poiché $\hat\theta \le \theta$ sempre,
+        \[
+          \Bigl[\hat\theta, \frac{\hat\theta}{a}\Bigr] = \bigl[\hat\theta, 20^{2/(3n)}\, \hat\theta\bigr]
+        \]
+        (intersecato con $\mathopen]0, 2]$) è un intervallo di fiducia
+        di livello $0{,}95$. Per $n = 100$ è
+        $[\hat\theta, 1{,}0202\, \hat\theta]$, molto più stretto di
+        quello di c).
+\end{enumerate}
+\end{soluzione}
+
+\begin{soluzione}{6.3}{dispensa}
+\begin{enumerate}[label=\alph*)]
+  \item $X = n$ se e solo se nei primi $n - 1$ lanci si ottengono
+        $r - 1$ teste e l'$n$-esimo lancio dà testa. Per l'indipendenza
+        dei lanci
+        \[
+          \P\{X = n\} = \binom{n - 1}{r - 1} p^r (1 - p)^{n - r}, \qquad n = r, r + 1, \dots
+        \]
+        Scrivendo che la somma di queste probabilità vale 1 con $r + 1$
+        al posto di $r$, e ponendo $m = n - 1$,
+        \[
+          1 = \sum_{m=r}^{\infty} \binom{m}{r} p^{r+1} (1 - p)^{m - r},
+          \quad\text{cioè}\quad
+          \sum_{m=r}^{\infty} \binom{m}{r} (1 - p)^m = \frac{(1 - p)^r}{p^{r+1}}.
+        \]
+  \item Poiché $\frac{r - 1}{n - 1} \binom{n - 1}{r - 1} = \binom{n - 2}{r - 2}$,
+        \[
+          \E\Bigl(\frac{r - 1}{X - 1}\Bigr)
+          = p \sum_{n=r}^{\infty} \binom{n - 2}{r - 2} p^{r-1} (1 - p)^{n - r} = p,
+        \]
+        perché l'ultima somma è la somma delle probabilità della legge
+        di a) con $r - 1$ al posto di $r$ (calcolata in $n - 1$), che
+        vale 1 (qui serve $r \ge 2$).
+  \item Se si osserva $X = n$, la verosimiglianza è
+        $L(p) = \binom{n - 1}{r - 1} p^r (1 - p)^{n - r}$, e
+        $\frac{\dd}{\dd p} \log L(p) = \frac{r}{p} - \frac{n - r}{1 - p}$
+        si annulla in $p = \frac{r}{n}$, dove $L$ ha il massimo. Quindi
+        $\hat p = \frac{r}{X}$ (per $X = r$, $\hat p = 1$, che è ancora
+        il punto di massimo).
+\end{enumerate}
+\end{soluzione}
+
+\begin{soluzione}{6.4}{dispensa}
+Con la legge geometrica $\P\{X = k\} = p(1 - p)^k$, $k = 0, 1, \dots$,
+la verosimiglianza è $L(p) = p^n (1 - p)^{\sum_i x_i}$, e
+$\frac{\dd}{\dd p} \log L(p) = \frac{n}{p} - \frac{\sum_i x_i}{1 - p}$
+si annulla in
+\[
+  \hat p = \frac{n}{n + \sum_i X_i} = \frac{1}{1 + \bar X}.
+\]
+Poiché $\E(X) = \frac{1 - p}{p}$, $\E(\bar X + 1) = \frac{1 - p}{p} + 1 = \frac1p$.
+Posto $t = t_{0,975}(n - 1)$,
+\[
+  0{,}95 \approx \P\Bigl\{\Bigl|\frac{\bar X + 1 - \frac1p}{S} \sqrt{n}\Bigr| \le t\Bigr\}
+  = \P\Bigl\{\bar X + 1 - \frac{St}{\sqrt n} \le \frac1p \le \bar X + 1 + \frac{St}{\sqrt n}\Bigr\},
+\]
+quindi un intervallo di fiducia per $p$ al livello $\alpha = 0{,}05$ è
+\[
+  \Bigl[\frac{1}{\bar X + 1 + St/\sqrt{n}}, \frac{1}{\bar X + 1 - St/\sqrt{n}}\Bigr]
+\]
+(l'estremo destro va sostituito con 1 se $\bar X + 1 - St/\sqrt n \le 1$).
+\end{soluzione}
+
+\begin{soluzione}{6.5}{dispensa}
+\begin{enumerate}[label=\alph*)]
+  \item $L(\theta) = (2\theta)^n \prod_i x_i\, e^{-\theta \sum_i x_i^2}$ e
+        $\frac{\dd}{\dd\theta} \log L(\theta) = \frac{n}{\theta} - \sum_i x_i^2$:
+        \[
+          \hat\theta = \frac{n}{\sum_{i=1}^{n} X_i^2}.
+        \]
+  \item La legge a posteriori ha densità proporzionale a
+        $\lambda e^{-\lambda\theta} \cdot \theta^n e^{-\theta \sum_i x_i^2}
+        \propto \theta^n e^{-\theta(\lambda + \sum_i x_i^2)}$: è una
+        $\Gamma\bigl(n + 1, \lambda + \sum_i x_i^2\bigr)$. Lo stimatore di
+        Bayes è la sua media
+        \[
+          \tilde\theta = \frac{n + 1}{\lambda + \sum_{i=1}^{n} X_i^2}.
+        \]
+\end{enumerate}
+\end{soluzione}
+
+\begin{soluzione}{6.6}{dispensa}
+Con la densità corretta $\frac{1}{\theta^3} x^5 e^{-x^2/\theta}$,
+\[
+  \log L(\theta) = -3n \log\theta + 5 \sum_i \log x_i - \frac{1}{\theta} \sum_i x_i^2,
+  \qquad
+  \frac{\dd}{\dd\theta} \log L(\theta) = -\frac{3n}{\theta} + \frac{1}{\theta^2} \sum_i x_i^2,
+\]
+che si annulla in
+\[
+  \hat\theta = \frac{1}{3n} \sum_{i=1}^{n} X_i^2.
+\]
+Con $u = x^2/\theta$,
+$\E(X^2) = \frac{1}{\theta^3} \int_0^{+\infty} x^7 e^{-x^2/\theta} \,\dd x
+= \frac{1}{\theta^3} \cdot \frac{\theta^4}{2} \Gamma(4) = 3\theta$, quindi
+$\E(\hat\theta) = \theta$: lo stimatore è non distorto.
+\end{soluzione}
+
+\begin{soluzione}{6.7}{dispensa}
+\begin{enumerate}[label=\alph*)]
+  \item A meno di costanti,
+        $\log L(\theta) = -3n \log\theta - \frac{1}{\theta^2} \sum_i x_i^2$
+        e $\frac{\dd}{\dd\theta} \log L(\theta) = -\frac{3n}{\theta} + \frac{2}{\theta^3} \sum_i x_i^2$
+        si annulla in
+        \[
+          \hat\theta = \sqrt{\frac{2}{3n} \sum_{i=1}^{n} X_i^2}.
+        \]
+  \item Con $u = x/\theta$ e $\int_0^{+\infty} u^4 e^{-u^2} \,\dd u = \frac{3\sqrt\pi}{8}$,
+        \[
+          \E(X^2) = \frac{4\theta^2}{\sqrt\pi} \int_0^{+\infty} u^4 e^{-u^2} \,\dd u = \frac32 \theta^2,
+        \]
+        quindi $\E(\hat\theta^2) = \frac{2}{3n} \cdot n \cdot \frac32 \theta^2 = \theta^2$:
+        $\hat\theta^2$ è uno stimatore non distorto di $\theta^2$. Non se
+        ne può dedurre che $\hat\theta$ sia non distorto per $\theta$,
+        anzi non lo è: poiché $\hat\theta$ non è costante,
+        $\E(\hat\theta)^2 = \E(\hat\theta^2) - \Var(\hat\theta) < \theta^2$,
+        cioè $\E(\hat\theta) < \theta$.
+  \item Con $\int_0^{+\infty} u^3 e^{-u^2} \,\dd u = \frac12$,
+        \[
+          \E(X_1) = \frac{4\theta}{\sqrt\pi} \int_0^{+\infty} u^3 e^{-u^2} \,\dd u = \frac{2\theta}{\sqrt\pi},
+        \]
+        quindi $\frac{\sqrt\pi}{2} X_1$, e più in generale
+        $\frac{\sqrt\pi}{2} \bar X$, è uno stimatore non distorto di
+        $\theta$.
+\end{enumerate}
+\end{soluzione}
+
+\begin{soluzione}{6.8}{libro}
+\begin{enumerate}[label=\alph*)]
+  \item Con\pag{273} un po' di pazienza (e una calcolatrice) si
+        ricavano gli effettivi e le frequenze empiriche
+        \begin{center}
+        \small\setlength{\tabcolsep}{3.5pt}
+        \begin{tabular}{lrrrrrrrrrr}
+        \toprule
+        & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+        \midrule
+        $N_i$ & 6 & 10 & 11 & 10 & 11 & 8 & 13 & 9 & 9 & 12 \\
+        $\bar p_i$ & 0,061 & 0,101 & 0,111 & 0,101 & 0,111 & 0,081 & 0,131 & 0,091 & 0,091 & 0,121 \\
+        \bottomrule
+        \end{tabular}
+        \end{center}
+        Il test del $\chi^2$ dà il valore $T_n = 3{,}727$, che non
+        permette di respingere l'ipotesi che il generatore sia uniforme.
+        \emph{(Calcoli non presenti nel libro.)} Con $n = 99$ e
+        $n p_i = 9{,}9$,
+        $T_n = \frac{1}{9{,}9} \sum_i (N_i - 9{,}9)^2 = \frac{36{,}9}{9{,}9} = 3{,}727$,
+        molto più piccolo di $\chi^2_{0,95}(9) = 16{,}92$.
+  \item Si calcola la legge di $W = \min(X, Z)$. Per $k = 0, \dots, 9$
+        \[
+          \P\{W > k\} = \P\{X > k\} \P\{Z > k\} = \Bigl(\frac{9 - k}{10}\Bigr)^2,
+        \]
+        \[
+          \P\{W = k\} = \P\{W > k - 1\} - \P\{W > k\}
+          = \frac{1}{100} \bigl((9 - k + 1)^2 - (9 - k)^2\bigr)
+          = \frac{1}{100} \bigl(2(9 - k) + 1\bigr).
+        \]
+        Dunque\pag{274}
+        \begin{gather*}
+          \P\{Y \le W\} = \sum_{k=0}^{9} \P\{Y \le k, W = k\}
+          = \sum_{k=0}^{9} \P\{Y \le k\} \P\{W = k\} = \\
+          = \frac{1}{1000} \sum_{k=0}^{9} (k + 1)\bigl(2(9 - k) + 1\bigr).
+        \end{gather*}
+        Il calcolo, manuale o automatico, dà il valore $0{,}385$.
+        \emph{(Calcoli non presenti nel libro.)} I termini della somma
+        sono $19, 34, 45, 52, 55, 54, 49, 40, 27, 10$, con somma $385$.
+  \item Il generatore considerato è probabilmente uniforme su
+        $\{0, \dots, 9\}$, ma certo non produce sequenze indipendenti.
+        Considerando i numeri a tre a tre si vede che in quasi tutte le
+        terzine il numero al centro è minore o uguale agli altri due.
+        Poiché le terzine sono 33, se i numeri fossero davvero uniformi e
+        indipendenti l'evento
+        \[
+          A = \{\text{in tutte le terzine il valore più piccolo si trova al centro}\}
+        \]
+        si verificherebbe con probabilità $\alpha = 0{,}385^{33} = 2{,}1 \cdot 10^{-14}$.
+        L'evento $A$ è dunque la regione critica di un test di livello
+        $\alpha$ per l'ipotesi
+        \[
+          H_0 : \text{le v.a.\ osservate sono indipendenti.}
+        \]
+        È però opportuno a questo punto ripetere la simulazione e
+        applicare il test ai nuovi valori simulati (è scorretto costruire
+        un test a cui sottoporre dei dati \emph{dopo} averli visti).
+\end{enumerate}
+\end{soluzione}
+
+\begin{correzione}[Soluzione 6.8, pp.~273--274]
+\begin{itemize}
+  \item Il libro dà $T_n = 3{,}775$; con gli effettivi della tabella
+        (che corrispondono alla sequenza stampata) il valore è
+        $3{,}727$. La conclusione non cambia.
+  \item Il libro dice che in \emph{ogni} terzina il numero al centro è
+        minore o uguale agli altri due, ma la terza terzina della
+        sequenza stampata è $(7, 2, 1)$: la proprietà vale in 32 terzine
+        su 33, e l'evento $A$ così com'è definito non si è verificato.
+        Il ragionamento si salva con l'evento ``in almeno 32 terzine su
+        33 il valore più piccolo è al centro'', che sotto $H_0$ ha
+        probabilità
+        $33 \cdot 0{,}385^{32} \cdot 0{,}615 + 0{,}385^{33} = 1{,}1 \cdot 10^{-12}$:
+        il test respinge comunque l'indipendenza.
+\end{itemize}
+\end{correzione}
+
+\begin{soluzione}{6.9}{libro}
+\begin{enumerate}[label=\alph*)]
+  \item $b_2 - b_3$ è una v.a.\ normale perché è funzione lineare di
+        $b$, che è normale. La sua media è la differenza delle medie e la
+        sua varianza si calcola facilmente, visto che sono note le
+        varianze di $b_2$ e $b_3$ e la loro covarianza.
+        \emph{(Calcoli non presenti nel libro.)} $\E(b_2 - b_3) = \beta_2 - \beta_3$
+        e
+        \[
+          \Var(b_2 - b_3) = \Var(b_2) + \Var(b_3) - 2\Cov(b_2, b_3)
+          = \sigma^2 (m_{22} + m_{33} - 2m_{23}).
+        \]
+  \item \emph{(Non presente nel libro.)} Posto $m = m_{22} + m_{33} - 2m_{23}$,
+        sotto l'ipotesi $H$ la v.a.\ $Z = \frac{b_2 - b_3}{\sigma\sqrt m}$
+        è $N(0, 1)$, per a). Per il Lemma~6.29
+        $X = \frac{s^2}{\sigma^2}(n - k) \sim \chi^2(n - k)$, e $X$ è
+        indipendente da $b$ (che è funzione di $\hat y$, come visto dopo
+        il Lemma~6.29), quindi da $Z$. Allora
+        \[
+          T = \frac{b_2 - b_3}{s\sqrt m} = \frac{Z}{\sqrt{X / (n - k)}} \sim t(n - k).
+        \]
+  \item \emph{(Non presente nel libro.)} Sotto $H$, per b) e per la
+        simmetria della legge di Student,
+        $\P\{|T| \ge t_{1-\alpha/2}(n - k)\} = 2 \cdot \frac{\alpha}{2} = \alpha$,
+        quindi $\{|T| \ge t_{1-\alpha/2}(n - k)\}$ è una regione critica
+        di livello $\alpha$. È ragionevole respingere $H$ quando $|T|$ è
+        grande: se $\beta_2 \ne \beta_3$ il numeratore $b_2 - b_3$ tende
+        a essere lontano da 0.
+\end{enumerate}
+\end{soluzione}
+
+\end{document}
